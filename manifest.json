@@ -1,0 +1,16 @@
+{
+  "name": "Separador de Pistas Móvil • GeoRockero",
+  "short_name": "GeoPistas Móvil",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1449 @@
+<!-- ========== INICIO BLOQUE M1 ========== -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Separador de Pistas Móvil • GeoRockero</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#121212" />
+  <script>
+    ["onnxruntime-web@1.19.2/dist/ort.min.js", "lamejs@1.2.1/lame.min.js", "jszip@3.10.1/dist/jszip.min.js"].forEach(p => {
+      const s = document.createElement("script");
+      s.src = ["https:", "", "cdn.jsdelivr.net", "npm", p].join("/");
+      document.head.appendChild(s);
+    });
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f0f0f0;
+      margin: 0;
+      padding: 0 0 76px 0;
+    }
+    .header-movil {
+      background: #18181b;
+      border-bottom: 1px solid #334155;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-movil h1 {
+      margin: 0;
+      font-size: 15px;
+      color: #4ade80;
+      font-weight: 800;
+    }
+    .badge-autor {
+      background: #0f172a;
+      border: 1px solid #4ade80;
+      color: #e2e8f0;
+      padding: 3px 9px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .consola-fija-top {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: #131922;
+      border-bottom: 2px solid #22c55e;
+      padding: 10px 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.65);
+    }
+    .fila-tiempo-m {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"].slider-m {
+      width: 100%;
+      height: 26px;
+      accent-color: #4ade80;
+      margin: 0;
+    }
+    .fila-play-m {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .btn-m {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+    }
+    .btn-m:disabled { background: #475569 !important; color: #94a3b8 !important; }
+    .btn-play-m { background: #16a34a; }
+    .btn-pausa-m { background: #d97706; }
+    .btn-stop-m { background: #dc2626; }
+    .fila-master-m {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .fila-master-m input[type="range"] { flex: 1; accent-color: #4ade80; height: 22px; }
+    .btn-mini-m {
+      background: #262626;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .panel-tab { display: none; padding: 12px; }
+    .panel-tab.activo { display: block; }
+    .card-m {
+      background: #1e1e1e;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-titulo-m {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+<!-- ========== FIN BLOQUE M1 ========== -->
+<!-- ========== INICIO BLOQUE M2A ========== -->
+    .pista-card-m {
+      background: #262626;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .pista-card-m.activa { border-color: #22c55e; background: #14261c; }
+    .pista-top-m {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .pista-nombre-m { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .pista-nombre-m input[type="checkbox"] { width: 20px; height: 20px; accent-color: #22c55e; }
+    .pista-btns-m { display: flex; gap: 6px; }
+    .btn-sm-m {
+      min-width: 38px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 0 9px;
+    }
+    .btn-sm-m.solo-on { background: #eab308; color: #18181b; border-color: #fde047; }
+    .btn-sm-m.mute-on { background: #dc2626; color: #fff; border-color: #f87171; }
+    .onda-box-m {
+      width: 100%;
+      height: 44px;
+      background: #141414;
+      border: 1px solid #333;
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .onda-box-m canvas { width: 100%; height: 100%; display: block; }
+    .pista-vol-m { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .pista-vol-m input[type="range"] { flex: 1; height: 24px; accent-color: #38bdf8; }
+    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .select-m, .input-m {
+      width: 100%;
+      background: #262626;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .chip-m {
+      background: #262626;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chip-m span { color: #4ade80; font-size: 14px; display: block; margin-top: 2px; }
+    .led-m {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #64748b; display: inline-block;
+    }
+    .led-m.on { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .nav-bottom-m {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: #18181b;
+      border-top: 1px solid #334155;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 600;
+    }
+    .nav-btn-m {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .nav-btn-m.activo { color: #4ade80; background: rgba(74, 222, 128, 0.08); }
+    .nav-btn-m span.ico { font-size: 19px; }
+    .toast-m {
+      position: fixed;
+      bottom: 72px; left: 10px; right: 10px;
+      z-index: 900;
+      background: #1e293b;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fbbf24;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-m" id="toastM">
+    <div id="estado" style="flex:1;"></div>
+    <button class="btn-mini-m" onclick="document.getElementById('toastM').style.display='none'">✕</button>
+  </div>
+
+  <div class="header-movil">
+    <h1>🎧 Separador + Metrónomo</h1>
+    <span class="badge-autor">🎸 Por <strong style="color:#4ade80;">GeoRockero</strong></span>
+  </div>
+
+  <div class="consola-fija-top">
+    <div class="fila-tiempo-m">
+      <span id="labelModoReproduccion">Detenido</span>
+      <span><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
+    </div>
+    <input type="range" id="cursorTiempo" class="slider-m" min="0" max="100" step="0.1" value="0" />
+    <div class="fila-play-m">
+      <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()">▶️ Reproducir Mix</button>
+      <button id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled>⏹️ Detener</button>
+    </div>
+    <div class="fila-master-m">
+      <span>🎛️ Master:</span>
+      <input type="range" id="sliderVolMaster" min="0" max="150" value="100" oninput="actualizarVolumenMaster(this.value)" />
+      <span id="textoVolMaster" style="color:#4ade80; font-weight:800; min-width:38px;">100%</span>
+      <button class="btn-mini-m" onclick="resetearVolumenMaster()">100%</button>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE M2A ========== -->
+<!-- ========== INICIO BLOQUE M2B ========== -->
+  <!-- PESTAÑA 1: PISTAS Y ONDAS -->
+  <div class="panel-tab activo" id="tabPistas">
+    <div class="card-m">
+      <div class="card-titulo-m">
+        <span>🎚️ Pistas y Formas de Onda</span>
+        <div style="display:flex; gap:10px;">
+          <span onclick="marcarTodas(true)" style="color:#60a5fa; text-decoration:underline; cursor:pointer;">Todas</span>
+          <span onclick="marcarTodas(false)" style="color:#60a5fa; text-decoration:underline; cursor:pointer;">Ninguna</span>
+        </div>
+      </div>
+      <div id="contenedorListaPistas">
+        <div style="text-align:center; color:#94a3b8; font-size:13px; padding:18px 8px;">
+          Ve a la pestaña <strong>📂 Cargar / IA</strong> para abrir una canción, playlist o archivo .ZIP.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2: METRÓNOMO, TONO, BUCLE Y VELOCIDAD -->
+  <div class="panel-tab" id="tabTempo">
+    <div class="card-m">
+      <div class="card-titulo-m"><span>🥁 Metrónomo Inteligente</span></div>
+      <div class="grid-2-m" style="margin-bottom:8px;">
+        <div class="chip-m">⏱️ Tempo Base <span id="valorBpm">-- BPM</span></div>
+        <div class="chip-m">📈 BPM en vivo <span id="valorBpmVivo">120 BPM</span></div>
+      </div>
+      <div class="grid-2-m" style="margin-bottom:8px;">
+        <button class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="background:#334155;">
+          <span class="led-m" id="ledMetro"></span>
+          <span id="textoMetro">Metro: OFF</span>
+        </button>
+        <button class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="background:#0284c7;">👆 TAP TEMPO</button>
+      </div>
+      <div class="grid-3-m" style="margin-bottom:8px;">
+        <div>
+          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">BPM Manual:</div>
+          <input type="number" id="inputBpmMetro" class="input-m" min="40" max="240" value="120" onchange="cambiarBpmManualMetro(this.value)" oninput="cambiarBpmManualMetro(this.value)" />
+        </div>
+        <div>
+          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Compás:</div>
+          <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
+            <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
+            <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6">6/4</option>
+            <option value="6">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">🔊 Seguir:</div>
+          <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)">
+            <option value="envivo">📈 En vivo</option>
+            <option value="base">⏱️ Base</option>
+            <option value="tap">👆 TAP</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2-m" style="margin-bottom:8px;">
+        <select id="selectAcentoMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
+          <option value="no" selected>Sin acento en el 1er tiempo</option>
+          <option value="si">Con acento en el 1er tiempo</option>
+        </select>
+        <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" disabled>
+          <option value="1" selected>Cada 1 compás</option>
+          <option value="2">Cada 2 compases</option>
+          <option value="3">Cada 3 compases</option>
+          <option value="4">Cada 4 compases</option>
+          <option value="6">Cada 6 compases</option>
+          <option value="8">Cada 8 compases</option>
+          <option value="12">Cada 12 compases</option>
+          <option value="16">Cada 16 compases</option>
+        </select>
+      </div>
+      <div class="fila-master-m">
+        <span>🔊 Vol. Metro:</span>
+        <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
+        <span id="textoVolMetro" style="font-weight:800;">100%</span>
+        <button class="btn-mini-m" onclick="resetearVolumenMetro()">100%</button>
+      </div>
+    </div>
+
+    <div class="card-m">
+      <div class="card-titulo-m"><span>🎚️ Tono y Velocidad</span></div>
+      <div class="chip-m" style="margin-bottom:8px;">🎹 Tonalidad Actual <span id="valorTonalidadActual">--</span></div>
+      <div class="grid-3-m" style="margin-bottom:10px;">
+        <button class="btn-m" style="background:#334155;" onclick="cambiarTono(-1)">-1 st</button>
+        <div class="chip-m">Tono <span id="textoSemitonos">0 st</span></div>
+        <button class="btn-m" style="background:#334155;" onclick="cambiarTono(1)">+1 st</button>
+      </div>
+      <div class="grid-3-m" style="margin-bottom:6px;">
+        <button class="btn-m" style="background:#334155;" onclick="cambiarVelocidad(-5)">-5%</button>
+        <div class="chip-m">Velocidad <span id="textoVelocidad">100%</span></div>
+        <button class="btn-m" style="background:#334155;" onclick="cambiarVelocidad(5)">+5%</button>
+      </div>
+      <div class="grid-2-m">
+        <button class="btn-mini-m" onclick="reiniciarTono()">Reset Tono</button>
+        <button class="btn-mini-m" onclick="reiniciarVelocidad()">Reset Velocidad</button>
+      </div>
+    </div>
+
+    <div class="card-m">
+      <div class="card-titulo-m"><span>🔁 Bucle A – B</span><span id="textoRangoBucle" style="color:#38bdf8;">--:-- → --:--</span></div>
+      <div class="grid-3-m" style="margin-bottom:8px;">
+        <button class="btn-m" style="background:#334155;" onclick="marcarPuntoA()">[A] Inicio</button>
+        <button class="btn-m" style="background:#334155;" onclick="marcarPuntoB()">[B] Fin</button>
+        <button class="btn-m" style="background:#dc2626;" onclick="limpiarBucleAB()">✕</button>
+      </div>
+      <button class="btn-m" id="btnToggleBucle" style="width:100%; background:#0284c7;" onclick="alternarBucleAB()">Bucle: OFF</button>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE M2B ========== -->
+<!-- ========== INICIO BLOQUE M3A ========== -->
+  <!-- PESTAÑA 3: CARGAR CANCIONES, PLAYLIST Y SEPARADOR IA -->
+  <div class="panel-tab" id="tabCargar">
+    <div class="card-m">
+      <div class="card-titulo-m"><span>📴 Reproductor Offline y Playlist</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
+      <input type="file" id="archivoAudio" accept=".mp3,.wav,audio/*" style="display:none;" />
+      <input type="file" id="archivoPlaylist" accept=".mp3,.wav,.zip,audio/*,application/zip" multiple style="display:none;" />
+      <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil(false)" style="width:100%; background:#d97706; margin-bottom:10px;">
+        📴 Cargar Canción, Playlist o .ZIP
+      </button>
+      <div style="margin-bottom:8px;">
+        <select id="selectPlaylist" class="select-m" onchange="cargarCancionDePlaylist(Number(this.value), false)">
+          <option value="-1">Sin canciones en la lista...</option>
+        </select>
+      </div>
+      <div class="grid-3-m">
+        <button class="btn-m" style="background:#0284c7;" onclick="cancionAnterior()">⏮️ Ant.</button>
+        <button class="btn-m" style="background:#15803d;" onclick="abrirSelectorPlaylistMovil(true)">➕ Más</button>
+        <button class="btn-m" style="background:#0284c7;" onclick="cancionSiguiente()">⏭️ Sig.</button>
+      </div>
+    </div>
+
+    <div class="card-m">
+      <div class="card-titulo-m"><span>🧠 Separar Pistas con IA</span></div>
+      <div id="textoArchivoCargado" style="font-size:12px; color:#cbd5e1; margin-bottom:10px; background:#141414; padding:8px; border-radius:8px;">
+        🎵 Ninguna canción seleccionada todavía
+      </div>
+      <input type="text" id="urlServidor" class="input-m" placeholder="Pega aquí el enlace del servidor Colab (6 Pistas)" style="margin-bottom:8px;" />
+      <button class="btn-m" id="dz6Pistas" onclick="elegirAudioParaSeparar('6pistas')" style="width:100%; background:#16a34a; margin-bottom:8px;">
+        🧠 Separar 6 Pistas en Colab (Recomendado en celular)
+      </button>
+      <button class="btn-m" id="dz4Pistas" onclick="elegirAudioParaSeparar('4pistas')" style="width:100%; background:#4f46e5;">
+        ⚡ Separar 4 Pistas Local (Requiere 6+ GB RAM)
+      </button>
+      <div id="cajaProgreso" style="display:none; margin-top:10px;">
+        <div style="background:#334155; border-radius:8px; height:22px; overflow:hidden; position:relative;">
+          <div id="barraProgreso" style="height:100%; width:0%; background:#4ade80;"></div>
+          <div id="textoProgreso" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;">0%</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <span id="cronometroCarga" style="font-size:12px; color:#4ade80; font-weight:700;">⏱️ 00:00</span>
+          <button id="btnCancelarProceso" onclick="cancelarProcesoActual()" class="btn-mini-m" style="background:#dc2626; border:none;">⏹️ Cancelar</button>
+        </div>
+      </div>
+      <div id="estadoCarga" style="display:none; margin-top:8px; font-size:12px; color:#fbbf24; text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 4: DESCARGAS MP3 / WAV / ZIP -->
+  <div class="panel-tab" id="tabDescargas">
+    <div class="card-m">
+      <div class="card-titulo-m"><span>⬇️ Exportar y Descargar</span></div>
+      <button class="btn-m" id="btnDlKaraoke" onclick="descargarPresetMezcla('sin_voz')" disabled style="width:100%; background:#7c3aed; margin-bottom:8px;">🎤 Karaoke (Sin Voz - MP3)</button>
+      <button class="btn-m" id="btnBtSinGuitarra" onclick="descargarPresetMezcla('sin_guitarra')" disabled style="width:100%; background:#2563eb; margin-bottom:8px;">🎸 Backing Track (Sin Guitarra/Otros)</button>
+      <button class="btn-m" id="btnBtSinGuitarraVoz" onclick="descargarPresetMezcla('sin_guitarra_voz')" disabled style="width:100%; background:#0d9488; margin-bottom:8px;">🎶 Backing Track (Sin Guitarra y Voz)</button>
+      <button class="btn-m" id="btnDlMixSel" onclick="descargarPistaCombinada()" disabled style="width:100%; background:#0891b2; margin-bottom:8px;">🎛️ Mix Pistas Marcadas (MP3)</button>
+      <button class="btn-m" id="btnDlZipMp3" onclick="descargarTodasZipMp3()" disabled style="width:100%; background:#d97706; margin-bottom:8px;">📦 Todas las Pistas .ZIP (MP3)</button>
+      <button class="btn-m" id="btnZipWavEstudio" onclick="descargarTodasZipWav()" disabled style="width:100%; background:#16a34a; margin-bottom:8px;">🎼 Todas las Pistas .ZIP (WAV)</button>
+      <button class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%; background:#15803d;">🎚️ Canción con Tono Modificado (MP3)</button>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <nav class="nav-bottom-m">
+    <button class="nav-btn-m activo" id="navPistas" onclick="cambiarTabMovil('tabPistas', this)"><span class="ico">🎚️</span><span>Pistas</span></button>
+    <button class="nav-btn-m" id="navTempo" onclick="cambiarTabMovil('tabTempo', this)"><span class="ico">🥁</span><span>Tempo/Tono</span></button>
+    <button class="nav-btn-m" id="navCargar" onclick="cambiarTabMovil('tabCargar', this)"><span class="ico">📂</span><span>Cargar/IA</span></button>
+    <button class="nav-btn-m" id="navDescargas" onclick="cambiarTabMovil('tabDescargas', this)"><span class="ico">⬇️</span><span>Descargas</span></button>
+  </nav>
+
+  <script>
+    function cambiarTabMovil(tabId, btnEl) {
+      document.querySelectorAll(".panel-tab").forEach(p => p.classList.remove("activo"));
+      document.querySelectorAll(".nav-btn-m").forEach(b => b.classList.remove("activo"));
+      const t = document.getElementById(tabId);
+      if (t) t.classList.add("activo");
+      if (btnEl) btnEl.classList.add("activo");
+      if (tabId === "tabPistas") {
+        requestAnimationFrame(() => {
+          document.querySelectorAll("canvas.canvas-onda").forEach(cv => {
+            if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, duracionTotalPistas > 0 ? obtenerTiempoActualReproduccion() / duracionTotalPistas : 0);
+          });
+        });
+      }
+    }
+
+    const inputUrl = document.getElementById("urlServidor");
+    inputUrl.value = sessionStorage.getItem("colab_url") || "";
+    inputUrl.addEventListener("input", () => sessionStorage.setItem("colab_url", inputUrl.value.trim()));
+
+    const elEstado = document.getElementById("estado");
+    const toastM = document.getElementById("toastM");
+    let timerToast = null;
+    new MutationObserver(() => {
+      const txt = elEstado.innerText.trim();
+      if (timerToast) clearTimeout(timerToast);
+      if (!txt) { toastM.style.display = "none"; return; }
+      toastM.style.display = "flex";
+      if (txt.startsWith("✅") || txt.startsWith("🛑")) {
+        timerToast = setTimeout(() => { toastM.style.display = "none"; }, 5000);
+      }
+    }).observe(elEstado, { childList: true, characterData: true, subtree: true });
+<!-- ========== FIN BLOQUE M3A ========== -->
+
+<!-- ========== INICIO BLOQUE M3B ========== -->
+    let accionPendienteSeleccion = null;
+    let procesoCancelado = false;
+    let intervaloColabActivo = null;
+    let abortControllerColab = null;
+    let agregandoAPlaylist = false;
+    let jobActual = "", urlActual = "", nombreActual = "";
+    let esModoOffline = false, esModoOnnx = false;
+    let sesionCpu = null, modeloBufferCache = null, hilosCpuCache = 1;
+    let motorActivoTexto = "CPU", audioBufferOffline = null, audioCtx = null;
+    let modoReproduccion = "ninguno";
+    let timerCursor = null, timerProgreso = null, timerCronometroCarga = null;
+    let semitonosActuales = 0, tonalidadOriginal = "C Mayor", bpmBaseDetectado = 120, velocidadPorcentaje = 100;
+
+    let metronomoActivo = false, fuenteMetronomoActual = "envivo";
+    let tiemposPorCompasMetro = 4, acentoPrimerTiempoActivo = false, cadaCuantosCompasesAcento = 1, contadorGolpesCompas = 0;
+    let listaBeatsSegundos = [], ultimoBeatProgramado = -1;
+    let listaBeatsMetronomoTap = null, ultimoBeatMetroProgramado = -1, ultimoBeatBaseProgramado = -1;
+    let volumenMetroFactor = 1.0, timerMetroIndependiente = null;
+    let tiemposTapTempo = [], historialBpmEnVivo = [];
+
+    const ESCALA_NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const CATALOGO_PISTAS = [
+      { id: "guitar", nombre: "🎸 Guitarra", etiqueta: "Guitar" },
+      { id: "bass",   nombre: "🎸 Bajo",     etiqueta: "Bass" },
+      { id: "drums",  nombre: "🥁 Batería",  etiqueta: "Drums" },
+      { id: "vocals", nombre: "🎤 Voz",      etiqueta: "Vocals" },
+      { id: "piano",  nombre: "🎹 Piano",    etiqueta: "Piano" },
+      { id: "other",  nombre: "🎶 Otros",    etiqueta: "Other" }
+    ];
+    const CATALOGO_4_PISTAS = [
+      { id: "drums",  nombre: "🥁 Batería",  etiqueta: "Drums" },
+      { id: "bass",   nombre: "🎸 Bajo",     etiqueta: "Bass" },
+      { id: "other",  nombre: "🎶 Otros",    etiqueta: "Other" },
+      { id: "vocals", nombre: "🎤 Voz",      etiqueta: "Vocals" }
+    ];
+
+    function mostrarEstadoCarga(txt = "") {
+      const el = document.getElementById("estadoCarga");
+      if (!el) return;
+      el.style.display = txt ? "block" : "none";
+      el.innerText = txt;
+    }
+
+    function elegirAudioParaSeparar(modo) {
+      if (modo === "6pistas" && !inputUrl.value.trim()) {
+        inputUrl.focus();
+        return alert("Pega primero el enlace del servidor Colab arriba.");
+      }
+      if (modo === "4pistas" && !confirm("El modo 4 Pistas usa IA local (92 MB) y puede cerrar la pestaña en celulares con poca RAM. ¿Continuar?")) return;
+      const fi = document.getElementById("archivoAudio");
+      fi.value = "";
+      accionPendienteSeleccion = modo;
+      fi.click();
+    }
+
+    document.getElementById("archivoAudio").addEventListener("change", () => {
+      const fi = document.getElementById("archivoAudio");
+      if (fi.files.length > 0) {
+        document.getElementById("textoArchivoCargado").innerHTML = `🎵 Seleccionada: <strong style="color:#4ade80;">${fi.files[0].name}</strong>`;
+      }
+      if (accionPendienteSeleccion) {
+        const m = accionPendienteSeleccion;
+        accionPendienteSeleccion = null;
+        if (m === "4pistas") separar4PistasNavegador();
+        else if (m === "6pistas") enviarAudio();
+      }
+    });
+
+    function abrirSelectorPlaylistMovil(anexar = false) {
+      agregandoAPlaylist = anexar;
+      const fp = document.getElementById("archivoPlaylist");
+      fp.value = "";
+      fp.click();
+    }
+
+    document.getElementById("archivoPlaylist").addEventListener("change", (e) => {
+      const archivos = e.target.files ? Array.from(e.target.files) : [];
+      if (!archivos.length) return;
+      iniciarPlaylistConArchivos(archivos, agregandoAPlaylist);
+      agregandoAPlaylist = false;
+    });
+
+    function actualizarConfigCompasMetro() {
+      tiemposPorCompasMetro = Math.max(1, Number(document.getElementById("selectCompasMetro")?.value || 4));
+      acentoPrimerTiempoActivo = (document.getElementById("selectAcentoMetro")?.value === "si");
+      cadaCuantosCompasesAcento = Math.max(1, Number(document.getElementById("selectCadaCompasesMetro")?.value || 1));
+      const selCada = document.getElementById("selectCadaCompasesMetro");
+      if (selCada) selCada.disabled = !acentoPrimerTiempoActivo;
+      contadorGolpesCompas = 0;
+    }
+
+    function actualizarVolumenMetro(val) {
+      volumenMetroFactor = Math.max(0, Math.min(1.5, Number(val) / 100));
+      document.getElementById("textoVolMetro").innerText = `${val}%`;
+    }
+    function resetearVolumenMetro() {
+      document.getElementById("sliderVolMetro").value = 100;
+      actualizarVolumenMetro(100);
+    }
+
+    function programarClicMetronomoEnTiempo(retrasoSeg, indiceGolpe = null) {
+      if (volumenMetroFactor <= 0.001) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const golpeActual = (indiceGolpe !== null) ? indiceGolpe : contadorGolpesCompas++;
+      const totalCiclo = tiemposPorCompasMetro * cadaCuantosCompasesAcento;
+      const esAcento = acentoPrimerTiempoActivo && ((golpeActual % totalCiclo) === 0);
+
+      const tIni = audioCtx.currentTime + Math.max(0, retrasoSeg);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(esAcento ? 1320 : 880, tIni);
+      gain.gain.setValueAtTime(Math.max(0.002, (esAcento ? 0.42 : 0.25) * volumenMetroFactor), tIni);
+      gain.gain.exponentialRampToValueAtTime(0.001, tIni + 0.055);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(tIni); osc.stop(tIni + 0.06);
+
+      setTimeout(() => {
+        const led = document.getElementById("ledMetro");
+        if (led) {
+          led.className = "led-m on";
+          if (esAcento) { led.style.background = "#4ade80"; led.style.boxShadow = "0 0 10px #4ade80"; }
+          setTimeout(() => { led.className = "led-m"; led.style.background = ""; led.style.boxShadow = ""; }, 85);
+        }
+      }, Math.max(0, retrasoSeg * 1000));
+    }
+<!-- ========== FIN BLOQUE M3B ========== -->
+<!-- ========== INICIO BLOQUE M4A ========== -->
+    function detenerMetronomoIndependiente() {
+      if (timerMetroIndependiente) { clearInterval(timerMetroIndependiente); timerMetroIndependiente = null; }
+    }
+    function iniciarMetronomoIndependiente() {
+      detenerMetronomoIndependiente();
+      if (!metronomoActivo || modoReproduccion !== "ninguno") return;
+      contadorGolpesCompas = 0;
+      const bpm = Math.max(40, Math.min(240, Number(document.getElementById("inputBpmMetro")?.value || bpmBaseDetectado) || 120));
+      programarClicMetronomoEnTiempo(0);
+      timerMetroIndependiente = setInterval(() => {
+        if (!metronomoActivo || modoReproduccion !== "ninguno") { detenerMetronomoIndependiente(); return; }
+        programarClicMetronomoEnTiempo(0);
+      }, Math.round(60000 / bpm));
+    }
+    function cambiarFuenteMetronomo(val) {
+      fuenteMetronomoActual = val || "envivo";
+      contadorGolpesCompas = 0;
+      ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+    }
+    function buscarGolpeRealMasCercano(tObj, tol = 0.065) {
+      if (!listaBeatsSegundos || !listaBeatsSegundos.length) return tObj;
+      let mejorT = tObj, minD = tol;
+      for (let i = 0; i < listaBeatsSegundos.length; i++) {
+        const d = Math.abs(listaBeatsSegundos[i] - tObj);
+        if (d < minD) { minD = d; mejorT = listaBeatsSegundos[i]; }
+      }
+      return mejorT;
+    }
+    function registrarTapTempo() {
+      const ahora = performance.now();
+      if (tiemposTapTempo.length > 0 && (ahora - tiemposTapTempo[tiemposTapTempo.length - 1]) > 2000) tiemposTapTempo = [];
+      tiemposTapTempo.push(ahora);
+      if (tiemposTapTempo.length > 6) tiemposTapTempo.shift();
+      const btn = document.getElementById("btnTapTempo");
+      if (btn) { btn.style.background = "#16a34a"; setTimeout(() => { btn.style.background = "#0284c7"; }, 110); }
+      if (tiemposTapTempo.length === 1) { contadorGolpesCompas = 0; programarClicMetronomoEnTiempo(0, 0); return; }
+      let suma = 0;
+      for (let i = 1; i < tiemposTapTempo.length; i++) suma += (tiemposTapTempo[i] - tiemposTapTempo[i - 1]);
+      const bpmCrudo = 60000 / (suma / (tiemposTapTempo.length - 1));
+      let bpmCal = Math.round(bpmCrudo);
+      const velF = velocidadPorcentaje / 100;
+      [1, 1.5, 2, 0.5, 2 / 3].forEach(m => {
+        const cand = (bpmBaseDetectado * velF) * m;
+        if (Math.abs(cand - bpmCrudo) <= 5) bpmCal = Math.round(cand);
+      });
+      bpmCal = Math.max(40, Math.min(240, bpmCal));
+      const inp = document.getElementById("inputBpmMetro");
+      if (inp) inp.value = bpmCal;
+      const selF = document.getElementById("selectFuenteMetro");
+      if (selF) selF.value = "tap";
+      fuenteMetronomoActual = "tap";
+      if (modoReproduccion === "ninguno") {
+        if (metronomoActivo) iniciarMetronomoIndependiente();
+      } else {
+        const pos = obtenerTiempoActualReproduccion();
+        const ancla = buscarGolpeRealMasCercano(pos, 0.065);
+        const paso = (60 / bpmCal) * velF;
+        const grid = [];
+        for (let t = ancla; t >= 0; t -= paso) grid.unshift(buscarGolpeRealMasCercano(t, 0.045));
+        for (let t = ancla + paso; t < duracionTotalPistas; t += paso) grid.push(buscarGolpeRealMasCercano(t, 0.045));
+        listaBeatsMetronomoTap = grid;
+        contadorGolpesCompas = 0; ultimoBeatMetroProgramado = -1;
+      }
+    }
+    function cambiarBpmManualMetro() {
+      if (modoReproduccion === "ninguno" && metronomoActivo) iniciarMetronomoIndependiente();
+    }
+    function alternarMetronomo() {
+      metronomoActivo = !metronomoActivo;
+      const btn = document.getElementById("btnMetronomo"), txt = document.getElementById("textoMetro");
+      if (metronomoActivo) {
+        btn.style.background = "#15803d"; txt.innerText = "Metro: ON";
+        contadorGolpesCompas = 0; ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+        if (modoReproduccion === "ninguno") iniciarMetronomoIndependiente();
+      } else {
+        btn.style.background = "#334155"; txt.innerText = "Metro: OFF";
+        detenerMetronomoIndependiente();
+      }
+    }
+
+    function analizarAudioBufferLocal(audioBuffer) {
+      const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0), dur = audioBuffer.duration;
+      const pts = 60, tamB = Math.floor(data.length / pts), picos = [];
+      for (let i = 0; i < pts; i++) {
+        let maxP = 0, ini = i * tamB, fin = Math.min(data.length, ini + tamB);
+        for (let j = ini; j < fin; j += 16) { const v = Math.abs(data[j]); if (v > maxP) maxP = v; }
+        picos.push(maxP);
+      }
+      const maxG = Math.max(...picos) || 1;
+      const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
+
+      const hop = Math.floor(sr * 0.01);
+      const aSub = Math.min(0.99, (2 * Math.PI * 100) / sr), aM1 = Math.min(0.99, (2 * Math.PI * 1400) / sr), aM2 = Math.min(0.99, (2 * Math.PI * 3500) / sr);
+      const eSub = [], eSnare = [];
+      let lpS = 0, lp1 = 0, lp2 = 0;
+      for (let i = 0; i < data.length - hop; i += hop) {
+        let sS = 0, sSn = 0;
+        for (let j = 0; j < hop; j += 2) {
+          const x = data[i + j];
+          lpS += aSub * (x - lpS); lp1 += aM1 * (x - lp1); lp2 += aM2 * (x - lp2);
+          const bSn = lp2 - lp1; sS += lpS * lpS; sSn += bSn * bSn;
+        }
+        eSub.push(Math.sqrt(sS / (hop / 2))); eSnare.push(Math.sqrt(sSn / (hop / 2)));
+      }
+      const flujos = [];
+      for (let i = 1; i < eSub.length; i++) flujos.push(Math.max(0, eSub[i] - eSub[i - 1]) * 1.4 + Math.max(0, eSnare[i] - eSnare[i - 1]) * 1.1);
+
+      const minL = Math.floor((60 / 185) / 0.01), maxL = Math.floor((60 / 70) / 0.01);
+      let mLag = Math.floor((60 / 120) / 0.01), mCorr = -1;
+      const iniA = flujos.length > 3500 ? 1500 : 0, finA = Math.min(flujos.length - maxL, iniA + 9000);
+      const cLag = new Float32Array(maxL + 2);
+      for (let l = minL; l <= maxL; l++) {
+        let c = 0; for (let i = iniA; i < finA; i++) c += flujos[i] * flujos[i + l];
+        cLag[l] = c; if (c > mCorr) { mCorr = c; mLag = l; }
+      }
+      const l15 = Math.round(mLag / 1.5), l2 = Math.round(mLag / 2);
+      if (l15 >= minL && cLag[l15] > mCorr * 0.62) mLag = l15;
+      else if (l2 >= minL && cLag[l2] > mCorr * 0.68) mLag = l2;
+
+      let bpm = Math.round(60 / (mLag * 0.01));
+      if (bpm < 78) bpm *= 2; if (bpm > 185) bpm = Math.round(bpm / 2);
+
+      const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
+      let mFase = 0, maxEF = -1;
+      for (let f = 0; f < pasoF; f++) {
+        let sF = 0; for (let p = iniA + f; p < finA; p += pasoF) sF += flujos[p];
+        if (sF > maxEF) { maxEF = sF; mFase = f; }
+      }
+      const marg = Math.max(2, Math.round(pasoF * 0.14));
+      let tN = ((iniA + mFase) * 0.01) % pasoN;
+      const beats = [];
+      while (tN < dur) {
+        const idxE = Math.round(tN / 0.01); let mIdx = idxE, mImp = 0;
+        for (let k = Math.max(0, idxE - marg); k <= Math.min(flujos.length - 1, idxE + marg); k++) {
+          const pt = flujos[k] * (1 - (Math.abs(k - idxE) / (marg + 1)) * 0.3);
+          if (pt > mImp) { mImp = pt; mIdx = k; }
+        }
+        const tR = mImp > 0.0015 ? (mIdx * 0.01) : tN;
+        beats.push(tR); tN = tR + pasoN;
+      }
+      return { bpm, tono: "C Mayor", barras, beats };
+    }
+<!-- ========== FIN BLOQUE M4A ========== -->
+<!-- ========== INICIO BLOQUE M4B ========== -->
+    function crearProcesadorPitch(ctx) {
+      const bufferSize = 8192;
+      const node = ctx.createScriptProcessor(bufferSize, 2, 2);
+      const bufL = new Float32Array(bufferSize * 4), bufR = new Float32Array(bufferSize * 4);
+      let writeIdx = 0, phase = 0, grainSize = 4096;
+      node.limpiarBuffer = () => { bufL.fill(0); bufR.fill(0); writeIdx = 0; phase = 0; };
+      node.onaudioprocess = (e) => {
+        const inL = e.inputBuffer.getChannelData(0), inR = e.inputBuffer.getChannelData(1);
+        const outL = e.outputBuffer.getChannelData(0), outR = e.outputBuffer.getChannelData(1);
+        if (semitonosActuales === 0 && velocidadPorcentaje === 100) { outL.set(inL); outR.set(inR); return; }
+        const velF = velocidadPorcentaje / 100, ratio = Math.pow(2, semitonosActuales / 12) / velF, mask = bufL.length - 1;
+        for (let i = 0; i < bufferSize; i++) {
+          bufL[writeIdx] = inL[i]; bufR[writeIdx] = inR[i];
+          const p1 = phase, p2 = (phase + 0.5) % 1.0;
+          const pos1 = writeIdx - grainSize * (1.0 - p1) + bufL.length, b1 = Math.floor(pos1), f1 = pos1 - b1;
+          const pos2 = writeIdx - grainSize * (1.0 - p2) + bufL.length, b2 = Math.floor(pos2), f2 = pos2 - b2;
+          const w1 = Math.sin(Math.PI * p1), w2 = Math.sin(Math.PI * p2);
+          outL[i] = (bufL[b1 & mask] + (bufL[(b1 + 1) & mask] - bufL[b1 & mask]) * f1) * w1 + (bufL[b2 & mask] + (bufL[(b2 + 1) & mask] - bufL[b2 & mask]) * f2) * w2;
+          outR[i] = (bufR[b1 & mask] + (bufR[(b1 + 1) & mask] - bufR[b1 & mask]) * f1) * w1 + (bufR[b2 & mask] + (bufR[(b2 + 1) & mask] - bufR[b2 & mask]) * f2) * w2;
+          phase += (ratio - 1.0) / grainSize;
+          if (phase < 0) phase += 1.0; if (phase >= 1.0) phase -= 1.0;
+          writeIdx = (writeIdx + 1) & mask;
+        }
+      };
+      return node;
+    }
+
+    function calcularTonalidadTranspuesta(base, delta) {
+      if (!base || base === "--") return "--";
+      const [nota, modo = "Mayor"] = base.split(" ");
+      const idx = ESCALA_NOTAS.indexOf(nota);
+      return idx === -1 ? base : `${ESCALA_NOTAS[(idx + delta + 120) % 12]} ${modo}`;
+    }
+    function cambiarTono(d) {
+      semitonosActuales = Math.max(-6, Math.min(6, semitonosActuales + d));
+      document.getElementById("textoSemitonos").innerText = `${semitonosActuales > 0 ? "+" : ""}${semitonosActuales} st`;
+      document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
+      if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), obtenerTiempoActualReproduccion());
+    }
+    function reiniciarTono() { semitonosActuales = 0; cambiarTono(0); }
+    function cambiarVelocidad(d) {
+      velocidadPorcentaje = Math.max(50, Math.min(120, velocidadPorcentaje + d));
+      document.getElementById("textoVelocidad").innerText = `${velocidadPorcentaje}%`;
+      document.getElementById("valorBpmVivo").innerText = `${Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))} BPM`;
+      if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), obtenerTiempoActualReproduccion());
+    }
+    function reiniciarVelocidad() { velocidadPorcentaje = 100; cambiarVelocidad(0); }
+
+    let buffersPorPista = {}, fuentesActivas = {}, gainsPorPista = {}, volumenesPistas = {}, pistasSolo = {}, pistasMute = {};
+    let volumenMaster = 1.0, nodoMasterGain = null, nodoMezclaPitch = null, nodoPitchUnico = null;
+    let tiempoInicioContexto = 0, offsetPausa = 0, duracionTotalPistas = 0;
+    let puntoBucleA = null, puntoBucleB = null, bucleABActivo = false;
+    let mp3BlobsEnMemoria = {}, zipWavPrecargadoBlob = null, precargandoZipWav = false;
+    let listaPlaylistOffline = [], indicePlaylistActual = -1;
+
+    function formatearTiempo(s) {
+      if (!isFinite(s) || s < 0) return "00:00";
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    }
+    function actualizarBarraCarga(p) {
+      document.getElementById("cajaProgreso").style.display = "block";
+      const v = Math.min(100, Math.max(0, Math.round(p)));
+      document.getElementById("barraProgreso").style.width = `${v}%`;
+      document.getElementById("textoProgreso").innerText = `${v}%`;
+    }
+    function iniciarCronometroCarga() {
+      const ini = Date.now();
+      if (timerCronometroCarga) clearInterval(timerCronometroCarga);
+      timerCronometroCarga = setInterval(() => {
+        document.getElementById("cronometroCarga").innerText = `⏱️ ${formatearTiempo(Math.floor((Date.now() - ini) / 1000))}`;
+      }, 1000);
+    }
+    function detenerCronometroCarga() { if (timerCronometroCarga) { clearInterval(timerCronometroCarga); timerCronometroCarga = null; } }
+
+    function calcularGananciaEfectivaPista(id) {
+      const vb = volumenesPistas[id] !== undefined ? volumenesPistas[id] : 1.0;
+      if (Object.values(pistasSolo).some(v => v)) return pistasSolo[id] ? vb : 0;
+      return pistasMute[id] ? 0 : vb;
+    }
+    function actualizarGananciasEnVivo() {
+      obtenerPistasDisponibles().forEach(id => {
+        const g = calcularGananciaEfectivaPista(id);
+        if (gainsPorPista[id] && audioCtx) gainsPorPista[id].gain.setValueAtTime(g, audioCtx.currentTime);
+        document.getElementById(`fila_${id}`)?.classList.toggle("activa", (modoReproduccion === "mix" || modoReproduccion === "pausado_mix") && g > 0);
+        document.getElementById(`btnSolo_${id}`)?.classList.toggle("solo-on", !!pistasSolo[id]);
+        document.getElementById(`btnMute_${id}`)?.classList.toggle("mute-on", !!pistasMute[id]);
+      });
+    }
+    function alternarSolo(id) { pistasSolo[id] = !pistasSolo[id]; if (pistasSolo[id]) pistasMute[id] = false; actualizarGananciasEnVivo(); }
+    function alternarMute(id) { pistasMute[id] = !pistasMute[id]; if (pistasMute[id]) pistasSolo[id] = false; actualizarGananciasEnVivo(); }
+    function actualizarVolumenPista(id, val) {
+      volumenesPistas[id] = Math.max(0, Math.min(1.5, Number(val) / 100));
+      const lbl = document.getElementById(`volLbl_${id}`); if (lbl) lbl.innerText = `${val}%`;
+      actualizarGananciasEnVivo();
+    }
+    function resetearVolumenPista(id) {
+      const s = document.getElementById(`volSlider_${id}`); if (s) s.value = 100;
+      actualizarVolumenPista(id, 100);
+    }
+    function actualizarVolumenMaster(val) {
+      volumenMaster = Math.max(0, Math.min(1.5, Number(val) / 100));
+      document.getElementById("textoVolMaster").innerText = `${val}%`;
+      if (nodoMasterGain && audioCtx) nodoMasterGain.gain.setValueAtTime(volumenMaster, audioCtx.currentTime);
+    }
+    function resetearVolumenMaster() { document.getElementById("sliderVolMaster").value = 100; actualizarVolumenMaster(100); }
+
+    function marcarPuntoA() { if (duracionTotalPistas > 0) { puntoBucleA = obtenerTiempoActualReproduccion(); actualizarUIBucleAB(); } }
+    function marcarPuntoB() {
+      if (duracionTotalPistas <= 0) return;
+      const t = obtenerTiempoActualReproduccion();
+      if (puntoBucleA === null) puntoBucleA = 0;
+      if (t <= puntoBucleA + 0.5) return alert("Punto B debe ser > A + 0.5s");
+      puntoBucleB = t; bucleABActivo = true; actualizarUIBucleAB();
+    }
+    function alternarBucleAB() { if (puntoBucleA !== null && puntoBucleB !== null) { bucleABActivo = !bucleABActivo; actualizarUIBucleAB(); } }
+    function limpiarBucleAB() { puntoBucleA = null; puntoBucleB = null; bucleABActivo = false; actualizarUIBucleAB(); }
+    function actualizarUIBucleAB() {
+      document.getElementById("textoRangoBucle").innerText = `${puntoBucleA !== null ? formatearTiempo(puntoBucleA) : "--:--"} → ${puntoBucleB !== null ? formatearTiempo(puntoBucleB) : "--:--"}`;
+      const b = document.getElementById("btnToggleBucle");
+      if (b) b.innerText = bucleABActivo ? "Bucle: ON" : "Bucle: OFF";
+    }
+<!-- ========== FIN BLOQUE M4B ========== -->
+<!-- ========== INICIO BLOQUE M5A ========== -->
+    function dibujarOndaCanvas(cv, picos, ratio) {
+      if (!cv || !picos || !picos.length) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 280;
+      const h = cv.clientHeight || 44;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      const ctx = cv.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      const mid = h / 2;
+      const n = picos.length;
+      const paso = w / n;
+      for (let i = 0; i < n; i++) {
+        const x = i * paso + paso * 0.5;
+        const amp = Math.max(2, (picos[i] / 100) * (mid - 2));
+        ctx.strokeStyle = (ratio > 0 && (i / n) <= ratio) ? "#4ade80" : "#64748b";
+        ctx.lineWidth = Math.max(1.2, paso * 0.8);
+        ctx.beginPath();
+        ctx.moveTo(x, mid - amp);
+        ctx.lineTo(x, mid + amp);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function actualizarBotonesVisuales() {
+      const bMix = document.getElementById("btnToggleMix");
+      const bStop = document.getElementById("btnStopMix");
+      const inp = document.getElementById("inputBpmMetro");
+      if (bStop) bStop.disabled = (modoReproduccion === "ninguno");
+      if (inp) inp.disabled = (modoReproduccion !== "ninguno");
+      if (!bMix) return;
+      if (modoReproduccion === "mix") {
+        bMix.className = "btn-m btn-pausa-m";
+        bMix.innerText = "⏸️ Pausar Mix";
+      } else if (modoReproduccion === "pausado_mix") {
+        bMix.className = "btn-m btn-play-m";
+        bMix.innerText = "▶️ Reanudar";
+      } else {
+        bMix.className = "btn-m btn-play-m";
+        bMix.innerText = "▶️ Reproducir Mix";
+      }
+    }
+
+    function obtenerTiempoActualReproduccion() {
+      if (modoReproduccion === "mix" && audioCtx) {
+        return Math.min(duracionTotalPistas, offsetPausa + (audioCtx.currentTime - tiempoInicioContexto) * (velocidadPorcentaje / 100));
+      }
+      return offsetPausa;
+    }
+
+    function detenerFuentesActivas() {
+      Object.values(fuentesActivas).forEach(s => { try { s.stop(); s.disconnect(); } catch (e) {} });
+      Object.values(gainsPorPista).forEach(g => { try { g.disconnect(); } catch (e) {} });
+      fuentesActivas = {};
+      gainsPorPista = {};
+    }
+
+    function dispararPistasSincronizadas(ids, desde) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      detenerFuentesActivas();
+      offsetPausa = Math.max(0, Math.min(desde, duracionTotalPistas));
+      tiempoInicioContexto = audioCtx.currentTime + 0.03;
+      const velF = velocidadPorcentaje / 100;
+      if (!nodoMezclaPitch) nodoMezclaPitch = audioCtx.createGain();
+      if (!nodoMasterGain) nodoMasterGain = audioCtx.createGain();
+      nodoMasterGain.gain.setValueAtTime(volumenMaster, audioCtx.currentTime);
+      try { nodoMezclaPitch.disconnect(); nodoMasterGain.disconnect(); } catch (e) {}
+      if (semitonosActuales === 0 && velocidadPorcentaje === 100) {
+        nodoMezclaPitch.connect(nodoMasterGain);
+      } else {
+        if (!nodoPitchUnico) nodoPitchUnico = crearProcesadorPitch(audioCtx);
+        nodoPitchUnico.limpiarBuffer();
+        nodoMezclaPitch.connect(nodoPitchUnico);
+        nodoPitchUnico.connect(nodoMasterGain);
+      }
+      nodoMasterGain.connect(audioCtx.destination);
+      ids.forEach(id => {
+        const buf = buffersPorPista[id];
+        if (!buf) return;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(calcularGananciaEfectivaPista(id), audioCtx.currentTime);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.setValueAtTime(velF, audioCtx.currentTime);
+        src.connect(g);
+        g.connect(nodoMezclaPitch);
+        src.start(tiempoInicioContexto, offsetPausa);
+        fuentesActivas[id] = src;
+        gainsPorPista[id] = g;
+      });
+    }
+<!-- ========== FIN BLOQUE M5A ========== -->
+<!-- ========== INICIO BLOQUE M5B ========== -->
+    function actualizarProgresoVisual() {
+      if (duracionTotalPistas <= 0) return;
+      const act = obtenerTiempoActualReproduccion();
+      const tot = duracionTotalPistas;
+      const velF = velocidadPorcentaje / 100;
+      if (modoReproduccion === "mix" && bucleABActivo && puntoBucleA !== null && puntoBucleB !== null && act >= puntoBucleB) {
+        ultimoBeatProgramado = -1;
+        ultimoBeatMetroProgramado = -1;
+        ultimoBeatBaseProgramado = -1;
+        contadorGolpesCompas = 0;
+        dispararPistasSincronizadas(obtenerPistasDisponibles(), puntoBucleA);
+        return;
+      }
+      document.getElementById("tiempoActual").innerText = formatearTiempo(act);
+      document.getElementById("tiempoTotal").innerText = formatearTiempo(tot);
+      document.getElementById("cursorTiempo").value = (act / tot) * 100;
+      if (modoReproduccion === "mix" && act >= tot - 0.05) {
+        if (esModoOffline && indicePlaylistActual + 1 < listaPlaylistOffline.length) {
+          cargarCancionDePlaylist(indicePlaylistActual + 1, true);
+        } else {
+          detenerTodo();
+        }
+        return;
+      }
+      if (modoReproduccion === "mix") {
+        const vent = 0.12 * velF;
+        for (let i = 0; i < listaBeatsSegundos.length; i++) {
+          const tb = listaBeatsSegundos[i];
+          if (tb >= act - 0.015 && tb <= act + vent && i > ultimoBeatProgramado) {
+            ultimoBeatProgramado = i;
+            if (i > 0) {
+              const diff = listaBeatsSegundos[i] - listaBeatsSegundos[i - 1];
+              if (diff > 0.25 && diff < 1.3) {
+                historialBpmEnVivo.push((60 / diff) * velF);
+                if (historialBpmEnVivo.length > 4) historialBpmEnVivo.shift();
+                document.getElementById("valorBpmVivo").innerText = `${Math.round(historialBpmEnVivo.reduce((a, b) => a + b, 0) / historialBpmEnVivo.length)} BPM`;
+              }
+            }
+            if (metronomoActivo && fuenteMetronomoActual === "envivo") {
+              programarClicMetronomoEnTiempo((tb - act) / velF);
+            }
+            break;
+          }
+        }
+        if (metronomoActivo && fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
+          const pb = 60 / bpmBaseDetectado;
+          const idx = Math.floor((act + vent) / pb);
+          const tbb = idx * pb;
+          if (tbb >= act - 0.015 && tbb <= act + vent && idx > ultimoBeatBaseProgramado) {
+            ultimoBeatBaseProgramado = idx;
+            programarClicMetronomoEnTiempo((tbb - act) / velF, idx);
+          }
+        }
+        if (metronomoActivo && fuenteMetronomoActual === "tap" && listaBeatsMetronomoTap) {
+          for (let i = 0; i < listaBeatsMetronomoTap.length; i++) {
+            const ttb = listaBeatsMetronomoTap[i];
+            if (ttb >= act - 0.015 && ttb <= act + vent && i > ultimoBeatMetroProgramado) {
+              ultimoBeatMetroProgramado = i;
+              programarClicMetronomoEnTiempo((ttb - act) / velF);
+              break;
+            }
+          }
+        }
+      }
+      document.querySelectorAll("canvas.canvas-onda").forEach(cv => {
+        if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, modoReproduccion !== "ninguno" ? act / tot : 0);
+      });
+    }
+
+    function detenerTodo() {
+      detenerFuentesActivas();
+      detenerMetronomoIndependiente();
+      if (metronomoActivo) {
+        metronomoActivo = false;
+        document.getElementById("btnMetronomo").style.background = "#334155";
+        document.getElementById("textoMetro").innerText = "Metro: OFF";
+      }
+      offsetPausa = 0;
+      modoReproduccion = "ninguno";
+      contadorGolpesCompas = 0;
+      ultimoBeatProgramado = -1;
+      ultimoBeatMetroProgramado = -1;
+      ultimoBeatBaseProgramado = -1;
+      listaBeatsMetronomoTap = null;
+      historialBpmEnVivo = [];
+      document.getElementById("labelModoReproduccion").innerText = "Detenido";
+      actualizarGananciasEnVivo();
+      actualizarBotonesVisuales();
+      document.getElementById("cursorTiempo").value = 0;
+      document.getElementById("tiempoActual").innerText = "00:00";
+    }
+
+    function alternarPlayPausaMix() {
+      if (modoReproduccion === "mix") {
+        offsetPausa = obtenerTiempoActualReproduccion();
+        detenerFuentesActivas();
+        modoReproduccion = "pausado_mix";
+        document.getElementById("labelModoReproduccion").innerText = "⏸️ Pausado";
+        actualizarGananciasEnVivo();
+        actualizarBotonesVisuales();
+      } else {
+        reproducirMix();
+      }
+    }
+
+    function reproducirMix() {
+      const ids = obtenerPistasDisponibles().filter(id => buffersPorPista[id]);
+      if (!ids.length) return alert("Carga primero una canción o pistas.");
+      detenerMetronomoIndependiente();
+      dispararPistasSincronizadas(ids, modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
+      modoReproduccion = "mix";
+      contadorGolpesCompas = 0;
+      ultimoBeatProgramado = -1;
+      ultimoBeatMetroProgramado = -1;
+      ultimoBeatBaseProgramado = -1;
+      actualizarGananciasEnVivo();
+      actualizarBotonesVisuales();
+      document.getElementById("labelModoReproduccion").innerText = "▶️ Reproduciendo";
+    }
+
+    document.getElementById("cursorTiempo").addEventListener("input", (e) => {
+      if (duracionTotalPistas <= 0) return;
+      const t = (parseFloat(e.target.value) / 100) * duracionTotalPistas;
+      offsetPausa = t;
+      ultimoBeatProgramado = -1;
+      ultimoBeatMetroProgramado = -1;
+      ultimoBeatBaseProgramado = -1;
+      if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), t);
+      actualizarProgresoVisual();
+    });
+<!-- ========== FIN BLOQUE M5B ========== -->
+<!-- ========== INICIO BLOQUE M5C1 ========== -->
+    function obtenerPistasDisponibles() {
+      return Array.from(document.querySelectorAll(".chk-pista")).map(c => c.value);
+    }
+
+    function marcarTodas(v) {
+      document.querySelectorAll(".chk-pista").forEach(c => c.checked = v);
+    }
+
+    function actualizarBotonesDescargaMovil(modo) {
+      ["btnDlKaraoke", "btnBtSinGuitarra", "btnBtSinGuitarraVoz", "btnDlMixSel", "btnDlZipMp3", "btnZipWavEstudio"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = (modo === "offline");
+      });
+      const bo = document.getElementById("btnDescargarOffline");
+      if (bo) bo.disabled = (modo !== "offline");
+    }
+
+    function construirListaPistas(ondas, modoLocal = false, bufLocal = null, bufsOnnx = null, listaPers = null) {
+      detenerTodo();
+      buffersPorPista = {};
+      volumenesPistas = {};
+      pistasSolo = {};
+      pistasMute = {};
+      duracionTotalPistas = 0;
+
+      const cont = document.getElementById("contenedorListaPistas");
+      cont.innerHTML = "";
+      const lista = listaPers || (modoLocal
+        ? [{ id: "local_full", nombre: "🎵 Pista Completa", etiqueta: "Original" }]
+        : (bufsOnnx ? CATALOGO_4_PISTAS : CATALOGO_PISTAS));
+      const cola = [];
+
+      lista.forEach(p => {
+        const inf = ondas[p.id] || { vacia: false, barras: Array(60).fill(15) };
+        if (inf.vacia) return;
+
+        volumenesPistas[p.id] = 1.0;
+        pistasSolo[p.id] = false;
+        pistasMute[p.id] = false;
+
+        if (modoLocal && bufLocal) {
+          buffersPorPista[p.id] = bufLocal;
+          duracionTotalPistas = bufLocal.duration;
+        } else if (bufsOnnx && bufsOnnx[p.id]) {
+          buffersPorPista[p.id] = bufsOnnx[p.id];
+          duracionTotalPistas = Math.max(duracionTotalPistas, bufsOnnx[p.id].duration);
+        } else {
+          cola.push({
+            pistaId: p.id,
+            urlAudio: `${urlActual}/descargar/${jobActual}/${encodeURIComponent(`${nombreActual}_${p.etiqueta}.mp3`)}`
+          });
+        }
+
+        const card = document.createElement("div");
+        card.className = "pista-card-m";
+        card.id = `fila_${p.id}`;
+        const btnsHtml = modoLocal ? "" :
+          `<button class="btn-sm-m" id="btnSolo_${p.id}" onclick="alternarSolo('${p.id}')">S</button>` +
+          `<button class="btn-sm-m" id="btnMute_${p.id}" onclick="alternarMute('${p.id}')">M</button>` +
+          `<button class="btn-sm-m" onclick="descargarPistaIndivMovil('${p.id}','${p.etiqueta}')">⬇️</button>`;
+
+        card.innerHTML =
+          `<div class="pista-top-m"><label class="pista-nombre-m"><input type="checkbox" class="chk-pista" value="${p.id}" checked />${p.nombre}</label><div class="pista-btns-m">${btnsHtml}</div></div>` +
+          `<div class="onda-box-m"><canvas class="canvas-onda" id="canvasOnda_${p.id}"></canvas></div>` +
+          `<div class="pista-vol-m"><span>🔊</span><input type="range" id="volSlider_${p.id}" min="0" max="150" value="100" oninput="actualizarVolumenPista('${p.id}',this.value)" /><span id="volLbl_${p.id}" style="min-width:36px;font-weight:700;">100%</span><button class="btn-mini-m" onclick="resetearVolumenPista('${p.id}')">100%</button></div>`;
+
+        cont.appendChild(card);
+        const cv = card.querySelector("canvas");
+        cv._picosOnda = inf.barras;
+
+        card.querySelector(".onda-box-m").addEventListener("click", (ev) => {
+          const r = ev.currentTarget.getBoundingClientRect();
+          offsetPausa = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duracionTotalPistas;
+          if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), offsetPausa);
+          actualizarProgresoVisual();
+        });
+        requestAnimationFrame(() => dibujarOndaCanvas(cv, cv._picosOnda, 0));
+      });
+
+      document.getElementById("tiempoTotal").innerText = formatearTiempo(duracionTotalPistas);
+      if (cola.length) cargarAudiosColabMovil(cola);
+      if (timerCursor) clearInterval(timerCursor);
+      timerCursor = setInterval(actualizarProgresoVisual, 70);
+      cambiarTabMovil("tabPistas", document.getElementById("navPistas"));
+    }
+<!-- ========== FIN BLOQUE M5C1 ========== -->
+<!-- ========== INICIO BLOQUE M5C2 ========== -->
+    async function cargarAudiosColabMovil(cola) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      for (let i = 0; i < cola.length; i++) {
+        elEstado.innerText = `⏳ Descargando pista ${i + 1}/${cola.length}...`;
+        const resp = await fetch(cola[i].urlAudio, { headers: { "Bypass-Tunnel-Reminder": "true" } });
+        const blob = await resp.blob();
+        mp3BlobsEnMemoria[cola[i].pistaId] = blob;
+        const buf = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+        buffersPorPista[cola[i].pistaId] = buf;
+        duracionTotalPistas = Math.max(duracionTotalPistas, buf.duration);
+        document.getElementById("tiempoTotal").innerText = formatearTiempo(duracionTotalPistas);
+      }
+      elEstado.innerText = "✅ ¡Pistas listas para reproducir!";
+    }
+
+    async function iniciarPlaylistConArchivos(archivos, anexar) {
+      const zipF = archivos.find(f => /\.zip$/i.test(f.name));
+      if (zipF) {
+        const zip = await JSZip.loadAsync(await zipF.arrayBuffer());
+        const bufs = {}, ondas = {}, cat = [];
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        nombreActual = zipF.name.replace(/\.zip$/i, "");
+        for (const k of Object.keys(zip.files).sort()) {
+          if (!zip.files[k].dir && /\.(mp3|wav|ogg|m4a|flac)$/i.test(k)) {
+            const b = await audioCtx.decodeAudioData(await zip.files[k].async("arraybuffer"));
+            const id = "s_" + cat.length;
+            const nom = k.split("/").pop().replace(/\.[^/.]+$/, "");
+            bufs[id] = b;
+            ondas[id] = { vacia: false, barras: analizarAudioBufferLocal(b).barras };
+            cat.push({ id, nombre: "🎵 " + nom, etiqueta: nom });
+            if (cat.length === 1) {
+              const an = analizarAudioBufferLocal(b);
+              bpmBaseDetectado = an.bpm;
+              listaBeatsSegundos = an.beats;
+            }
+          }
+        }
+        document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
+        document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
+        document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
+        esModoOffline = false;
+        actualizarBotonesDescargaMovil("zip");
+        construirListaPistas(ondas, false, null, bufs, cat);
+        return;
+      }
+
+      const nuevos = archivos.map(f => ({ name: f.name, file: f }));
+      listaPlaylistOffline = anexar ? listaPlaylistOffline.concat(nuevos) : nuevos;
+      const sel = document.getElementById("selectPlaylist");
+      sel.innerHTML = "";
+      listaPlaylistOffline.forEach((it, i) => {
+        const o = document.createElement("option");
+        o.value = i;
+        o.textContent = `${i + 1}/${listaPlaylistOffline.length} — ${it.name}`;
+        sel.appendChild(o);
+      });
+      if (!anexar) cargarCancionDePlaylist(0, false);
+    }
+
+    async function cargarCancionDePlaylist(idx, autoPlay) {
+      if (idx < 0 || idx >= listaPlaylistOffline.length) return;
+      indicePlaylistActual = idx;
+      document.getElementById("selectPlaylist").value = idx;
+      const f = listaPlaylistOffline[idx].file;
+      nombreActual = f.name.replace(/\.[^/.]+$/, "");
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await audioCtx.decodeAudioData(await f.arrayBuffer());
+      const an = analizarAudioBufferLocal(buf);
+      bpmBaseDetectado = an.bpm;
+      listaBeatsSegundos = an.beats;
+      audioBufferOffline = buf;
+      esModoOffline = true;
+      document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
+      document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
+      document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
+      actualizarBotonesDescargaMovil("offline");
+      construirListaPistas({ local_full: { vacia: false, barras: an.barras } }, true, buf);
+      if (autoPlay) reproducirMix();
+    }
+
+    function cancionAnterior() {
+      if (listaPlaylistOffline.length > 1) {
+        cargarCancionDePlaylist((indicePlaylistActual - 1 + listaPlaylistOffline.length) % listaPlaylistOffline.length, modoReproduccion === "mix");
+      }
+    }
+
+    function cancionSiguiente() {
+      if (listaPlaylistOffline.length > 1) {
+        cargarCancionDePlaylist((indicePlaylistActual + 1) % listaPlaylistOffline.length, modoReproduccion === "mix");
+      }
+    }
+
+    async function enviarAudio() {
+      const baseUrl = inputUrl.value.trim().replace(/\/$/, "");
+      const fi = document.getElementById("archivoAudio");
+      if (!baseUrl || !fi.files.length) return;
+      detenerTodo();
+      procesoCancelado = false;
+      actualizarBarraCarga(10);
+      iniciarCronometroCarga();
+      const fd = new FormData();
+      fd.append("file", fi.files[0]);
+      try {
+        const res = await fetch(`${baseUrl}/procesar`, { method: "POST", headers: { "Bypass-Tunnel-Reminder": "true" }, body: fd });
+        const data = await res.json();
+        jobActual = data.job_id;
+        urlActual = baseUrl;
+        intervaloColabActivo = setInterval(async () => {
+          const info = await (await fetch(`${baseUrl}/estado/${jobActual}`, { headers: { "Bypass-Tunnel-Reminder": "true" } })).json();
+          if (info.estado === "completado") {
+            clearInterval(intervaloColabActivo);
+            detenerCronometroCarga();
+            actualizarBarraCarga(100);
+            nombreActual = info.nombre_cancion || "Cancion";
+            bpmBaseDetectado = info.musica?.bpm || 120;
+            listaBeatsSegundos = info.musica?.beats || [];
+            document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
+            document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
+            document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
+            esModoOffline = false;
+            actualizarBotonesDescargaMovil("6pistas");
+            construirListaPistas(info.ondas || {}, false);
+          }
+        }, 3000);
+      } catch (e) {
+        detenerCronometroCarga();
+        elEstado.innerText = "❌ Error conectando con Colab.";
+      }
+    }
+
+    function cancelarProcesoActual() {
+      procesoCancelado = true;
+      if (intervaloColabActivo) clearInterval(intervaloColabActivo);
+      detenerCronometroCarga();
+      document.getElementById("cajaProgreso").style.display = "none";
+    }
+<!-- ========== FIN BLOQUE M5C2 ========== -->
+<!-- ========== INICIO BLOQUE M5C3 ========== -->
+    function exportarMp3Movil(buf) {
+      const sr = buf.sampleRate;
+      const ch = Math.min(2, buf.numberOfChannels);
+      const enc = new lamejs.Mp3Encoder(ch, sr, 192);
+      const len = buf.length;
+      const l = new Int16Array(len);
+      const r = ch > 1 ? new Int16Array(len) : null;
+      const cL = buf.getChannelData(0);
+      const cR = ch > 1 ? buf.getChannelData(1) : null;
+
+      for (let i = 0; i < len; i++) {
+        l[i] = Math.max(-1, Math.min(1, cL[i])) * 32767;
+        if (r) r[i] = Math.max(-1, Math.min(1, cR[i])) * 32767;
+      }
+
+      const out = [];
+      for (let i = 0; i < len; i += 1152) {
+        const b = r
+          ? enc.encodeBuffer(l.subarray(i, i + 1152), r.subarray(i, i + 1152))
+          : enc.encodeBuffer(l.subarray(i, i + 1152));
+        if (b.length) out.push(b);
+      }
+      const end = enc.flush();
+      if (end.length) out.push(end);
+      return new Blob(out, { type: "audio/mp3" });
+    }
+
+    function bajarBlob(blob, nom) {
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u;
+      a.download = nom;
+      a.click();
+    }
+
+    async function descargarPistaIndivMovil(id, etq) {
+      elEstado.innerText = "⏳ Generando MP3...";
+      bajarBlob(exportarMp3Movil(buffersPorPista[id]), `${nombreActual}_${etq}.mp3`);
+      elEstado.innerText = "✅ ¡Descargado!";
+    }
+
+    async function descargarPresetMezcla(tipo) {
+      const disp = obtenerPistasDisponibles();
+      const fil = tipo === "sin_voz"
+        ? disp.filter(p => p !== "vocals")
+        : (tipo === "sin_guitarra"
+          ? disp.filter(p => p !== "guitar" && p !== "other")
+          : disp.filter(p => p !== "guitar" && p !== "other" && p !== "vocals"));
+      if (!fil.length) return alert("No hay pistas disponibles.");
+      const ref = buffersPorPista[fil[0]];
+      const mix = audioCtx.createBuffer(ref.numberOfChannels, ref.length, ref.sampleRate);
+      fil.forEach(id => {
+        for (let c = 0; c < mix.numberOfChannels; c++) {
+          const d = mix.getChannelData(c);
+          const s = buffersPorPista[id].getChannelData(Math.min(c, buffersPorPista[id].numberOfChannels - 1));
+          for (let i = 0; i < d.length; i++) d[i] += s[i];
+        }
+      });
+      elEstado.innerText = "⏳ Exportando MP3...";
+      bajarBlob(exportarMp3Movil(mix), `${nombreActual}_${tipo}.mp3`);
+      elEstado.innerText = "✅ ¡Listo!";
+    }
+
+    async function descargarPistaCombinada() {
+      const sel = Array.from(document.querySelectorAll(".chk-pista:checked")).map(c => c.value);
+      if (sel.length < 2) return alert("Marca 2 o más pistas");
+      const ref = buffersPorPista[sel[0]];
+      const mix = audioCtx.createBuffer(ref.numberOfChannels, ref.length, ref.sampleRate);
+      sel.forEach(id => {
+        for (let c = 0; c < mix.numberOfChannels; c++) {
+          const d = mix.getChannelData(c);
+          const s = buffersPorPista[id].getChannelData(Math.min(c, buffersPorPista[id].numberOfChannels - 1));
+          for (let i = 0; i < d.length; i++) d[i] += s[i];
+        }
+      });
+      bajarBlob(exportarMp3Movil(mix), `${nombreActual}_Mix.mp3`);
+    }
+
+    async function descargarTodasZipMp3() {
+      const z = new JSZip();
+      for (const id of obtenerPistasDisponibles()) {
+        z.file(`${nombreActual}_${id}.mp3`, exportarMp3Movil(buffersPorPista[id]));
+      }
+      bajarBlob(await z.generateAsync({ type: "blob" }), `${nombreActual}_MP3.zip`);
+    }
+
+    async function descargarTodasZipWav() {
+      const resp = await fetch(`${urlActual}/descargar_seleccion/${jobActual}?pistas=${obtenerPistasDisponibles().join(",")}&tono=0&formato=wav`, {
+        headers: { "Bypass-Tunnel-Reminder": "true" }
+      });
+      bajarBlob(await resp.blob(), `${nombreActual}_WAV.zip`);
+    }
+
+    async function descargarAudioOfflineTranspuesto() {
+      if (audioBufferOffline) {
+        bajarBlob(exportarMp3Movil(audioBufferOffline), `${nombreActual}_Offline.mp3`);
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
+<!-- ========== FIN BLOQUE M5C3 ========== -->

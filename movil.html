@@ -1340,6 +1340,7 @@
       document.getElementById("cajaProgreso").style.display = "none";
     }
 <!-- ========== FIN BLOQUE M5C2 ========== -->
+
 <!-- ========== INICIO BLOQUE M5C3 ========== -->
     function exportarMp3Movil(buf) {
       const sr = buf.sampleRate;
@@ -1439,6 +1440,21 @@
         bajarBlob(exportarMp3Movil(audioBufferOffline), `${nombreActual}_Offline.mp3`);
       }
     }
+
+    let wakeLockMovil = null;
+    async function mantenerPantallaEncendidaMovil() {
+      try {
+        if ("wakeLock" in navigator && document.visibilityState === "visible" && !wakeLockMovil) {
+          wakeLockMovil = await navigator.wakeLock.request("screen");
+          wakeLockMovil.addEventListener("release", () => { wakeLockMovil = null; });
+        }
+      } catch (e) {}
+    }
+    mantenerPantallaEncendidaMovil();
+    document.addEventListener("visibilitychange", mantenerPantallaEncendidaMovil);
+    ["touchstart", "click"].forEach(ev => {
+      document.addEventListener(ev, mantenerPantallaEncendidaMovil, { passive: true });
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

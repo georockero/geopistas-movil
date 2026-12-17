@@ -1,4 +1,4 @@
-const CACHE_NAME = "geopistas-movil-v1";
+const CACHE_NAME = "geopistas-movil-v2";
 const ARCHIVOS_OFFLINE = [
   "./",
   "./index.html",
@@ -23,6 +23,14 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((networkResp) => {
+        if (networkResp && networkResp.status === 200 && event.request.method === "GET") {
+          const copy = networkResp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

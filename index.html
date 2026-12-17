@@ -1965,7 +1965,19 @@
     document.addEventListener("visibilitychange", mantenerPantallaEncendidaMovil);
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+          reg.update().catch(() => {});
+          let recargando = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (!recargando) {
+              recargando = true;
+              window.location.reload();
+            }
+          });
+        } catch (e) {}
+      });
     }
   </script>
 </body>

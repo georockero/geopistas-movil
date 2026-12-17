@@ -392,13 +392,13 @@
     </div>
   </div>
 
-  <!-- PESTAÑA 3: CARGAR CANCIÓN O PLAYLIST -->
+  <!-- PESTAÑA 3: CARGAR O AGREGAR CANCIONES A LA COLA -->
   <div class="panel-tab" id="tabCargar">
     <div class="card-m">
-      <div class="card-titulo-m"><span>📴 Reproductor Offline y Playlist</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
+      <div class="card-titulo-m"><span>📴 Reproductor Offline y Cola</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
       <input type="file" id="archivoPlaylist" multiple style="display:none;" />
-      <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil(false)" style="width:100%; background:#d97706; margin-bottom:10px;">
-        📂 Cargar Canción o Playlist
+      <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="width:100%; background:#d97706; margin-bottom:10px;">
+        📂 Cargar o Agregar Canciones
       </button>
       <div style="margin-bottom:8px;">
         <select id="selectPlaylist" class="select-m" onchange="cargarCancionDePlaylist(Number(this.value), false)">
@@ -407,11 +407,11 @@
       </div>
       <div class="grid-3-m">
         <button class="btn-m" style="background:#0284c7;" onclick="cancionAnterior()">⏮️ Ant.</button>
-        <button class="btn-m" style="background:#15803d;" onclick="abrirSelectorPlaylistMovil(true)">➕ Más</button>
+        <button class="btn-m" style="background:#dc2626;" onclick="vaciarPlaylistMovil()">🗑️ Limpiar</button>
         <button class="btn-m" style="background:#0284c7;" onclick="cancionSiguiente()">⏭️ Sig.</button>
       </div>
       <div style="margin-top:10px; font-size:11px; color:#94a3b8; line-height:1.4; background:#141414; padding:8px; border-radius:8px;">
-        💡 Abre cualquier archivo de audio (MP3, WAV, M4A, OGG, FLAC) o selecciona varias canciones para armar tu Playlist de ensayo.
+        💡 Si ya tienes una canción sonando o cargada, al tocar <strong>Cargar o Agregar Canciones</strong> se añadirán a la cola sin cortar la música.
       </div>
     </div>
   </div>
@@ -1004,6 +1004,7 @@
       actualizarBotonesVisuales();
       document.getElementById("cursorTiempo").value = 0;
       document.getElementById("tiempoActual").innerText = "00:00";
+      sincronizarMediaSessionMovil();
     }
 
     function alternarPlayPausaMix() {
@@ -1014,6 +1015,7 @@
         document.getElementById("labelModoReproduccion").innerText = "⏸️ Pausado";
         actualizarGananciasEnVivo();
         actualizarBotonesVisuales();
+        sincronizarMediaSessionMovil();
       } else {
         reproducirMix();
       }
@@ -1032,6 +1034,7 @@
       actualizarGananciasEnVivo();
       actualizarBotonesVisuales();
       document.getElementById("labelModoReproduccion").innerText = "▶️ Reproduciendo";
+      sincronizarMediaSessionMovil();
     }
 
     document.getElementById("cursorTiempo").addEventListener("input", (e) => {
@@ -1085,20 +1088,63 @@
 <!-- ========== FIN BLOQUE M7C ========== -->
 
 <!-- ========== INICIO BLOQUE M7D ========== -->
-    function iniciarPlaylistConArchivos(archivos, anexar) {
-      const validos = archivos.filter(f => !/\.zip$/i.test(f.name));
-      if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
-      const nuevos = validos.map(f => ({ name: f.name, file: f }));
-      listaPlaylistOffline = anexar ? listaPlaylistOffline.concat(nuevos) : nuevos;
+    function actualizarSelectPlaylistMovil() {
       const sel = document.getElementById("selectPlaylist");
+      if (!sel) return;
       sel.innerHTML = "";
+      if (!listaPlaylistOffline.length) {
+        const o = document.createElement("option");
+        o.value = "-1";
+        o.textContent = "Sin canciones en la lista...";
+        sel.appendChild(o);
+        return;
+      }
       listaPlaylistOffline.forEach((it, i) => {
         const o = document.createElement("option");
         o.value = i;
         o.textContent = `${i + 1}/${listaPlaylistOffline.length} — ${it.name}`;
         sel.appendChild(o);
       });
-      if (!anexar) cargarCancionDePlaylist(0, false);
+      if (indicePlaylistActual >= 0) sel.value = indicePlaylistActual;
+    }
+
+    function iniciarPlaylistConArchivos(archivos) {
+      const validos = archivos.filter(f => !/\.zip$/i.test(f.name));
+      if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
+      const yaHabiaCancion = listaPlaylistOffline.length > 0 && indicePlaylistActual >= 0;
+      const nuevos = validos.map(f => ({ name: f.name, file: f }));
+      listaPlaylistOffline = listaPlaylistOffline.concat(nuevos);
+      actualizarSelectPlaylistMovil();
+
+      if (!yaHabiaCancion) {
+        cargarCancionDePlaylist(0, false);
+      } else {
+        document.getElementById("badgeModoActivo").innerText = `📴 Cola (${indicePlaylistActual + 1}/${listaPlaylistOffline.length})`;
+        elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción agregada" : "canciones agregadas"} a la cola`;
+      }
+    }
+
+    function vaciarPlaylistMovil() {
+      if (!listaPlaylistOffline.length) return;
+      detenerTodo();
+      listaPlaylistOffline = [];
+      indicePlaylistActual = -1;
+      buffersPorPista = {};
+      audioBufferOffline = null;
+      duracionTotalPistas = 0;
+      nombreActual = "";
+      actualizarSelectPlaylistMovil();
+      document.getElementById("badgeModoActivo").innerText = "Listo";
+      document.getElementById("tiempoActual").innerText = "00:00";
+      document.getElementById("tiempoTotal").innerText = "00:00";
+      document.getElementById("valorBpm").innerText = "-- BPM";
+      document.getElementById("valorBpmVivo").innerText = "120 BPM";
+      document.getElementById("valorTonalidadActual").innerText = "--";
+      const bo = document.getElementById("btnDescargarOffline");
+      if (bo) bo.disabled = true;
+      document.getElementById("contenedorListaPistas").innerHTML =
+        `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:18px 8px;">Ve a la pestaña <strong>📂 Cargar</strong> para abrir una canción MP3/WAV o armar tu Playlist.</div>`;
+      elEstado.innerText = "🗑️ Lista vaciada";
     }
 
     async function cargarCancionDePlaylist(idx, autoPlay) {
@@ -1119,10 +1165,11 @@
       document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
       document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
       document.getElementById("valorTonalidadActual").innerText = tonalidadOriginal;
-      document.getElementById("badgeModoActivo").innerText = `📴 Playlist (${idx + 1}/${listaPlaylistOffline.length})`;
+      document.getElementById("badgeModoActivo").innerText = `📴 Cola (${idx + 1}/${listaPlaylistOffline.length})`;
       const bo = document.getElementById("btnDescargarOffline");
       if (bo) bo.disabled = false;
       construirPistaUnica(an.barras, buf);
+      sincronizarMediaSessionMovil();
       if (autoPlay) reproducirMix();
     }
 
@@ -1137,7 +1184,9 @@
         cargarCancionDePlaylist((indicePlaylistActual + 1) % listaPlaylistOffline.length, modoReproduccion === "mix");
       }
     }
+<!-- ========== FIN BLOQUE M7D ========== -->
 
+<!-- ========== INICIO BLOQUE M7E ========== -->
     function aplicarPitchYVelocidadABuffer(bufferOrigen, semitonos, velPct) {
       if (semitonos === 0 && velPct === 100) return bufferOrigen;
       const sr = bufferOrigen.sampleRate;
@@ -1225,6 +1274,43 @@
       elEstado.innerText = "✅ ¡Descargado!";
     }
 
+    let audioAnclaNotificacion = null;
+    function asegurarAudioAnclaNotificacion() {
+      if (audioAnclaNotificacion) return audioAnclaNotificacion;
+      const sr = 8000, samples = sr * 2, buf = new ArrayBuffer(44 + samples), v = new DataView(buf);
+      const wStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      wStr(0, "RIFF"); v.setUint32(4, 36 + samples, true); wStr(8, "WAVE"); wStr(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      wStr(36, "data"); v.setUint32(40, samples, true);
+      new Uint8Array(buf, 44).fill(128);
+      audioAnclaNotificacion = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      audioAnclaNotificacion.loop = true;
+      audioAnclaNotificacion.volume = 0.01;
+      return audioAnclaNotificacion;
+    }
+
+    function sincronizarMediaSessionMovil() {
+      try {
+        const ancla = asegurarAudioAnclaNotificacion();
+        if (modoReproduccion === "mix") ancla.play().catch(() => {});
+        else ancla.pause();
+
+        if (!("mediaSession" in navigator)) return;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: nombreActual || "Reproductor de Ensayo",
+          artist: "GeoRockero • Estudio Móvil",
+          album: `${bpmBaseDetectado} BPM • ${tonalidadOriginal}`
+        });
+        navigator.mediaSession.playbackState = (modoReproduccion === "mix") ? "playing" : (modoReproduccion === "pausado_mix" ? "paused" : "none");
+        navigator.mediaSession.setActionHandler("play", () => { if (modoReproduccion !== "mix") alternarPlayPausaMix(); });
+        navigator.mediaSession.setActionHandler("pause", () => { if (modoReproduccion === "mix") alternarPlayPausaMix(); });
+        navigator.mediaSession.setActionHandler("stop", () => detenerTodo());
+        navigator.mediaSession.setActionHandler("previoustrack", () => cancionAnterior());
+        navigator.mediaSession.setActionHandler("nexttrack", () => cancionSiguiente());
+      } catch (e) {}
+    }
+
     let wakeLockMovil = null;
     async function mantenerPantallaEncendidaMovil() {
       try {
@@ -1246,4 +1332,4 @@
   </script>
 </body>
 </html>
-<!-- ========== FIN BLOQUE M7D ========== -->
+<!-- ========== FIN BLOQUE M7E ========== -->

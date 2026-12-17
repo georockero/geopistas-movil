@@ -8,11 +8,9 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    ["lamejs@1.2.1/lame.min.js", "jszip@3.10.1/dist/jszip.min.js"].forEach(p => {
-      const s = document.createElement("script");
-      s.src = ["https:", "", "cdn.jsdelivr.net", "npm", p].join("/");
-      document.head.appendChild(s);
-    });
+    const s = document.createElement("script");
+    s.src = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
+    document.head.appendChild(s);
   </script>
   <style>
     * {
@@ -276,7 +274,7 @@
     </div>
     <input type="range" id="cursorTiempo" class="slider-m" min="0" max="100" step="0.1" value="0" />
     <div class="fila-play-m">
-      <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()">▶️ Reproducir Mix</button>
+      <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()">▶️ Reproducir</button>
       <button id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled>⏹️ Detener</button>
     </div>
     <div class="fila-master-m">
@@ -287,19 +285,15 @@
     </div>
   </div>
 
-  <!-- PESTAÑA 1: PISTAS Y ONDAS -->
+  <!-- PESTAÑA 1: PISTA Y ONDA -->
   <div class="panel-tab activo" id="tabPistas">
     <div class="card-m">
       <div class="card-titulo-m">
-        <span>🎚️ Pistas y Formas de Onda</span>
-        <div style="display:flex; gap:10px;">
-          <span onclick="marcarTodas(true)" style="color:#60a5fa; text-decoration:underline; cursor:pointer;">Todas</span>
-          <span onclick="marcarTodas(false)" style="color:#60a5fa; text-decoration:underline; cursor:pointer;">Ninguna</span>
-        </div>
+        <span>🎵 Pista y Forma de Onda</span>
       </div>
       <div id="contenedorListaPistas">
         <div style="text-align:center; color:#94a3b8; font-size:13px; padding:18px 8px;">
-          Ve a la pestaña <strong>📂 Cargar</strong> para abrir una canción MP3/WAV, Playlist o paquete .ZIP multipista.
+          Ve a la pestaña <strong>📂 Cargar</strong> para abrir una canción MP3/WAV o armar tu Playlist.
         </div>
       </div>
     </div>
@@ -398,13 +392,13 @@
     </div>
   </div>
 
-  <!-- PESTAÑA 3: CARGAR CANCIONES, PLAYLIST Y PAQUETES .ZIP -->
+  <!-- PESTAÑA 3: CARGAR CANCIÓN O PLAYLIST -->
   <div class="panel-tab" id="tabCargar">
     <div class="card-m">
-      <div class="card-titulo-m"><span>📴 Reproductor Offline y Multipista</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
-      <input type="file" id="archivoPlaylist" accept=".mp3,.wav,.ogg,.m4a,.flac,.zip,audio/*,application/zip" multiple style="display:none;" />
+      <div class="card-titulo-m"><span>📴 Reproductor Offline y Playlist</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
+      <input type="file" id="archivoPlaylist" multiple style="display:none;" />
       <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil(false)" style="width:100%; background:#d97706; margin-bottom:10px;">
-        📂 Cargar Canción, Playlist o .ZIP
+        📂 Cargar Canción o Playlist
       </button>
       <div style="margin-bottom:8px;">
         <select id="selectPlaylist" class="select-m" onchange="cargarCancionDePlaylist(Number(this.value), false)">
@@ -417,27 +411,27 @@
         <button class="btn-m" style="background:#0284c7;" onclick="cancionSiguiente()">⏭️ Sig.</button>
       </div>
       <div style="margin-top:10px; font-size:11px; color:#94a3b8; line-height:1.4; background:#141414; padding:8px; border-radius:8px;">
-        💡 Puedes abrir canciones sueltas (MP3/WAV), varias canciones para armar tu Playlist, o un paquete <strong>.ZIP</strong> (o varias pistas separadas juntas) para controlar cada instrumento por separado.
+        💡 Abre cualquier archivo de audio (MP3, WAV, M4A, OGG, FLAC) o selecciona varias canciones para armar tu Playlist de ensayo.
       </div>
     </div>
   </div>
 
-  <!-- PESTAÑA 4: DESCARGAS MP3 / ZIP CON TONO Y VELOCIDAD -->
+  <!-- PESTAÑA 4: DESCARGA MP3 CON TONO Y VELOCIDAD -->
   <div class="panel-tab" id="tabDescargas">
     <div class="card-m">
-      <div class="card-titulo-m"><span>⬇️ Exportar con Tono y Velocidad Actuales</span></div>
-      <button class="btn-m" id="btnDlKaraoke" onclick="descargarPresetMezcla('sin_voz')" disabled style="width:100%; background:#7c3aed; margin-bottom:8px;">🎤 Karaoke (Sin Voz - MP3)</button>
-      <button class="btn-m" id="btnBtSinGuitarra" onclick="descargarPresetMezcla('sin_guitarra')" disabled style="width:100%; background:#2563eb; margin-bottom:8px;">🎸 Backing Track (Sin Guitarra/Otros)</button>
-      <button class="btn-m" id="btnBtSinGuitarraVoz" onclick="descargarPresetMezcla('sin_guitarra_voz')" disabled style="width:100%; background:#0d9488; margin-bottom:8px;">🎶 Backing Track (Sin Guitarra y Voz)</button>
-      <button class="btn-m" id="btnDlMixSel" onclick="descargarPistaCombinada()" disabled style="width:100%; background:#0891b2; margin-bottom:8px;">🎛️ Mix Pistas Marcadas (MP3)</button>
-      <button class="btn-m" id="btnDlZipMp3" onclick="descargarTodasZipMp3()" disabled style="width:100%; background:#d97706; margin-bottom:8px;">📦 Todas las Pistas .ZIP (MP3)</button>
-      <button class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%; background:#16a34a;">🎚️ Canción con Tono / Velocidad (MP3)</button>
+      <div class="card-titulo-m"><span>⬇️ Exportar Audio Modificado</span></div>
+      <button class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%; background:#16a34a;">
+        ⬇️ Descargar Canción con Tono / Velocidad (MP3)
+      </button>
+      <div style="margin-top:10px; font-size:11px; color:#94a3b8; line-height:1.4; background:#141414; padding:8px; border-radius:8px;">
+        🎚️ El archivo se exportará en <strong>MP3 (192 kbps)</strong> aplicando exactamente los semitonos y la velocidad que tengas configurados en la pestaña <strong>Tempo/Tono</strong>.
+      </div>
     </div>
   </div>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR -->
   <nav class="nav-bottom-m">
-    <button class="nav-btn-m activo" id="navPistas" onclick="cambiarTabMovil('tabPistas', this)"><span class="ico">🎚️</span><span>Pistas</span></button>
+    <button class="nav-btn-m activo" id="navPistas" onclick="cambiarTabMovil('tabPistas', this)"><span class="ico">🎵</span><span>Pista</span></button>
     <button class="nav-btn-m" id="navTempo" onclick="cambiarTabMovil('tabTempo', this)"><span class="ico">🥁</span><span>Tempo/Tono</span></button>
     <button class="nav-btn-m" id="navCargar" onclick="cambiarTabMovil('tabCargar', this)"><span class="ico">📂</span><span>Cargar</span></button>
     <button class="nav-btn-m" id="navDescargas" onclick="cambiarTabMovil('tabDescargas', this)"><span class="ico">⬇️</span><span>Descargas</span></button>
@@ -676,7 +670,7 @@
         flujos.push(dB * 1.55 + dC * 1.35);
       }
 
-      const minL = Math.floor((60 / 185) / 0.01), maxL = Math.floor((60 / 70) / 0.01);
+      const minL = Math.floor((60 / 190) / 0.01), maxL = Math.floor((60 / 68) / 0.01);
       let mLag = Math.floor((60 / 120) / 0.01), mCorr = -1;
       const iniA = flujos.length > 3500 ? 1500 : 0, finA = Math.min(flujos.length - maxL, iniA + 9000);
       const cLag = new Float32Array(maxL + 2);
@@ -684,12 +678,20 @@
         let c = 0; for (let i = iniA; i < finA; i++) c += flujos[i] * flujos[i + l];
         cLag[l] = c; if (c > mCorr) { mCorr = c; mLag = l; }
       }
+
+      const bpmInicial = Math.round(60 / (mLag * 0.01));
       const l15 = Math.round(mLag / 1.5), l2 = Math.round(mLag / 2);
-      if (l15 >= minL && cLag[l15] > mCorr * 0.62) mLag = l15;
-      else if (l2 >= minL && cLag[l2] > mCorr * 0.68) mLag = l2;
+      if (bpmInicial < 106) {
+        if (l15 >= minL && cLag[l15] > mCorr * 0.42) mLag = l15;
+        else if (l2 >= minL && cLag[l2] > mCorr * 0.45) mLag = l2;
+      } else {
+        if (l15 >= minL && cLag[l15] > mCorr * 0.65) mLag = l15;
+        else if (l2 >= minL && cLag[l2] > mCorr * 0.72) mLag = l2;
+      }
 
       let bpm = Math.round(60 / (mLag * 0.01));
-      if (bpm < 78) bpm *= 2; if (bpm > 185) bpm = Math.round(bpm / 2);
+      if (bpm < 78) bpm *= 2;
+      if (bpm > 190) bpm = Math.round(bpm / 2);
 
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;
@@ -865,9 +867,9 @@
       if (bStop) bStop.disabled = (modoReproduccion === "ninguno");
       if (inp) inp.disabled = (modoReproduccion !== "ninguno");
       if (!bMix) return;
-      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerText = "⏸️ Pausar Mix"; }
+      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerText = "⏸️ Pausar"; }
       else if (modoReproduccion === "pausado_mix") { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Reanudar"; }
-      else { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Reproducir Mix"; }
+      else { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Reproducir"; }
     }
 
     function obtenerTiempoActualReproduccion() {
@@ -929,16 +931,20 @@
       }
       if (modoReproduccion === "mix") {
         const vent = 0.12 * velF;
+        const bpmEsperado = bpmBaseDetectado * velF;
         for (let i = 0; i < listaBeatsSegundos.length; i++) {
           const tb = listaBeatsSegundos[i];
           if (tb >= act - 0.015 && tb <= act + vent && i > ultimoBeatProgramado) {
             ultimoBeatProgramado = i;
             if (i > 0) {
               const diff = listaBeatsSegundos[i] - listaBeatsSegundos[i - 1];
-              if (diff > 0.25 && diff < 1.3) {
-                historialBpmEnVivo.push((60 / diff) * velF);
-                if (historialBpmEnVivo.length > 4) historialBpmEnVivo.shift();
-                document.getElementById("valorBpmVivo").innerText = `${Math.round(historialBpmEnVivo.reduce((a, b) => a + b, 0) / historialBpmEnVivo.length)} BPM`;
+              if (diff > 0.25) {
+                const candBpm = (60 / diff) * velF;
+                if (Math.abs(candBpm - bpmEsperado) <= bpmEsperado * 0.12) {
+                  historialBpmEnVivo.push(candBpm);
+                  if (historialBpmEnVivo.length > 4) historialBpmEnVivo.shift();
+                  document.getElementById("valorBpmVivo").innerText = `${Math.round(historialBpmEnVivo.reduce((a, b) => a + b, 0) / historialBpmEnVivo.length)} BPM`;
+                }
               }
             }
             if (metronomoActivo && fuenteMetronomoActual === "envivo") programarClicMetronomoEnTiempo((tb - act) / velF);
@@ -1003,7 +1009,7 @@
 
     function reproducirMix() {
       const ids = obtenerPistasDisponibles().filter(id => buffersPorPista[id]);
-      if (!ids.length) return alert("Carga primero una canción o pistas.");
+      if (!ids.length) return alert("Carga primero una canción.");
       detenerMetronomoIndependiente();
       dispararPistasSincronizadas(ids, modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
       modoReproduccion = "mix";
@@ -1027,151 +1033,50 @@
       actualizarProgresoVisual();
     });
 
-    function obtenerPistasDisponibles() { return Array.from(document.querySelectorAll(".chk-pista")).map(c => c.value); }
-    function marcarTodas(v) { document.querySelectorAll(".chk-pista").forEach(c => c.checked = v); }
+    function obtenerPistasDisponibles() { return buffersPorPista["local_full"] ? ["local_full"] : []; }
 
-    function actualizarBotonesDescargaMovil(modo) {
-      ["btnDlKaraoke", "btnBtSinGuitarra", "btnBtSinGuitarraVoz", "btnDlMixSel", "btnDlZipMp3"].forEach(id => {
-        const b = document.getElementById(id);
-        if (b) b.disabled = (modo === "offline");
-      });
-      const bo = document.getElementById("btnDescargarOffline");
-      if (bo) bo.disabled = (modo !== "offline");
-    }
-
-    function identificarStemPorNombreMovil(nombreArchivo, idxFallback) {
-      const base = nombreArchivo.replace(/\.[^/.]+$/, "");
-      const low = base.toLowerCase();
-      if (/(^|[_\-\s])(guitar|guitarra)([_\-\s]|$)/.test(low)) return { id: "guitar", nombre: "🎸 Guitarra", etiqueta: "Guitar" };
-      if (/(^|[_\-\s])(bass|bajo)([_\-\s]|$)/.test(low)) return { id: "bass", nombre: "🎸 Bajo", etiqueta: "Bass" };
-      if (/(^|[_\-\s])(drums|drum|bateria|batería)([_\-\s]|$)/.test(low)) return { id: "drums", nombre: "🥁 Batería", etiqueta: "Drums" };
-      if (/(^|[_\-\s])(vocals|vocal|voz)([_\-\s]|$)/.test(low)) return { id: "vocals", nombre: "🎤 Voz", etiqueta: "Vocals" };
-      if (/(^|[_\-\s])(piano|teclado)([_\-\s]|$)/.test(low)) return { id: "piano", nombre: "🎹 Piano", etiqueta: "Piano" };
-      if (/(^|[_\-\s])(other|otros|otras)([_\-\s]|$)/.test(low)) return { id: "other", nombre: "🎶 Otros", etiqueta: "Other" };
-      return { id: `s_${idxFallback}`, nombre: `🎵 ${base}`, etiqueta: base };
-    }
-<!-- ========== FIN BLOQUE M7C ========== -->
-
-<!-- ========== INICIO BLOQUE M7D ========== -->
-    function construirListaPistas(ondas, modoLocal = false, bufLocal = null, bufsMulti = null, listaPers = null) {
+    function construirPistaUnica(barrasOnda, bufLocal) {
       detenerTodo();
-      buffersPorPista = {};
-      volumenesPistas = {};
-      pistasSolo = {};
-      pistasMute = {};
-      duracionTotalPistas = 0;
+      buffersPorPista = { local_full: bufLocal };
+      volumenesPistas = { local_full: 1.0 };
+      pistasSolo = { local_full: false };
+      pistasMute = { local_full: false };
+      duracionTotalPistas = bufLocal.duration;
 
       const cont = document.getElementById("contenedorListaPistas");
       cont.innerHTML = "";
-      const lista = listaPers || [{ id: "local_full", nombre: "🎵 Pista Completa", etiqueta: "Original" }];
+      const card = document.createElement("div");
+      card.className = "pista-card-m";
+      card.id = "fila_local_full";
+      card.innerHTML =
+        `<div class="pista-top-m"><span class="pista-nombre-m">🎵 ${nombreActual}</span></div>` +
+        `<div class="onda-box-m"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>` +
+        `<div class="pista-vol-m"><span>🔊</span><input type="range" id="volSlider_local_full" min="0" max="150" value="100" oninput="actualizarVolumenPista('local_full',this.value)" /><span id="volLbl_local_full" style="min-width:36px;font-weight:700;">100%</span><button class="btn-mini-m" onclick="resetearVolumenPista('local_full')">100%</button></div>`;
 
-      lista.forEach(p => {
-        const inf = ondas[p.id] || { vacia: false, barras: Array(60).fill(15) };
-        if (inf.vacia) return;
+      cont.appendChild(card);
+      const cv = card.querySelector("canvas");
+      cv._picosOnda = barrasOnda;
 
-        volumenesPistas[p.id] = 1.0;
-        pistasSolo[p.id] = false;
-        pistasMute[p.id] = false;
-
-        if (modoLocal && bufLocal) {
-          buffersPorPista[p.id] = bufLocal;
-          duracionTotalPistas = bufLocal.duration;
-        } else if (bufsMulti && bufsMulti[p.id]) {
-          buffersPorPista[p.id] = bufsMulti[p.id];
-          duracionTotalPistas = Math.max(duracionTotalPistas, bufsMulti[p.id].duration);
-        }
-
-        const card = document.createElement("div");
-        card.className = "pista-card-m";
-        card.id = `fila_${p.id}`;
-        const btnsHtml = modoLocal ? "" :
-          `<button class="btn-sm-m" id="btnSolo_${p.id}" onclick="alternarSolo('${p.id}')">S</button>` +
-          `<button class="btn-sm-m" id="btnMute_${p.id}" onclick="alternarMute('${p.id}')">M</button>` +
-          `<button class="btn-sm-m" onclick="descargarPistaIndivMovil('${p.id}','${p.etiqueta}')">⬇️</button>`;
-
-        card.innerHTML =
-          `<div class="pista-top-m"><label class="pista-nombre-m"><input type="checkbox" class="chk-pista" value="${p.id}" checked />${p.nombre}</label><div class="pista-btns-m">${btnsHtml}</div></div>` +
-          `<div class="onda-box-m"><canvas class="canvas-onda" id="canvasOnda_${p.id}"></canvas></div>` +
-          `<div class="pista-vol-m"><span>🔊</span><input type="range" id="volSlider_${p.id}" min="0" max="150" value="100" oninput="actualizarVolumenPista('${p.id}',this.value)" /><span id="volLbl_${p.id}" style="min-width:36px;font-weight:700;">100%</span><button class="btn-mini-m" onclick="resetearVolumenPista('${p.id}')">100%</button></div>`;
-
-        cont.appendChild(card);
-        const cv = card.querySelector("canvas");
-        cv._picosOnda = inf.barras;
-
-        card.querySelector(".onda-box-m").addEventListener("click", (ev) => {
-          const r = ev.currentTarget.getBoundingClientRect();
-          offsetPausa = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duracionTotalPistas;
-          if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), offsetPausa);
-          actualizarProgresoVisual();
-        });
-        requestAnimationFrame(() => dibujarOndaCanvas(cv, cv._picosOnda, 0));
+      card.querySelector(".onda-box-m").addEventListener("click", (ev) => {
+        const r = ev.currentTarget.getBoundingClientRect();
+        offsetPausa = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duracionTotalPistas;
+        if (modoReproduccion === "mix") dispararPistasSincronizadas(["local_full"], offsetPausa);
+        actualizarProgresoVisual();
       });
+      requestAnimationFrame(() => dibujarOndaCanvas(cv, cv._picosOnda, 0));
 
       document.getElementById("tiempoTotal").innerText = formatearTiempo(duracionTotalPistas);
       if (timerCursor) clearInterval(timerCursor);
       timerCursor = setInterval(actualizarProgresoVisual, 70);
       cambiarTabMovil("tabPistas", document.getElementById("navPistas"));
     }
+<!-- ========== FIN BLOQUE M7C ========== -->
 
-    async function cargarEntradasMultipistaMovil(entradasAudio, baseCancion) {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      nombreActual = baseCancion || "Pistas";
-      const bufs = {}, ondas = {}, cat = [];
-      for (let i = 0; i < entradasAudio.length; i++) {
-        const it = entradasAudio[i];
-        const info = identificarStemPorNombreMovil(it.nombre, i);
-        const idF = bufs[info.id] ? `${info.id}_${i}` : info.id;
-        const b = await audioCtx.decodeAudioData(it.arrayBuffer);
-        bufs[idF] = b;
-        ondas[idF] = { vacia: false, barras: analizarAudioBufferLocal(b).barras };
-        cat.push({ id: idF, nombre: info.nombre, etiqueta: info.etiqueta });
-      }
-      const refDrum = bufs["drums"] || Object.values(bufs)[0];
-      if (refDrum) {
-        const an = analizarAudioBufferLocal(refDrum);
-        bpmBaseDetectado = an.bpm;
-        tonalidadOriginal = an.tono;
-        listaBeatsSegundos = an.beats;
-      }
-      document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
-      document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
-      document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
-      document.getElementById("valorTonalidadActual").innerText = tonalidadOriginal;
-      document.getElementById("badgeModoActivo").innerText = `📦 Multipista (${cat.length})`;
-      esModoOffline = false;
-      actualizarBotonesDescargaMovil("multipista");
-      construirListaPistas(ondas, false, null, bufs, cat);
-      elEstado.innerText = `✅ ¡${cat.length} pistas cargadas!`;
-    }
-
-    async function iniciarPlaylistConArchivos(archivos, anexar) {
-      const zipF = archivos.find(f => /\.zip$/i.test(f.name));
-      if (zipF) {
-        elEstado.innerText = "⏳ Abriendo paquete .ZIP...";
-        const zip = await JSZip.loadAsync(await zipF.arrayBuffer());
-        const entradas = [];
-        for (const k of Object.keys(zip.files).sort()) {
-          if (!zip.files[k].dir && /\.(mp3|wav|ogg|m4a|flac)$/i.test(k)) {
-            entradas.push({ nombre: k.split("/").pop(), arrayBuffer: await zip.files[k].async("arraybuffer") });
-          }
-        }
-        if (!entradas.length) return alert("El .ZIP no contiene audios válidos.");
-        await cargarEntradasMultipistaMovil(entradas, zipF.name.replace(/\.zip$/i, ""));
-        return;
-      }
-
-      const sonStemsSueltos = !anexar && archivos.length > 1 && archivos.every(f =>
-        /_(guitar|guitarra|bass|bajo|drums|bateria|vocals|voz|piano|other|otros)\./i.test(f.name)
-      );
-      if (sonStemsSueltos) {
-        const entradas = [];
-        for (const f of archivos) entradas.push({ nombre: f.name, arrayBuffer: await f.arrayBuffer() });
-        const base = archivos[0].name.replace(/_(guitar|guitarra|bass|bajo|drums|bateria|vocals|voz|piano|other|otros)\.[^/.]+$/i, "") || "Cancion";
-        await cargarEntradasMultipistaMovil(entradas, base);
-        return;
-      }
-
-      const nuevos = archivos.map(f => ({ name: f.name, file: f }));
+<!-- ========== INICIO BLOQUE M7D ========== -->
+    function iniciarPlaylistConArchivos(archivos, anexar) {
+      const validos = archivos.filter(f => !/\.zip$/i.test(f.name));
+      if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
+      const nuevos = validos.map(f => ({ name: f.name, file: f }));
       listaPlaylistOffline = anexar ? listaPlaylistOffline.concat(nuevos) : nuevos;
       const sel = document.getElementById("selectPlaylist");
       sel.innerHTML = "";
@@ -1183,10 +1088,7 @@
       });
       if (!anexar) cargarCancionDePlaylist(0, false);
     }
-<!-- ========== FIN BLOQUE M7D ========== -->
 
-
-<!-- ========== INICIO BLOQUE M7E ========== -->
     async function cargarCancionDePlaylist(idx, autoPlay) {
       if (idx < 0 || idx >= listaPlaylistOffline.length) return;
       indicePlaylistActual = idx;
@@ -1206,8 +1108,9 @@
       document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
       document.getElementById("valorTonalidadActual").innerText = tonalidadOriginal;
       document.getElementById("badgeModoActivo").innerText = `📴 Playlist (${idx + 1}/${listaPlaylistOffline.length})`;
-      actualizarBotonesDescargaMovil("offline");
-      construirListaPistas({ local_full: { vacia: false, barras: an.barras } }, true, buf);
+      const bo = document.getElementById("btnDescargarOffline");
+      if (bo) bo.disabled = false;
+      construirPistaUnica(an.barras, buf);
       if (autoPlay) reproducirMix();
     }
 
@@ -1302,65 +1205,6 @@
       a.click();
     }
 
-    async function descargarPistaIndivMovil(id, etq) {
-      elEstado.innerText = "⏳ Generando MP3...";
-      await new Promise(r => setTimeout(r, 40));
-      bajarBlob(exportarMp3Movil(buffersPorPista[id]), `${nombreActual}_${etq}${sufijoExportacionActual()}.mp3`);
-      elEstado.innerText = "✅ ¡Descargado!";
-    }
-
-    async function descargarPresetMezcla(tipo) {
-      const disp = obtenerPistasDisponibles();
-      const fil = tipo === "sin_voz"
-        ? disp.filter(p => p !== "vocals")
-        : (tipo === "sin_guitarra"
-          ? disp.filter(p => p !== "guitar" && p !== "other")
-          : disp.filter(p => p !== "guitar" && p !== "other" && p !== "vocals"));
-      if (!fil.length) return alert("No hay pistas disponibles.");
-      const ref = buffersPorPista[fil[0]];
-      const mix = audioCtx.createBuffer(ref.numberOfChannels, ref.length, ref.sampleRate);
-      fil.forEach(id => {
-        for (let c = 0; c < mix.numberOfChannels; c++) {
-          const d = mix.getChannelData(c);
-          const s = buffersPorPista[id].getChannelData(Math.min(c, buffersPorPista[id].numberOfChannels - 1));
-          for (let i = 0; i < d.length; i++) d[i] += s[i];
-        }
-      });
-      elEstado.innerText = "⏳ Exportando MP3...";
-      await new Promise(r => setTimeout(r, 40));
-      bajarBlob(exportarMp3Movil(mix), `${nombreActual}_${tipo}${sufijoExportacionActual()}.mp3`);
-      elEstado.innerText = "✅ ¡Listo!";
-    }
-
-    async function descargarPistaCombinada() {
-      const sel = Array.from(document.querySelectorAll(".chk-pista:checked")).map(c => c.value);
-      if (sel.length < 2) return alert("Marca 2 o más pistas");
-      const ref = buffersPorPista[sel[0]];
-      const mix = audioCtx.createBuffer(ref.numberOfChannels, ref.length, ref.sampleRate);
-      sel.forEach(id => {
-        for (let c = 0; c < mix.numberOfChannels; c++) {
-          const d = mix.getChannelData(c);
-          const s = buffersPorPista[id].getChannelData(Math.min(c, buffersPorPista[id].numberOfChannels - 1));
-          for (let i = 0; i < d.length; i++) d[i] += s[i];
-        }
-      });
-      elEstado.innerText = "⏳ Exportando Mix MP3...";
-      await new Promise(r => setTimeout(r, 40));
-      bajarBlob(exportarMp3Movil(mix), `${nombreActual}_Mix${sufijoExportacionActual()}.mp3`);
-      elEstado.innerText = "✅ ¡Listo!";
-    }
-
-    async function descargarTodasZipMp3() {
-      elEstado.innerText = "⏳ Empaquetando .ZIP (MP3)...";
-      await new Promise(r => setTimeout(r, 40));
-      const z = new JSZip();
-      for (const id of obtenerPistasDisponibles()) {
-        z.file(`${nombreActual}_${id}${sufijoExportacionActual()}.mp3`, exportarMp3Movil(buffersPorPista[id]));
-      }
-      bajarBlob(await z.generateAsync({ type: "blob" }), `${nombreActual}_MP3${sufijoExportacionActual()}.zip`);
-      elEstado.innerText = "✅ ¡ZIP descargado!";
-    }
-
     async function descargarAudioOfflineTranspuesto() {
       if (!audioBufferOffline) return;
       elEstado.innerText = "⏳ Exportando MP3 con Tono/Velocidad...";
@@ -1390,4 +1234,4 @@
   </script>
 </body>
 </html>
-<!-- ========== FIN BLOQUE M7E ========== -->
+<!-- ========== FIN BLOQUE M7D ========== -->

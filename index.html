@@ -314,6 +314,12 @@
         </button>
         <button class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="background:#0284c7;">👆 TAP TEMPO</button>
       </div>
+      <div style="margin-bottom:8px;">
+        <select id="selectArranqueMetroPlay" class="select-m">
+          <option value="manual" selected>🚀 Al dar Play: Solo Pista (Metro manual)</option>
+          <option value="juntos">🚀 Al dar Play: Pista + Metrónomo juntos</option>
+        </select>
+      </div>
       <div class="grid-3-m" style="margin-bottom:8px;">
         <div>
           <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">BPM Manual:</div>
@@ -652,35 +658,45 @@
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
       const hop = Math.floor(sr * 0.01);
-      const aCajaLo = Math.min(0.99, (2 * Math.PI * 3200) / sr);
-      const aCajaHi = Math.min(0.99, (2 * Math.PI * 6800) / sr);
-      const aVozLo  = Math.min(0.99, (2 * Math.PI * 350) / sr);
-      const aVozHi  = Math.min(0.99, (2 * Math.PI * 2400) / sr);
+      const aCuerpoLo = Math.min(0.99, (2 * Math.PI * 180) / sr);
+      const aCuerpoHi = Math.min(0.99, (2 * Math.PI * 450) / sr);
+      const aBordonLo = Math.min(0.99, (2 * Math.PI * 3500) / sr);
+      const aBordonHi = Math.min(0.99, (2 * Math.PI * 7000) / sr);
+      const aVozLo    = Math.min(0.99, (2 * Math.PI * 350) / sr);
+      const aVozHi    = Math.min(0.99, (2 * Math.PI * 2400) / sr);
 
-      const eCaja = [], eVoz = [];
-      let lpCLo = 0, lpCHi = 0, lpVLo = 0, lpVHi = 0;
+      const eCuerpo = [], eBordon = [], eVoz = [];
+      let lpCuLo = 0, lpCuHi = 0, lpBoLo = 0, lpBoHi = 0, lpVLo = 0, lpVHi = 0;
       for (let i = 0; i < data.length - hop; i += hop) {
-        let sC = 0, sV = 0;
+        let sCu = 0, sBo = 0, sV = 0;
         for (let j = 0; j < hop; j += 2) {
           const x = data[i + j];
-          lpCLo += aCajaLo * (x - lpCLo);
-          lpCHi += aCajaHi * (x - lpCHi);
-          const cajaBand = lpCHi - lpCLo;
+          lpCuLo += aCuerpoLo * (x - lpCuLo);
+          lpCuHi += aCuerpoHi * (x - lpCuHi);
+          const cuerpoBand = lpCuHi - lpCuLo;
+
+          lpBoLo += aBordonLo * (x - lpBoLo);
+          lpBoHi += aBordonHi * (x - lpBoHi);
+          const bordonBand = lpBoHi - lpBoLo;
 
           lpVLo += aVozLo * (x - lpVLo);
           lpVHi += aVozHi * (x - lpVHi);
           const vozBand = lpVHi - lpVLo;
 
-          sC += cajaBand * cajaBand;
-          sV += vozBand * vozBand;
+          sCu += cuerpoBand * cuerpoBand;
+          sBo += bordonBand * bordonBand;
+          sV  += vozBand * vozBand;
         }
-        eCaja.push(Math.sqrt(sC / (hop / 2)));
+        eCuerpo.push(Math.sqrt(sCu / (hop / 2)));
+        eBordon.push(Math.sqrt(sBo / (hop / 2)));
         eVoz.push(Math.sqrt(sV / (hop / 2)));
       }
 
       const fCaja = [];
-      for (let i = 1; i < eCaja.length; i++) {
-        fCaja.push(Math.max(0, eCaja[i] - eCaja[i - 1]));
+      for (let i = 1; i < eCuerpo.length; i++) {
+        const dCu = Math.max(0, eCuerpo[i] - eCuerpo[i - 1]);
+        const dBo = Math.max(0, eBordon[i] - eBordon[i - 1]);
+        fCaja.push(Math.sqrt(dCu * dBo) * 2.2);
       }
 
       const winEstrofa = 1500;
@@ -696,14 +712,14 @@
         }
         const regularidadCaja = maxCaja > 0 ? (sumaCaja / (winEstrofa * maxCaja)) : 0;
         const puntaje = sumaVoz * (0.4 + regularidadCaja * 6.0);
-        if (puntaje > mejorPuntajeEstrofa && maxCaja > 0.002) {
+        if (puntaje > mejorPuntajeEstrofa && maxCaja > 0.001) {
           mejorPuntajeEstrofa = puntaje;
           iniEstrofa = w;
         }
       }
       const finEstrofa = Math.min(fCaja.length - 140, iniEstrofa + winEstrofa);
 
-      const minL = Math.floor((60 / 190) / 0.01), maxL = Math.floor((60 / 52) / 0.01);
+      const minL = Math.floor((60 / 185) / 0.01), maxL = Math.floor((60 / 46) / 0.01);
       let mLag = Math.floor((60 / 128) / 0.01), mCorr = -1;
       for (let l = minL; l <= maxL; l++) {
         let c = 0;
@@ -712,9 +728,9 @@
       }
 
       let tasaCaja = 60 / (mLag * 0.01);
-      let bpm = (tasaCaja >= 52 && tasaCaja <= 95) ? Math.round(tasaCaja * 2) : Math.round(tasaCaja);
+      let bpm = (tasaCaja >= 46 && tasaCaja <= 86) ? Math.round(tasaCaja * 2) : Math.round(tasaCaja);
       if (bpm < 80) bpm *= 2;
-      if (bpm > 190) bpm = Math.round(bpm / 2);
+      if (bpm > 185) bpm = Math.round(bpm / 2);
 
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;
@@ -734,7 +750,7 @@
         for (let k = Math.max(0, idxE - marg); k <= Math.min(fCaja.length - 1, idxE + marg); k++) {
           if (fCaja[k] > mImp) { mImp = fCaja[k]; mIdx = k; }
         }
-        beats.push(mImp > 0.002 ? (mIdx * 0.01) : t);
+        beats.push(mImp > 0.001 ? (mIdx * 0.01) : t);
       }
 
       const chroma = new Float32Array(12), muestraA = Math.min(data.length, sr * 25), tamV = 4096;
@@ -1037,6 +1053,12 @@
       const ids = obtenerPistasDisponibles().filter(id => buffersPorPista[id]);
       if (!ids.length) return alert("Carga primero una canción.");
       detenerMetronomoIndependiente();
+      const arrJuntos = document.getElementById("selectArranqueMetroPlay")?.value === "juntos";
+      if (arrJuntos && !metronomoActivo) {
+        metronomoActivo = true;
+        document.getElementById("btnMetronomo").style.background = "#15803d";
+        document.getElementById("textoMetro").innerText = "Metro: ON";
+      }
       dispararPistasSincronizadas(ids, modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
       modoReproduccion = "mix";
       contadorGolpesCompas = 0;

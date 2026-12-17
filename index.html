@@ -561,6 +561,10 @@
       fuenteMetronomoActual = val || "envivo";
       contadorGolpesCompas = 0;
       ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+      if (fuenteMetronomoActual === "tap" && !listaBeatsMetronomoTap) {
+        const bpmM = Math.max(40, Math.min(240, Number(document.getElementById("inputBpmMetro")?.value || 120) || 120));
+        aplicarGridTapConBpm(bpmM);
+      }
     }
     function buscarGolpeRealMasCercano(tObj, tol = 0.065) {
       if (!listaBeatsSegundos || !listaBeatsSegundos.length) return tObj;
@@ -570,6 +574,25 @@
         if (d < minD) { minD = d; mejorT = listaBeatsSegundos[i]; }
       }
       return mejorT;
+    }
+    function aplicarGridTapConBpm(bpmCal) {
+      const selF = document.getElementById("selectFuenteMetro");
+      if (selF) selF.value = "tap";
+      fuenteMetronomoActual = "tap";
+      if (modoReproduccion === "ninguno") {
+        if (metronomoActivo) iniciarMetronomoIndependiente();
+      } else if (duracionTotalPistas > 0) {
+        const velF = velocidadPorcentaje / 100;
+        const pos = obtenerTiempoActualReproduccion();
+        const ancla = buscarGolpeRealMasCercano(pos, 0.065);
+        const paso = (60 / bpmCal) * velF;
+        const grid = [];
+        for (let t = ancla; t >= 0; t -= paso) grid.unshift(t);
+        for (let t = ancla + paso; t < duracionTotalPistas; t += paso) grid.push(t);
+        listaBeatsMetronomoTap = grid;
+        contadorGolpesCompas = 0;
+        ultimoBeatMetroProgramado = -1;
+      }
     }
     function registrarTapTempo() {
       const ahora = performance.now();
@@ -591,24 +614,12 @@
       bpmCal = Math.max(40, Math.min(240, bpmCal));
       const inp = document.getElementById("inputBpmMetro");
       if (inp) inp.value = bpmCal;
-      const selF = document.getElementById("selectFuenteMetro");
-      if (selF) selF.value = "tap";
-      fuenteMetronomoActual = "tap";
-      if (modoReproduccion === "ninguno") {
-        if (metronomoActivo) iniciarMetronomoIndependiente();
-      } else {
-        const pos = obtenerTiempoActualReproduccion();
-        const ancla = buscarGolpeRealMasCercano(pos, 0.065);
-        const paso = (60 / bpmCal) * velF;
-        const grid = [];
-        for (let t = ancla; t >= 0; t -= paso) grid.unshift(buscarGolpeRealMasCercano(t, 0.045));
-        for (let t = ancla + paso; t < duracionTotalPistas; t += paso) grid.push(buscarGolpeRealMasCercano(t, 0.045));
-        listaBeatsMetronomoTap = grid;
-        contadorGolpesCompas = 0; ultimoBeatMetroProgramado = -1;
-      }
+      aplicarGridTapConBpm(bpmCal);
     }
     function cambiarBpmManualMetro() {
-      if (modoReproduccion === "ninguno" && metronomoActivo) iniciarMetronomoIndependiente();
+      const raw = Number(document.getElementById("inputBpmMetro")?.value);
+      if (!raw || raw < 40 || raw > 240) return;
+      aplicarGridTapConBpm(Math.round(raw));
     }
     function alternarMetronomo() {
       metronomoActivo = !metronomoActivo;
@@ -616,6 +627,10 @@
       if (metronomoActivo) {
         btn.style.background = "#15803d"; txt.innerText = "Metro: ON";
         contadorGolpesCompas = 0; ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+        if (fuenteMetronomoActual === "tap" && !listaBeatsMetronomoTap) {
+          const bpmM = Math.max(40, Math.min(240, Number(document.getElementById("inputBpmMetro")?.value || 120) || 120));
+          aplicarGridTapConBpm(bpmM);
+        }
         if (modoReproduccion === "ninguno") iniciarMetronomoIndependiente();
       } else {
         btn.style.background = "#334155"; txt.innerText = "Metro: OFF";
@@ -670,28 +685,33 @@
         flujos.push(dB * 1.55 + dC * 1.35);
       }
 
-      const minL = Math.floor((60 / 190) / 0.01), maxL = Math.floor((60 / 68) / 0.01);
-      let mLag = Math.floor((60 / 120) / 0.01), mCorr = -1;
+      const minL = Math.floor((60 / 195) / 0.01), maxL = Math.floor((60 / 65) / 0.01);
+      let mLag = Math.floor((60 / 124) / 0.01), mScore = -1, mCorrPura = -1;
       const iniA = flujos.length > 3500 ? 1500 : 0, finA = Math.min(flujos.length - maxL, iniA + 9000);
       const cLag = new Float32Array(maxL + 2);
       for (let l = minL; l <= maxL; l++) {
         let c = 0; for (let i = iniA; i < finA; i++) c += flujos[i] * flujos[i + l];
-        cLag[l] = c; if (c > mCorr) { mCorr = c; mLag = l; }
-      }
-
-      const bpmInicial = Math.round(60 / (mLag * 0.01));
-      const l15 = Math.round(mLag / 1.5), l2 = Math.round(mLag / 2);
-      if (bpmInicial < 106) {
-        if (l15 >= minL && cLag[l15] > mCorr * 0.42) mLag = l15;
-        else if (l2 >= minL && cLag[l2] > mCorr * 0.45) mLag = l2;
-      } else {
-        if (l15 >= minL && cLag[l15] > mCorr * 0.65) mLag = l15;
-        else if (l2 >= minL && cLag[l2] > mCorr * 0.72) mLag = l2;
+        cLag[l] = c;
+        const candBpm = 60 / (l * 0.01);
+        const pesoHumano = Math.exp(-0.5 * Math.pow((candBpm - 124) / 34, 2));
+        const score = c * (0.62 + 0.38 * pesoHumano);
+        if (score > mScore) { mScore = score; mLag = l; mCorrPura = c; }
       }
 
       let bpm = Math.round(60 / (mLag * 0.01));
-      if (bpm < 78) bpm *= 2;
-      if (bpm > 190) bpm = Math.round(bpm / 2);
+      if (bpm > 158) {
+        const lDiv15 = Math.round(mLag * 1.5), lDiv2 = Math.round(mLag * 2);
+        if (lDiv15 <= maxL && cLag[lDiv15] > mCorrPura * 0.52) mLag = lDiv15;
+        else if (lDiv2 <= maxL && cLag[lDiv2] > mCorrPura * 0.55) mLag = lDiv2;
+      } else if (bpm < 92) {
+        const lMul15 = Math.round(mLag / 1.5), lMul2 = Math.round(mLag / 2);
+        if (lMul15 >= minL && Math.round(60 / (lMul15 * 0.01)) <= 155 && cLag[lMul15] > mCorrPura * 0.55) mLag = lMul15;
+        else if (lMul2 >= minL && Math.round(60 / (lMul2 * 0.01)) <= 155 && cLag[lMul2] > mCorrPura * 0.58) mLag = lMul2;
+      }
+
+      bpm = Math.round(60 / (mLag * 0.01));
+      if (bpm < 72) bpm *= 2;
+      if (bpm > 195) bpm = Math.round(bpm / 2);
 
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;
@@ -863,9 +883,8 @@
     }
 
     function actualizarBotonesVisuales() {
-      const bMix = document.getElementById("btnToggleMix"), bStop = document.getElementById("btnStopMix"), inp = document.getElementById("inputBpmMetro");
+      const bMix = document.getElementById("btnToggleMix"), bStop = document.getElementById("btnStopMix");
       if (bStop) bStop.disabled = (modoReproduccion === "ninguno");
-      if (inp) inp.disabled = (modoReproduccion !== "ninguno");
       if (!bMix) return;
       if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerText = "⏸️ Pausar"; }
       else if (modoReproduccion === "pausado_mix") { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Reanudar"; }

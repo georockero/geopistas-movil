@@ -283,7 +283,7 @@
         📂 Cargar o Agregar Canciones
       </button>
       <div style="margin-bottom:8px;">
-        <select id="selectPlaylist" class="select-m" onchange="cargarCancionDePlaylist(Number(this.value), false)">
+        <select id="selectPlaylist" class="select-m" onchange="cargarCancionDePlaylist(Number(this.value), modoReproduccion === 'mix')">
           <option value="-1">Sin canciones en la lista...</option>
         </select>
       </div>
@@ -597,19 +597,20 @@
     }
 <!-- ========== FIN BLOQUE M5 ========== -->
 
-<!-- ========== INICIO BLOQUE M6 ========== -->
+<!-- ========== INICIO BLOQUE M6A ========== -->
     function analizarAudioBufferLocal(audioBuffer) {
       const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0), dur = audioBuffer.duration;
       const pts = 60, tamB = Math.floor(data.length / pts), picos = [];
       for (let i = 0; i < pts; i++) {
         let maxP = 0, ini = i * tamB, fin = Math.min(data.length, ini + tamB);
-        for (let j = ini; j < fin; j += 16) { const v = Math.abs(data[j]); if (v > maxP) maxP = v; }
+        for (let j = ini; j < fin; j += 32) { const v = Math.abs(data[j]); if (v > maxP) maxP = v; }
         picos.push(maxP);
       }
       const maxG = Math.max(...picos) || 1;
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
       const hop = Math.floor(sr * 0.01);
+      const maxMuestrasAnalisis = Math.min(data.length, sr * 180);
       const aCuerpoLo = Math.min(0.99, (2 * Math.PI * 180) / sr);
       const aCuerpoHi = Math.min(0.99, (2 * Math.PI * 450) / sr);
       const aBordonLo = Math.min(0.99, (2 * Math.PI * 3500) / sr);
@@ -619,9 +620,9 @@
 
       const eCuerpo = [], eBordon = [], eVoz = [];
       let lpCuLo = 0, lpCuHi = 0, lpBoLo = 0, lpBoHi = 0, lpVLo = 0, lpVHi = 0;
-      for (let i = 0; i < data.length - hop; i += hop) {
-        let sCu = 0, sBo = 0, sV = 0;
-        for (let j = 0; j < hop; j += 2) {
+      for (let i = 0; i < maxMuestrasAnalisis - hop; i += hop) {
+        let sCu = 0, sBo = 0, sV = 0, muestras = 0;
+        for (let j = 0; j < hop; j += 8) {
           const x = data[i + j];
           lpCuLo += aCuerpoLo * (x - lpCuLo);
           lpCuHi += aCuerpoHi * (x - lpCuHi);
@@ -638,10 +639,12 @@
           sCu += cuerpoBand * cuerpoBand;
           sBo += bordonBand * bordonBand;
           sV  += vozBand * vozBand;
+          muestras++;
         }
-        eCuerpo.push(Math.sqrt(sCu / (hop / 2)));
-        eBordon.push(Math.sqrt(sBo / (hop / 2)));
-        eVoz.push(Math.sqrt(sV / (hop / 2)));
+        const div = Math.max(1, muestras);
+        eCuerpo.push(Math.sqrt(sCu / div));
+        eBordon.push(Math.sqrt(sBo / div));
+        eVoz.push(Math.sqrt(sV / div));
       }
 
       const fCaja = [], fAtaque = [];
@@ -696,7 +699,9 @@
       }
       if (bpm < 80) bpm *= 2;
       if (bpm > 245) bpm = Math.round(bpm / 2);
+<!-- ========== FIN BLOQUE M6A ========== -->
 
+<!-- ========== INICIO BLOQUE M6B ========== -->
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;
       for (let f = 0; f < pasoF; f++) {
@@ -718,14 +723,14 @@
         beats.push(mImp > 0.001 ? (mIdx * 0.01) : t);
       }
 
-      const chroma = new Float32Array(12), muestraA = Math.min(data.length, sr * 25), tamV = 4096;
-      for (let pos = 0; pos < muestraA - tamV; pos += tamV * 2) {
+      const chroma = new Float32Array(12), muestraA = Math.min(data.length, sr * 12), tamV = 2048;
+      for (let pos = 0; pos < muestraA - tamV; pos += tamV * 4) {
         for (let nota = 0; nota < 12; nota++) {
           for (let oct = 2; oct <= 4; oct++) {
             const freq = 440 * Math.pow(2, (12 * (oct + 1) + nota - 69) / 12);
             const k = Math.round((tamV * freq) / sr), cosW = Math.cos((2 * Math.PI * k) / tamV);
             let q0 = 0, q1 = 0, q2 = 0;
-            for (let n = 0; n < tamV; n += 2) { q0 = 2 * cosW * q1 - q2 + data[pos + n]; q2 = q1; q1 = q0; }
+            for (let n = 0; n < tamV; n += 4) { q0 = 2 * cosW * q1 - q2 + data[pos + n]; q2 = q1; q1 = q0; }
             chroma[nota] += Math.sqrt(q1 * q1 + q2 * q2 - q1 * q2 * 2 * cosW);
           }
         }
@@ -743,9 +748,9 @@
     }
 
     function crearProcesadorPitch(ctx) {
-      const bufferSize = 8192, node = ctx.createScriptProcessor(bufferSize, 2, 2);
+      const bufferSize = 4096, node = ctx.createScriptProcessor(bufferSize, 2, 2);
       const bufL = new Float32Array(bufferSize * 4), bufR = new Float32Array(bufferSize * 4);
-      let writeIdx = 0, phase = 0, grainSize = 4096;
+      let writeIdx = 0, phase = 0, grainSize = 2048;
       node.limpiarBuffer = () => { bufL.fill(0); bufR.fill(0); writeIdx = 0; phase = 0; };
       node.onaudioprocess = (e) => {
         const inL = e.inputBuffer.getChannelData(0), inR = e.inputBuffer.getChannelData(1);
@@ -787,7 +792,7 @@
       if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
     }
     function reiniciarVelocidad() { velocidadPorcentaje = 100; cambiarVelocidad(0); }
-<!-- ========== FIN BLOQUE M6 ========== -->
+<!-- ========== FIN BLOQUE M6B ========== -->
 
 <!-- ========== INICIO BLOQUE M7A ========== -->
     let fuenteActiva = null, gainPista = null, volumenPista = 1.0;
@@ -818,7 +823,15 @@
       actualizarVolumenPista(100);
     }
 
-    function marcarPuntoA() { if (duracionTotalPistas > 0) { puntoBucleA = obtenerTiempoActualReproduccion(); actualizarUIBucleAB(); } }
+    function marcarPuntoA() {
+      if (duracionTotalPistas <= 0) return;
+      puntoBucleA = obtenerTiempoActualReproduccion();
+      if (puntoBucleB !== null && puntoBucleB <= puntoBucleA + 0.5) {
+        puntoBucleB = null;
+        bucleABActivo = false;
+      }
+      actualizarUIBucleAB();
+    }
     function marcarPuntoB() {
       if (duracionTotalPistas <= 0) return;
       const t = Math.min(obtenerTiempoActualReproduccion(), Math.max(0, duracionTotalPistas - 0.12));
@@ -873,6 +886,8 @@
     function detenerFuenteActiva() {
       if (fuenteActiva) { try { fuenteActiva.stop(); fuenteActiva.disconnect(); } catch (e) {} fuenteActiva = null; }
       if (gainPista) { try { gainPista.disconnect(); } catch (e) {} gainPista = null; }
+      if (nodoMezclaPitch) { try { nodoMezclaPitch.disconnect(); } catch (e) {} }
+      if (nodoPitchUnico) { try { nodoPitchUnico.disconnect(); } catch (e) {} }
     }
 
     function dispararPistaUnica(desde) {
@@ -884,7 +899,6 @@
       tiempoInicioContexto = audioCtx.currentTime + 0.03;
       const velF = velocidadPorcentaje / 100;
       if (!nodoMezclaPitch) nodoMezclaPitch = audioCtx.createGain();
-      try { nodoMezclaPitch.disconnect(); } catch (e) {}
       if (semitonosActuales === 0 && velocidadPorcentaje === 100) {
         nodoMezclaPitch.connect(audioCtx.destination);
       } else {
@@ -966,9 +980,19 @@
 <!-- ========== FIN BLOQUE M7B ========== -->
 
 <!-- ========== INICIO BLOQUE M7C ========== -->
+    function iniciarTimerCursor() {
+      if (timerCursor) clearInterval(timerCursor);
+      timerCursor = setInterval(actualizarProgresoVisual, 110);
+    }
+
+    function detenerTimerCursor() {
+      if (timerCursor) { clearInterval(timerCursor); timerCursor = null; }
+    }
+
     function detenerTodo() {
       detenerFuenteActiva();
       detenerMetronomoIndependiente();
+      detenerTimerCursor();
       if (metronomoActivo) {
         metronomoActivo = false;
         document.getElementById("btnMetronomo").style.background = "#334155";
@@ -987,6 +1011,7 @@
       actualizarBotonesVisuales();
       document.getElementById("cursorTiempo").value = 0;
       document.getElementById("tiempoActual").innerText = "00:00";
+      document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, 0); });
       sincronizarMediaSessionMovil();
     }
 
@@ -994,6 +1019,7 @@
       if (modoReproduccion === "mix") {
         offsetPausa = obtenerTiempoActualReproduccion();
         detenerFuenteActiva();
+        detenerTimerCursor();
         modoReproduccion = "pausado_mix";
         document.getElementById("labelModoReproduccion").innerText = "⏸️ Pausado";
         actualizarGananciasEnVivo();
@@ -1021,6 +1047,7 @@
       ultimoBeatBaseProgramado = -1;
       actualizarGananciasEnVivo();
       actualizarBotonesVisuales();
+      iniciarTimerCursor();
       document.getElementById("labelModoReproduccion").innerText = "▶️ Reproduciendo";
       sincronizarMediaSessionMovil();
     }
@@ -1081,13 +1108,11 @@
 
       document.getElementById("tiempoTotal").innerText = formatearTiempo(duracionTotalPistas);
       actualizarBotonesVisuales();
-      if (timerCursor) clearInterval(timerCursor);
-      timerCursor = setInterval(actualizarProgresoVisual, 70);
       cambiarTabMovil("tabPistas", document.getElementById("navPistas"));
     }
 <!-- ========== FIN BLOQUE M7C ========== -->
 
-<!-- ========== INICIO BLOQUE M7D ========== -->
+<!-- ========== INICIO BLOQUE M7D1 ========== -->
     function abrirDBPlaylistMovil() {
       return new Promise((res, rej) => {
         const req = indexedDB.open("GeoRockeroPlaylistDB", 1);
@@ -1105,7 +1130,9 @@
           const st = tx.objectStore("canciones");
           st.clear();
           listaPlaylistOffline.forEach((it, i) => {
-            st.put({ id: i, name: it.name, handle: it.handle || null, file: it.handle ? null : it.file });
+            if (it.handle) {
+              st.put({ id: i, name: it.name, handle: it.handle, file: null });
+            }
           });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
@@ -1119,9 +1146,9 @@
         const tx = db.transaction("canciones", "readonly");
         const req = tx.objectStore("canciones").getAll();
         req.onsuccess = () => {
-          const rows = (req.result || []).sort((a, b) => a.id - b.id);
+          const rows = (req.result || []).filter(r => r.handle).sort((a, b) => a.id - b.id);
           if (!rows.length) return;
-          listaPlaylistOffline = rows.map(r => ({ name: r.name, handle: r.handle || null, file: r.file || null }));
+          listaPlaylistOffline = rows.map(r => ({ name: r.name, handle: r.handle, file: null }));
           actualizarSelectPlaylistMovil();
           document.getElementById("badgeModoActivo").innerText = `📴 Guardada (${listaPlaylistOffline.length})`;
           cargarCancionDePlaylist(0, false);
@@ -1139,8 +1166,7 @@
           if (!handles || !handles.length) return;
           const items = [];
           for (const h of handles) {
-            const f = await h.getFile();
-            if (!/\.zip$/i.test(f.name)) items.push({ name: f.name, handle: h, file: f });
+            items.push({ name: h.name, handle: h, file: null });
           }
           if (items.length) procesarNuevosItemsPlaylist(items);
           return;
@@ -1158,7 +1184,9 @@
       if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
       procesarNuevosItemsPlaylist(validos.map(f => ({ name: f.name, handle: null, file: f })));
     }
+<!-- ========== FIN BLOQUE M7D1 ========== -->
 
+<!-- ========== INICIO BLOQUE M7D2 ========== -->
     async function procesarNuevosItemsPlaylist(nuevos) {
       const yaHabiaCancion = listaPlaylistOffline.length > 0 && indicePlaylistActual >= 0;
       listaPlaylistOffline = listaPlaylistOffline.concat(nuevos);
@@ -1169,7 +1197,7 @@
         cargarCancionDePlaylist(0, false);
       } else {
         document.getElementById("badgeModoActivo").innerText = `📴 Cola (${indicePlaylistActual + 1}/${listaPlaylistOffline.length})`;
-        elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción guardada" : "canciones guardadas"} en la lista`;
+        elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción agregada" : "canciones agregadas"} a la lista`;
       }
     }
 
@@ -1196,6 +1224,7 @@
     async function vaciarPlaylistMovil() {
       if (!listaPlaylistOffline.length) return;
       detenerTodo();
+      limpiarBucleAB();
       listaPlaylistOffline = [];
       indicePlaylistActual = -1;
       audioBufferActual = null;
@@ -1227,20 +1256,29 @@
             await item.handle.requestPermission({ mode: "read" });
           }
           f = await item.handle.getFile();
-          item.file = f;
         } catch (e) {
           return alert("Toca 'Cargar o Agregar Canciones' para renovar el permiso de lectura de esta carpeta.");
         }
       }
       if (!f) return;
+
+      detenerTodo();
+      limpiarBucleAB();
+      audioBufferActual = null;
+      listaBeatsSegundos = [];
+      duracionTotalPistas = 0;
+
       indicePlaylistActual = idx;
       document.getElementById("selectPlaylist").value = idx;
       nombreActual = f.name.replace(/\.[^/.]+$/, "");
       elEstado.innerText = `⏳ Analizando "${nombreActual}"...`;
-      await new Promise(r => setTimeout(r, 25));
+      await new Promise(r => setTimeout(r, 45));
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const buf = await audioCtx.decodeAudioData(await f.arrayBuffer());
+        let arrayBuf = await f.arrayBuffer();
+        const buf = await audioCtx.decodeAudioData(arrayBuf);
+        arrayBuf = null;
+
         const an = analizarAudioBufferLocal(buf);
         bpmBaseDetectado = an.bpm;
         tonalidadOriginal = an.tono;
@@ -1274,7 +1312,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", restaurarListaPersistenteMovil);
-<!-- ========== FIN BLOQUE M7D ========== -->
+<!-- ========== FIN BLOQUE M7D2 ========== -->
 
 <!-- ========== INICIO BLOQUE M7E ========== -->
     function aplicarPitchYVelocidadABuffer(bufferOrigen, semitonos, velPct) {
@@ -1285,22 +1323,23 @@
       const lenOut = Math.max(1, Math.floor(bufferOrigen.length / velF));
       const outBuf = audioCtx.createBuffer(numCanales, lenOut, sr);
       const pitchRatio = Math.pow(2, semitonos / 12) / velF;
-      const grainSize = 4096;
+      const grainSize = 2048;
 
       for (let c = 0; c < numCanales; c++) {
         const inData = bufferOrigen.getChannelData(c);
         const outData = outBuf.getChannelData(c);
+        const maxIdx = Math.max(0, inData.length - 2);
         let phase = 0;
         for (let i = 0; i < lenOut; i++) {
-          const posSrc = Math.min(inData.length - 1.001, i * velF);
+          const posSrc = Math.min(maxIdx, i * velF);
           const p1 = phase;
           const p2 = (phase + 0.5) % 1.0;
 
-          const idx1 = Math.max(0, Math.min(inData.length - 1.001, posSrc - grainSize * (1.0 - p1)));
+          const idx1 = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p1)));
           const b1 = Math.floor(idx1), f1 = idx1 - b1;
           const s1 = inData[b1] + (inData[b1 + 1] - inData[b1]) * f1;
 
-          const idx2 = Math.max(0, Math.min(inData.length - 1.001, posSrc - grainSize * (1.0 - p2)));
+          const idx2 = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p2)));
           const b2 = Math.floor(idx2), f2 = idx2 - b2;
           const s2 = inData[b2] + (inData[b2 + 1] - inData[b2]) * f2;
 
@@ -1324,30 +1363,34 @@
       if (typeof lamejs === "undefined") {
         throw new Error("LAMEJS_NO_CARGADO");
       }
-      const proc = aplicarPitchYVelocidadABuffer(buf, semitonosActuales, velocidadPorcentaje);
+      const esCopia = (semitonosActuales !== 0 || velocidadPorcentaje !== 100);
+      let proc = aplicarPitchYVelocidadABuffer(buf, semitonosActuales, velocidadPorcentaje);
       const sr = proc.sampleRate;
       const ch = Math.min(2, proc.numberOfChannels);
       const enc = new lamejs.Mp3Encoder(ch, sr, 192);
       const len = proc.length;
-      const l = new Int16Array(len);
-      const r = ch > 1 ? new Int16Array(len) : null;
       const cL = proc.getChannelData(0);
       const cR = ch > 1 ? proc.getChannelData(1) : null;
 
-      for (let i = 0; i < len; i++) {
-        l[i] = Math.max(-1, Math.min(1, cL[i])) * 32767;
-        if (r) r[i] = Math.max(-1, Math.min(1, cR[i])) * 32767;
-      }
-
+      const bloque = 1152 * 16;
+      const lChunk = new Int16Array(bloque);
+      const rChunk = ch > 1 ? new Int16Array(bloque) : null;
       const out = [];
-      for (let i = 0; i < len; i += 1152) {
-        const b = r
-          ? enc.encodeBuffer(l.subarray(i, i + 1152), r.subarray(i, i + 1152))
-          : enc.encodeBuffer(l.subarray(i, i + 1152));
+
+      for (let i = 0; i < len; i += bloque) {
+        const n = Math.min(bloque, len - i);
+        for (let j = 0; j < n; j++) {
+          lChunk[j] = Math.max(-1, Math.min(1, cL[i + j])) * 32767;
+          if (rChunk) rChunk[j] = Math.max(-1, Math.min(1, cR[i + j])) * 32767;
+        }
+        const b = rChunk
+          ? enc.encodeBuffer(lChunk.subarray(0, n), rChunk.subarray(0, n))
+          : enc.encodeBuffer(lChunk.subarray(0, n));
         if (b.length) out.push(b);
       }
       const end = enc.flush();
       if (end.length) out.push(end);
+      if (esCopia) proc = null;
       return new Blob(out, { type: "audio/mp3" });
     }
 
@@ -1396,8 +1439,12 @@
     function sincronizarMediaSessionMovil() {
       try {
         const ancla = asegurarAudioAnclaNotificacion();
-        if (modoReproduccion === "mix") ancla.play().catch(() => {});
-        else ancla.pause();
+        if (modoReproduccion === "mix") {
+          ancla.play().catch(() => {});
+          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+        } else {
+          ancla.pause();
+        }
 
         if (!("mediaSession" in navigator)) return;
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -1420,6 +1467,9 @@
         if ("wakeLock" in navigator && document.visibilityState === "visible" && !wakeLockMovil) {
           wakeLockMovil = await navigator.wakeLock.request("screen");
           wakeLockMovil.addEventListener("release", () => { wakeLockMovil = null; });
+        }
+        if (modoReproduccion === "mix" && audioCtx && audioCtx.state !== "running") {
+          audioCtx.resume().catch(() => {});
         }
       } catch (e) {}
     }

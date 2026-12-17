@@ -652,77 +652,89 @@
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
       const hop = Math.floor(sr * 0.01);
-      const aBomboHi = Math.min(0.99, (2 * Math.PI * 105) / sr);
-      const aBomboLo = Math.min(0.99, (2 * Math.PI * 42) / sr);
-      const aCajaLo  = Math.min(0.99, (2 * Math.PI * 1800) / sr);
-      const aCajaHi  = Math.min(0.99, (2 * Math.PI * 4200) / sr);
+      const aCajaLo = Math.min(0.99, (2 * Math.PI * 3200) / sr);
+      const aCajaHi = Math.min(0.99, (2 * Math.PI * 6800) / sr);
+      const aVozLo  = Math.min(0.99, (2 * Math.PI * 350) / sr);
+      const aVozHi  = Math.min(0.99, (2 * Math.PI * 2400) / sr);
 
-      const eBombo = [], eCaja = [];
-      let lpBHi = 0, lpBLo = 0, lpCLo = 0, lpCHi = 0;
+      const eCaja = [], eVoz = [];
+      let lpCLo = 0, lpCHi = 0, lpVLo = 0, lpVHi = 0;
       for (let i = 0; i < data.length - hop; i += hop) {
-        let sB = 0, sC = 0;
+        let sC = 0, sV = 0;
         for (let j = 0; j < hop; j += 2) {
           const x = data[i + j];
-          lpBHi += aBomboHi * (x - lpBHi);
-          lpBLo += aBomboLo * (x - lpBLo);
-          const bomboBand = lpBHi - lpBLo;
-
           lpCLo += aCajaLo * (x - lpCLo);
           lpCHi += aCajaHi * (x - lpCHi);
           const cajaBand = lpCHi - lpCLo;
 
-          sB += bomboBand * bomboBand;
+          lpVLo += aVozLo * (x - lpVLo);
+          lpVHi += aVozHi * (x - lpVHi);
+          const vozBand = lpVHi - lpVLo;
+
           sC += cajaBand * cajaBand;
+          sV += vozBand * vozBand;
         }
-        eBombo.push(Math.sqrt(sB / (hop / 2)));
         eCaja.push(Math.sqrt(sC / (hop / 2)));
+        eVoz.push(Math.sqrt(sV / (hop / 2)));
       }
 
-      const fBombo = [], fCaja = [], flujos = [];
-      for (let i = 1; i < eBombo.length; i++) {
-        const dB = Math.max(0, eBombo[i] - eBombo[i - 1]);
-        const dC = Math.max(0, eCaja[i] - eCaja[i - 1]);
-        fBombo.push(dB);
-        fCaja.push(dC);
-        flujos.push(dB * 1.5 + dC * 1.4);
+      const fCaja = [];
+      for (let i = 1; i < eCaja.length; i++) {
+        fCaja.push(Math.max(0, eCaja[i] - eCaja[i - 1]));
       }
 
-      const minL = Math.floor((60 / 185) / 0.01), maxL = Math.floor((60 / 72) / 0.01);
-      let mLag = Math.floor((60 / 128) / 0.01), mScore = -1;
-      const iniA = flujos.length > 3500 ? 1500 : 0, finA = Math.min(flujos.length - maxL * 2, iniA + 9000);
-      for (let l = minL; l <= maxL; l++) {
-        let corrAlterna = 0, corrMismo = 0;
-        for (let i = iniA; i < finA; i++) {
-          corrAlterna += fBombo[i] * fCaja[i + l] + fCaja[i] * fBombo[i + l];
-          corrMismo   += flujos[i] * flujos[i + l];
+      const winEstrofa = 1500;
+      let iniEstrofa = Math.min(1200, Math.max(0, Math.floor(fCaja.length * 0.15)));
+      let mejorPuntajeEstrofa = -1;
+      const limiteBusqueda = Math.min(fCaja.length - winEstrofa - 150, Math.floor(fCaja.length * 0.55));
+      for (let w = 1000; w < limiteBusqueda; w += 200) {
+        let sumaVoz = 0, sumaCaja = 0, maxCaja = 0;
+        for (let k = w; k < w + winEstrofa; k++) {
+          sumaVoz += eVoz[k];
+          sumaCaja += fCaja[k];
+          if (fCaja[k] > maxCaja) maxCaja = fCaja[k];
         }
-        const candBpm = 60 / (l * 0.01);
-        const pesoHumano = Math.exp(-0.5 * Math.pow((candBpm - 130) / 38, 2));
-        const score = (corrAlterna * 1.65 + corrMismo * 0.55) * (0.7 + 0.3 * pesoHumano);
-        if (score > mScore) { mScore = score; mLag = l; }
+        const regularidadCaja = maxCaja > 0 ? (sumaCaja / (winEstrofa * maxCaja)) : 0;
+        const puntaje = sumaVoz * (0.4 + regularidadCaja * 6.0);
+        if (puntaje > mejorPuntajeEstrofa && maxCaja > 0.002) {
+          mejorPuntajeEstrofa = puntaje;
+          iniEstrofa = w;
+        }
+      }
+      const finEstrofa = Math.min(fCaja.length - 140, iniEstrofa + winEstrofa);
+
+      const minL = Math.floor((60 / 190) / 0.01), maxL = Math.floor((60 / 52) / 0.01);
+      let mLag = Math.floor((60 / 128) / 0.01), mCorr = -1;
+      for (let l = minL; l <= maxL; l++) {
+        let c = 0;
+        for (let i = iniEstrofa; i < finEstrofa; i++) c += fCaja[i] * fCaja[i + l];
+        if (c > mCorr) { mCorr = c; mLag = l; }
       }
 
-      let bpm = Math.round(60 / (mLag * 0.01));
-      if (bpm < 75) bpm *= 2;
-      if (bpm > 185) bpm = Math.round(bpm / 2);
+      let tasaCaja = 60 / (mLag * 0.01);
+      let bpm = (tasaCaja >= 52 && tasaCaja <= 95) ? Math.round(tasaCaja * 2) : Math.round(tasaCaja);
+      if (bpm < 80) bpm *= 2;
+      if (bpm > 190) bpm = Math.round(bpm / 2);
 
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;
       for (let f = 0; f < pasoF; f++) {
-        let sF = 0; for (let p = iniA + f; p < finA; p += pasoF) sF += flujos[p];
+        let sF = 0;
+        for (let p = iniEstrofa + f; p < finEstrofa; p += pasoF) sF += fCaja[p];
         if (sF > maxEF) { maxEF = sF; mFase = f; }
       }
-      const marg = Math.max(2, Math.round(pasoF * 0.14));
-      let tN = ((iniA + mFase) * 0.01) % pasoN;
+
+      const marg = Math.max(1, Math.min(4, Math.round(pasoF * 0.08)));
+      const tAncla = (iniEstrofa + mFase) * 0.01;
       const beats = [];
-      while (tN < dur) {
-        const idxE = Math.round(tN / 0.01); let mIdx = idxE, mImp = 0;
-        for (let k = Math.max(0, idxE - marg); k <= Math.min(flujos.length - 1, idxE + marg); k++) {
-          const pt = flujos[k] * (1 - (Math.abs(k - idxE) / (marg + 1)) * 0.3);
-          if (pt > mImp) { mImp = pt; mIdx = k; }
+      for (let t = tAncla - Math.floor(tAncla / pasoN) * pasoN; t < dur; t += pasoN) {
+        if (t < 0) continue;
+        const idxE = Math.round(t / 0.01);
+        let mIdx = idxE, mImp = 0;
+        for (let k = Math.max(0, idxE - marg); k <= Math.min(fCaja.length - 1, idxE + marg); k++) {
+          if (fCaja[k] > mImp) { mImp = fCaja[k]; mIdx = k; }
         }
-        const tR = mImp > 0.0015 ? (mIdx * 0.01) : tN;
-        beats.push(tR); tN = tR + pasoN;
+        beats.push(mImp > 0.002 ? (mIdx * 0.01) : t);
       }
 
       const chroma = new Float32Array(12), muestraA = Math.min(data.length, sr * 25), tamV = 4096;

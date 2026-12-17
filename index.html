@@ -62,6 +62,9 @@
       font-weight: 700;
       white-space: nowrap;
     }
+    .zona-reproductor-fija {
+      padding: 10px 12px 0 12px;
+    }
     .fila-tiempo-m {
       display: flex;
       justify-content: space-between;
@@ -70,22 +73,16 @@
       margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
-    input[type="range"].slider-m {
-      width: 100%;
-      height: 26px;
-      accent-color: #4ade80;
-      margin: 2px 0 6px 0;
-    }
-    .fila-play-m {
+    .fila-play-6-m {
       display: grid;
-      grid-template-columns: 0.9fr 1.6fr 0.9fr 1fr;
+      grid-template-columns: repeat(6, 1fr);
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .btn-m {
       border: none;
       border-radius: 10px;
-      padding: 12px 8px;
+      padding: 11px 6px;
       font-size: 13px;
       font-weight: 800;
       color: #fff;
@@ -94,13 +91,36 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      min-height: 44px;
+      min-height: 46px;
+      transition: transform 0.08s ease;
     }
-    .btn-m:disabled { background: #475569 !important; color: #94a3b8 !important; }
-    .btn-play-m { background: #16a34a; }
-    .btn-pausa-m { background: #d97706; }
-    .btn-stop-m { background: #dc2626; }
-    .btn-salto-m { background: #334155; }
+    .btn-m:active:not(:disabled) { transform: scale(0.94); }
+    .btn-m:disabled { background: #27272a !important; color: #52525b !important; opacity: 0.6; }
+    .btn-m svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+    .btn-play-m { background: #16a34a; color: #ffffff; }
+    .btn-pausa-m { background: #d97706; color: #ffffff; }
+    .btn-stop-m { background: #dc2626; color: #ffffff; }
+    .btn-salto-m { background: #262626; border: 1px solid #3f3f46; color: #f8fafc; }
+    .btn-modo-cab {
+      background: #262626;
+      border: 1px solid #3f3f46;
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-modo-cab svg { width: 16px; height: 16px; fill: currentColor; }
+    .btn-modo-cab.activo {
+      background: rgba(74, 222, 128, 0.15);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
     .fila-master-m {
       display: flex;
       align-items: center;
@@ -118,7 +138,7 @@
       font-size: 11px;
       font-weight: 700;
     }
-    .panel-tab { display: none; padding: 12px; }
+    .panel-tab { display: none; padding: 0 12px 12px 12px; }
     .panel-tab.activo { display: block; }
     .card-m {
       background: #1e1e1e;
@@ -136,6 +156,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 <!-- ========== FIN BLOQUE M1 ========== -->
 
@@ -239,7 +260,7 @@
 </head>
 <!-- ========== FIN BLOQUE M2 ========== -->
 
-<!-- ========== INICIO BLOQUE M3 ========== -->
+<!-- ========== INICIO BLOQUE M3A ========== -->
 <body>
   <div class="toast-m" id="toastM">
     <div id="estado" style="flex:1;"></div>
@@ -251,51 +272,124 @@
     <span class="badge-autor">🎸 Por <strong style="color:#4ade80;">GeoRockero</strong></span>
   </div>
 
-  <!-- PESTAÑA 1: REPRODUCTOR UNIFICADO (PISTA + ONDA + CONTROLES + LISTA) -->
-  <div class="panel-tab activo" id="tabPistas">
+  <!-- REPRODUCTOR SUPERIOR FIJO (VISIBLE EN AMBAS PESTAÑAS) -->
+  <div class="zona-reproductor-fija">
     <div class="card-m">
       <div class="card-titulo-m">
-        <span>🎵 Pista y Forma de Onda</span>
-        <span id="labelModoReproduccion" style="color:#4ade80;">Detenido</span>
+        <span style="font-size:11px;">🎵 <span id="labelModoReproduccion" style="color:#4ade80;">Detenido</span></span>
+        <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+          <!-- BUCLE A-B (4 ÍCONOS SVG SIN TEXTO) -->
+          <button type="button" class="btn-modo-cab" id="btnPuntoA" onclick="marcarPuntoA()" title="Marcar Inicio A" aria-label="Marcar Inicio A">
+            <svg viewBox="0 0 24 24"><path d="M9 4H5v16h4v-2H7V6h2V4zm4 4l-4 4 4 4v-3h6v-2h-6V8z"/></svg>
+          </button>
+          <button type="button" class="btn-modo-cab" id="btnPuntoB" onclick="marcarPuntoB()" title="Marcar Fin B" aria-label="Marcar Fin B">
+            <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4v-2h2V6h-2V4zm-4 4v3H5v2h6v3l4-4-4-4z"/></svg>
+          </button>
+          <button type="button" class="btn-modo-cab" id="btnToggleBucle" onclick="alternarBucleAB()" title="Activar/Desactivar Bucle" aria-label="Bucle AB">
+            <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+          </button>
+          <button type="button" class="btn-modo-cab" id="btnLimpiarBucle" onclick="limpiarBucleAB()" title="Borrar Bucle" aria-label="Borrar Bucle">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+          <!-- ALEATORIO Y REPETIR -->
+          <button type="button" class="btn-modo-cab" id="btnAleatorio" onclick="alternarAleatorioMovil()" title="Aleatorio" aria-label="Aleatorio">
+            <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+          <button type="button" class="btn-modo-cab" id="btnRepetir" onclick="ciclarModoRepetirMovil()" title="Repetir" aria-label="Repetir">
+            <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+            <span id="badgeRepetirUno" style="display:none;">1</span>
+          </button>
+        </div>
       </div>
+
       <div class="fila-tiempo-m">
         <span>Tiempo:</span>
         <span><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
       </div>
+
       <div id="contenedorListaPistas">
-        <div style="text-align:center; color:#94a3b8; font-size:13px; padding:16px 8px;">
+        <div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px 8px;">
           Carga una canción abajo para ver su forma de onda y reproducirla.
         </div>
       </div>
-      <input type="range" id="cursorTiempo" class="slider-m" min="0" max="100" step="0.1" value="0" />
-      <div class="fila-play-m">
-        <button id="btnAtras5" class="btn-m btn-salto-m" onclick="saltarSegundos(-5)" disabled>⏪ 5s</button>
-        <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()">▶️ Play</button>
-        <button id="btnAdelante5" class="btn-m btn-salto-m" onclick="saltarSegundos(5)" disabled>5s ⏩</button>
-        <button id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled>⏹️ Stop</button>
+
+      <!-- 6 BOTONES DE REPRODUCCIÓN (SOLO ÍCONOS SVG) -->
+      <div class="fila-play-6-m">
+        <button id="btnAntCancion" class="btn-m btn-salto-m" onclick="cancionAnterior()" disabled aria-label="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button id="btnAtras5" class="btn-m btn-salto-m" onclick="saltarSegundos(-5)" disabled aria-label="Retroceder 5s">
+          <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+        </button>
+        <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()" aria-label="Play o Pausa">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled aria-label="Detener">
+          <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+        </button>
+        <button id="btnAdelante5" class="btn-m btn-salto-m" onclick="saltarSegundos(5)" disabled aria-label="Adelantar 5s">
+          <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+        </button>
+        <button id="btnSigCancion" class="btn-m btn-salto-m" onclick="cancionSiguiente()" disabled aria-label="Siguiente">
+          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
       </div>
     </div>
+  </div>
+<!-- ========== FIN BLOQUE M3A ========== -->
 
+<!-- ========== INICIO BLOQUE M3B ========== -->
+  <!-- PESTAÑA 1: LISTAS DE REPRODUCCIÓN -->
+  <div class="panel-tab activo" id="tabPistas">
     <div class="card-m">
-      <div class="card-titulo-m"><span>📴 Cargar y Lista de Reproducción</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
+      <div class="card-titulo-m">
+        <span>📂 Listas de Reproducción</span>
+        <span id="badgeModoActivo" style="color:#4ade80;">Listo</span>
+      </div>
+
+      <!-- SELECTOR DE LISTA / CARPETA -->
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <select id="selectNombreLista" class="select-m" style="flex:1;" onchange="cambiarListaActivaMovil(this.value)">
+          <option value="General">📁 Lista: General</option>
+        </select>
+        <button type="button" class="btn-m" style="background:#0284c7; min-width:44px; padding:0 10px;" onclick="crearNuevaListaMovil()" title="Nueva Lista">+</button>
+        <button type="button" class="btn-m" style="background:#334155; min-width:44px; padding:0 10px;" onclick="eliminarListaActualMovil()" title="Borrar Lista">🗑️</button>
+      </div>
+
       <input type="file" id="archivoPlaylist" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple style="display:none;" />
-      <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="width:100%; background:#d97706; margin-bottom:10px;">
-        📂 Cargar o Agregar Canciones
-      </button>
-      <div style="margin-bottom:8px;">
+      <input type="file" id="carpetaPlaylist" webkitdirectory directory multiple style="display:none;" />
+
+      <div class="grid-2-m" style="margin-bottom:8px;">
+        <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="background:#d97706;">
+          🎵 Agregar Pistas
+        </button>
+        <button class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="background:#0284c7;">
+          📁 Cargar Carpeta
+        </button>
+      </div>
+
+      <div>
         <select id="selectPlaylist" class="select-m" onchange="cargarCancionDePlaylist(Number(this.value), modoReproduccion === 'mix')">
           <option value="-1">Sin canciones en la lista...</option>
         </select>
       </div>
-      <div class="grid-3-m">
-        <button class="btn-m" style="background:#0284c7;" onclick="cancionAnterior()">⏮️ Ant.</button>
-        <button class="btn-m" style="background:#dc2626;" onclick="vaciarPlaylistMovil()">🗑️ Limpiar</button>
-        <button class="btn-m" style="background:#0284c7;" onclick="cancionSiguiente()">⏭️ Sig.</button>
+    </div>
+  </div>
+
+  <!-- MODAL SELECTOR DE SUBCARPETAS -->
+  <div id="modalSubcarpetas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:950; align-items:center; justify-content:center; padding:14px;">
+    <div style="background:#1e1e1e; border:1px solid #475569; border-radius:14px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:14px;">
+      <div style="font-size:14px; font-weight:800; color:#4ade80; margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
+      <div id="listaCheckSubcarpetas" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" style="background:#334155;" onclick="cerrarModalSubcarpetas()">Cancelar</button>
+        <button type="button" class="btn-m" style="background:#16a34a;" onclick="confirmarSubcarpetasSeleccionadas()">✅ Agregar</button>
       </div>
     </div>
   </div>
 
-  <!-- PESTAÑA 2: METRÓNOMO, TONO, DESCARGA Y BUCLE -->
+  <!-- PESTAÑA 2: METRÓNOMO, TONO Y DESCARGA -->
   <div class="panel-tab" id="tabTempo">
     <div class="card-m">
       <div class="card-titulo-m"><span>🥁 Metrónomo Inteligente</span></div>
@@ -361,7 +455,7 @@
         <button class="btn-mini-m" onclick="resetearVolumenMetro()">100%</button>
       </div>
     </div>
-<!-- ========== FIN BLOQUE M3 ========== -->
+<!-- ========== FIN BLOQUE M3B ========== -->
 
 <!-- ========== INICIO BLOQUE M4 ========== -->
     <div class="card-m">
@@ -384,16 +478,6 @@
       <button class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%; background:#16a34a;">
         ⬇️ Descargar Canción con Tono / Velocidad (MP3)
       </button>
-    </div>
-
-    <div class="card-m">
-      <div class="card-titulo-m"><span>🔁 Bucle A – B</span><span id="textoRangoBucle" style="color:#38bdf8;">--:-- → --:--</span></div>
-      <div class="grid-3-m" style="margin-bottom:8px;">
-        <button class="btn-m" style="background:#334155;" onclick="marcarPuntoA()">[A] Inicio</button>
-        <button class="btn-m" style="background:#334155;" onclick="marcarPuntoB()">[B] Fin</button>
-        <button class="btn-m" style="background:#dc2626;" onclick="limpiarBucleAB()">✕</button>
-      </div>
-      <button class="btn-m" id="btnToggleBucle" style="width:100%; background:#0284c7;" onclick="alternarBucleAB()">Bucle: OFF</button>
     </div>
   </div>
 
@@ -799,7 +883,35 @@
     let nodoMezclaPitch = null, nodoPitchUnico = null;
     let tiempoInicioContexto = 0, offsetPausa = 0, duracionTotalPistas = 0;
     let puntoBucleA = null, puntoBucleB = null, bucleABActivo = false;
-    let listaPlaylistOffline = [], indicePlaylistActual = -1;
+
+    let listasReproduccionMap = { "General": [] };
+    let nombreListaActual = "General";
+    let listaPlaylistOffline = listasReproduccionMap["General"];
+    let indicePlaylistActual = -1;
+    let modoAleatorioActivo = false;
+    let modoRepetirEstado = "off"; // "off" | "all" | "one"
+
+    function alternarAleatorioMovil() {
+      modoAleatorioActivo = !modoAleatorioActivo;
+      const btn = document.getElementById("btnAleatorio");
+      if (btn) btn.classList.toggle("activo", modoAleatorioActivo);
+      elEstado.innerText = modoAleatorioActivo ? "🔀 Modo Aleatorio: ON" : "➡️ Modo Aleatorio: OFF";
+    }
+
+    function ciclarModoRepetirMovil() {
+      if (modoRepetirEstado === "off") modoRepetirEstado = "all";
+      else if (modoRepetirEstado === "all") modoRepetirEstado = "one";
+      else modoRepetirEstado = "off";
+
+      const btn = document.getElementById("btnRepetir");
+      const badge1 = document.getElementById("badgeRepetirUno");
+      if (btn) btn.classList.toggle("activo", modoRepetirEstado !== "off");
+      if (badge1) badge1.style.display = (modoRepetirEstado === "one") ? "inline" : "none";
+
+      if (modoRepetirEstado === "all") elEstado.innerText = "🔁 Repetir Lista: ON";
+      else if (modoRepetirEstado === "one") elEstado.innerText = "🔂 Repetir Canción: ON";
+      else elEstado.innerText = "⏹️ Repetir: OFF";
+    }
 
     function formatearTiempo(s) {
       if (!isFinite(s) || s < 0) return "00:00";
@@ -831,28 +943,56 @@
         bucleABActivo = false;
       }
       actualizarUIBucleAB();
+      elEstado.innerText = `📍 Inicio bucle [A]: ${formatearTiempo(puntoBucleA)}`;
     }
     function marcarPuntoB() {
       if (duracionTotalPistas <= 0) return;
       const t = Math.min(obtenerTiempoActualReproduccion(), Math.max(0, duracionTotalPistas - 0.12));
       if (puntoBucleA === null) puntoBucleA = 0;
-      if (t <= puntoBucleA + 0.5) return alert("Punto B debe ser al menos 0.5s mayor que A y antes del final.");
+      if (t <= puntoBucleA + 0.5) return alert("El punto final B debe ser al menos 0.5s mayor que A.");
       puntoBucleB = t; bucleABActivo = true; actualizarUIBucleAB();
+      elEstado.innerText = `🔁 Bucle activo: ${formatearTiempo(puntoBucleA)} → ${formatearTiempo(puntoBucleB)}`;
     }
-    function alternarBucleAB() { if (puntoBucleA !== null && puntoBucleB !== null) { bucleABActivo = !bucleABActivo; actualizarUIBucleAB(); } }
-    function limpiarBucleAB() { puntoBucleA = null; puntoBucleB = null; bucleABActivo = false; actualizarUIBucleAB(); }
+    function alternarBucleAB() {
+      if (puntoBucleA !== null && puntoBucleB !== null) {
+        bucleABActivo = !bucleABActivo;
+        actualizarUIBucleAB();
+        elEstado.innerText = bucleABActivo ? "🔁 Bucle A–B: ON" : "⏹️ Bucle A–B: OFF";
+      }
+    }
+    function limpiarBucleAB() {
+      puntoBucleA = null; puntoBucleB = null; bucleABActivo = false;
+      actualizarUIBucleAB();
+    }
     function actualizarUIBucleAB() {
-      document.getElementById("textoRangoBucle").innerText = `${puntoBucleA !== null ? formatearTiempo(puntoBucleA) : "--:--"} → ${puntoBucleB !== null ? formatearTiempo(puntoBucleB) : "--:--"}`;
-      const b = document.getElementById("btnToggleBucle"); if (b) b.innerText = bucleABActivo ? "Bucle: ON" : "Bucle: OFF";
+      document.getElementById("btnPuntoA")?.classList.toggle("activo", puntoBucleA !== null);
+      document.getElementById("btnPuntoB")?.classList.toggle("activo", puntoBucleB !== null);
+      document.getElementById("btnToggleBucle")?.classList.toggle("activo", bucleABActivo);
+      const ratio = duracionTotalPistas > 0 ? obtenerTiempoActualReproduccion() / duracionTotalPistas : 0;
+      document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, ratio); });
     }
 <!-- ========== FIN BLOQUE M7A ========== -->
 
-<!-- ========== INICIO BLOQUE M7B ========== -->
+<!-- ========== INICIO BLOQUE M7B1 ========== -->
+    const SVG_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    const SVG_PAUSA = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+
     function dibujarOndaCanvas(cv, picos, ratio) {
       if (!cv || !picos || !picos.length) return;
       const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 280, h = cv.clientHeight || 44;
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       const ctx = cv.getContext("2d"); ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+
+      // Sombreado de zona A-B si ambos puntos existen
+      if (duracionTotalPistas > 0 && puntoBucleA !== null && puntoBucleB !== null) {
+        const xA = Math.max(0, Math.min(w, (puntoBucleA / duracionTotalPistas) * w));
+        const xB = Math.max(0, Math.min(w, (puntoBucleB / duracionTotalPistas) * w));
+        if (xB > xA) {
+          ctx.fillStyle = bucleABActivo ? "rgba(56, 189, 248, 0.16)" : "rgba(148, 163, 184, 0.10)";
+          ctx.fillRect(xA, 0, xB - xA, h);
+        }
+      }
+
       const mid = h / 2, n = picos.length, paso = w / n;
       for (let i = 0; i < n; i++) {
         const x = i * paso + paso * 0.5, amp = Math.max(2, (picos[i] / 100) * (mid - 2));
@@ -860,20 +1000,45 @@
         ctx.lineWidth = Math.max(1.2, paso * 0.8);
         ctx.beginPath(); ctx.moveTo(x, mid - amp); ctx.lineTo(x, mid + amp); ctx.stroke();
       }
+
+      // Líneas verticales marcadoras A y B sobre la onda
+      if (duracionTotalPistas > 0) {
+        ctx.font = "bold 9px system-ui, sans-serif";
+        if (puntoBucleA !== null) {
+          const xA = Math.max(1, Math.min(w - 1, (puntoBucleA / duracionTotalPistas) * w));
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(xA, 0); ctx.lineTo(xA, h); ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillText("A", Math.min(w - 10, xA + 3), 10);
+        }
+        if (puntoBucleB !== null) {
+          const xB = Math.max(1, Math.min(w - 1, (puntoBucleB / duracionTotalPistas) * w));
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(xB, 0); ctx.lineTo(xB, h); ctx.stroke();
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillText("B", Math.max(2, xB - 9), 10);
+        }
+      }
+
       ctx.restore();
     }
 
     function actualizarBotonesVisuales() {
       const bMix = document.getElementById("btnToggleMix"), bStop = document.getElementById("btnStopMix");
       const bAtras = document.getElementById("btnAtras5"), bAdelante = document.getElementById("btnAdelante5");
+      const bAnt = document.getElementById("btnAntCancion"), bSig = document.getElementById("btnSigCancion");
       const hayAudio = Boolean(audioBufferActual && duracionTotalPistas > 0);
+      const hayVarias = listaPlaylistOffline.length > 1;
       if (bStop) bStop.disabled = (modoReproduccion === "ninguno");
       if (bAtras) bAtras.disabled = !hayAudio;
       if (bAdelante) bAdelante.disabled = !hayAudio;
+      if (bAnt) bAnt.disabled = !hayVarias;
+      if (bSig) bSig.disabled = !hayVarias;
       if (!bMix) return;
-      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerText = "⏸️ Pausa"; }
-      else if (modoReproduccion === "pausado_mix") { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Seguir"; }
-      else { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Play"; }
+      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerHTML = SVG_PAUSA; }
+      else { bMix.className = "btn-m btn-play-m"; bMix.innerHTML = SVG_PLAY; }
     }
 
     function obtenerTiempoActualReproduccion() {
@@ -889,7 +1054,9 @@
       if (nodoMezclaPitch) { try { nodoMezclaPitch.disconnect(); } catch (e) {} }
       if (nodoPitchUnico) { try { nodoPitchUnico.disconnect(); } catch (e) {} }
     }
+<!-- ========== FIN BLOQUE M7B1 ========== -->
 
+<!-- ========== INICIO BLOQUE M7B2 ========== -->
     function dispararPistaUnica(desde) {
       if (!audioBufferActual) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -919,6 +1086,19 @@
       gainPista = g;
     }
 
+    function obtenerSiguienteIndicePlaylist() {
+      const total = listaPlaylistOffline.length;
+      if (total <= 1) return 0;
+      if (modoAleatorioActivo) {
+        let azar = indicePlaylistActual;
+        while (azar === indicePlaylistActual) {
+          azar = Math.floor(Math.random() * total);
+        }
+        return azar;
+      }
+      return (indicePlaylistActual + 1) % total;
+    }
+
     function actualizarProgresoVisual() {
       if (duracionTotalPistas <= 0) return;
       const act = obtenerTiempoActualReproduccion(), tot = duracionTotalPistas, velF = velocidadPorcentaje / 100;
@@ -932,12 +1112,30 @@
       }
       document.getElementById("tiempoActual").innerText = formatearTiempo(act);
       document.getElementById("tiempoTotal").innerText = formatearTiempo(tot);
-      document.getElementById("cursorTiempo").value = (act / tot) * 100;
+
       if (modoReproduccion === "mix" && act >= tot - 0.05) {
-        if (indicePlaylistActual + 1 < listaPlaylistOffline.length) cargarCancionDePlaylist(indicePlaylistActual + 1, true);
-        else detenerTodo();
+        if (modoRepetirEstado === "one") {
+          ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+          dispararPistaUnica(0);
+          return;
+        }
+        const total = listaPlaylistOffline.length;
+        if (total > 0) {
+          if (modoAleatorioActivo) {
+            cargarCancionDePlaylist(obtenerSiguienteIndicePlaylist(), true);
+          } else if (indicePlaylistActual + 1 < total) {
+            cargarCancionDePlaylist(indicePlaylistActual + 1, true);
+          } else if (modoRepetirEstado === "all") {
+            cargarCancionDePlaylist(0, true);
+          } else {
+            detenerTodo();
+          }
+        } else {
+          detenerTodo();
+        }
         return;
       }
+
       if (modoReproduccion === "mix") {
         const vent = 0.12 * velF;
         const bpmEsperado = bpmBaseDetectado * velF;
@@ -977,7 +1175,7 @@
       }
       document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, modoReproduccion !== "ninguno" ? act / tot : 0); });
     }
-<!-- ========== FIN BLOQUE M7B ========== -->
+<!-- ========== FIN BLOQUE M7B2 ========== -->
 
 <!-- ========== INICIO BLOQUE M7C ========== -->
     function iniciarTimerCursor() {
@@ -1009,7 +1207,6 @@
       document.getElementById("labelModoReproduccion").innerText = "Detenido";
       actualizarGananciasEnVivo();
       actualizarBotonesVisuales();
-      document.getElementById("cursorTiempo").value = 0;
       document.getElementById("tiempoActual").innerText = "00:00";
       document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, 0); });
       sincronizarMediaSessionMovil();
@@ -1069,17 +1266,6 @@
       actualizarProgresoVisual();
     }
 
-    document.getElementById("cursorTiempo").addEventListener("input", (e) => {
-      if (duracionTotalPistas <= 0) return;
-      const t = (parseFloat(e.target.value) / 100) * duracionTotalPistas;
-      offsetPausa = t;
-      ultimoBeatProgramado = -1;
-      ultimoBeatMetroProgramado = -1;
-      ultimoBeatBaseProgramado = -1;
-      if (modoReproduccion === "mix") dispararPistaUnica(t);
-      actualizarProgresoVisual();
-    });
-
     function construirPistaUnica(barrasOnda, bufLocal) {
       detenerTodo();
       audioBufferActual = bufLocal;
@@ -1114,15 +1300,19 @@
 
       document.getElementById("tiempoTotal").innerText = formatearTiempo(duracionTotalPistas);
       actualizarBotonesVisuales();
-      cambiarTabMovil("tabPistas", document.getElementById("navPistas"));
     }
 <!-- ========== FIN BLOQUE M7C ========== -->
 
-<!-- ========== INICIO BLOQUE M7D1 ========== -->
+<!-- ========== INICIO BLOQUE M7D1_A ========== -->
     function abrirDBPlaylistMovil() {
       return new Promise((res, rej) => {
-        const req = indexedDB.open("GeoRockeroPlaylistDB", 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("canciones")) req.result.createObjectStore("canciones", { keyPath: "id" }); };
+        const req = indexedDB.open("GeoRockeroPlaylistDB", 2);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("listas")) {
+            db.createObjectStore("listas", { keyPath: "nombre" });
+          }
+        };
         req.onsuccess = () => res(req.result);
         req.onerror = () => rej(req.error);
       });
@@ -1132,13 +1322,14 @@
       try {
         const db = await abrirDBPlaylistMovil();
         await new Promise((res, rej) => {
-          const tx = db.transaction("canciones", "readwrite");
-          const st = tx.objectStore("canciones");
+          const tx = db.transaction("listas", "readwrite");
+          const st = tx.objectStore("listas");
           st.clear();
-          listaPlaylistOffline.forEach((it, i) => {
-            if (it.handle) {
-              st.put({ id: i, name: it.name, handle: it.handle, file: null });
-            }
+          Object.keys(listasReproduccionMap).forEach(nom => {
+            const itemsLigeros = (listasReproduccionMap[nom] || [])
+              .filter(it => it.handle)
+              .map(it => ({ name: it.name, handle: it.handle, file: null }));
+            st.put({ nombre: nom, items: itemsLigeros });
           });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
@@ -1146,22 +1337,202 @@
       } catch (e) {}
     }
 
+    function actualizarSelectNombresListas() {
+      const sel = document.getElementById("selectNombreLista");
+      if (!sel) return;
+      sel.innerHTML = "";
+      Object.keys(listasReproduccionMap).forEach(nom => {
+        const o = document.createElement("option");
+        o.value = nom;
+        o.textContent = `📁 Lista: ${nom} (${listasReproduccionMap[nom].length})`;
+        sel.appendChild(o);
+      });
+      sel.value = nombreListaActual;
+    }
+
+    function crearNuevaListaMovil() {
+      const raw = prompt("Nombre de la nueva lista de reproducción (ej. Rock, Baladas):");
+      if (!raw) return;
+      const nom = raw.trim().slice(0, 32);
+      if (!nom) return;
+      if (!listasReproduccionMap[nom]) {
+        listasReproduccionMap[nom] = [];
+      }
+      cambiarListaActivaMovil(nom);
+      guardarListaPersistenteMovil();
+      elEstado.innerText = `✅ Lista "${nom}" creada`;
+    }
+
+    async function eliminarListaActualMovil() {
+      const totalListas = Object.keys(listasReproduccionMap).length;
+      if (totalListas <= 1 && nombreListaActual === "General") {
+        if (!listasReproduccionMap["General"].length) return;
+        if (!confirm("¿Vaciar todas las canciones de la lista General?")) return;
+        listasReproduccionMap["General"] = [];
+        cambiarListaActivaMovil("General");
+        await guardarListaPersistenteMovil();
+        elEstado.innerText = "🗑️ Lista General vaciada";
+        return;
+      }
+      if (!confirm(`¿Eliminar la lista "${nombreListaActual}"?`)) return;
+      delete listasReproduccionMap[nombreListaActual];
+      const restantes = Object.keys(listasReproduccionMap);
+      if (!restantes.length) listasReproduccionMap["General"] = [];
+      cambiarListaActivaMovil(Object.keys(listasReproduccionMap)[0]);
+      await guardarListaPersistenteMovil();
+      elEstado.innerText = "🗑️ Lista eliminada";
+    }
+
+    function cambiarListaActivaMovil(nom) {
+      if (!listasReproduccionMap[nom]) listasReproduccionMap[nom] = [];
+      nombreListaActual = nom;
+      listaPlaylistOffline = listasReproduccionMap[nom];
+      indicePlaylistActual = listaPlaylistOffline.length > 0 ? 0 : -1;
+      actualizarSelectNombresListas();
+      actualizarSelectPlaylistMovil();
+      actualizarBotonesVisuales();
+      if (listaPlaylistOffline.length > 0) {
+        document.getElementById("badgeModoActivo").innerText = `📴 ${nom} (${listaPlaylistOffline.length})`;
+      } else {
+        document.getElementById("badgeModoActivo").innerText = "Vacía";
+      }
+    }
+
     async function restaurarListaPersistenteMovil() {
       try {
         const db = await abrirDBPlaylistMovil();
-        const tx = db.transaction("canciones", "readonly");
-        const req = tx.objectStore("canciones").getAll();
+        const tx = db.transaction("listas", "readonly");
+        const req = tx.objectStore("listas").getAll();
         req.onsuccess = () => {
-          const rows = (req.result || []).filter(r => r.handle).sort((a, b) => a.id - b.id);
-          if (!rows.length) return;
-          listaPlaylistOffline = rows.map(r => ({ name: r.name, handle: r.handle, file: null }));
-          indicePlaylistActual = 0;
-          actualizarSelectPlaylistMovil();
-          document.getElementById("badgeModoActivo").innerText = `📴 Guardada (${listaPlaylistOffline.length})`;
-          elEstado.innerText = "📂 Lista restaurada. Toca ▶️ Play o elige una canción para activar.";
+          const rows = req.result || [];
+          if (!rows.length) {
+            actualizarSelectNombresListas();
+            return;
+          }
+          listasReproduccionMap = {};
+          rows.forEach(r => {
+            listasReproduccionMap[r.nombre] = (r.items || []).filter(it => it.handle).map(it => ({
+              name: it.name, handle: it.handle, file: null
+            }));
+          });
+          if (!Object.keys(listasReproduccionMap).length) listasReproduccionMap["General"] = [];
+          const primera = Object.keys(listasReproduccionMap)[0];
+          cambiarListaActivaMovil(primera);
+          if (listaPlaylistOffline.length > 0) {
+            elEstado.innerText = "📂 Listas restauradas. Toca ▶️ o elige una pista.";
+          }
         };
-      } catch (e) {}
+      } catch (e) {
+        actualizarSelectNombresListas();
+      }
     }
+<!-- ========== FIN BLOQUE M7D1_A ========== -->
+
+<!-- ========== INICIO BLOQUE M7D1_B ========== -->
+    const REGEX_AUDIO_VALIDO = /\.(mp3|wav|m4a|ogg|flac|aac)$/i;
+    let gruposSubcarpetasPendientes = {};
+
+    function cerrarModalSubcarpetas() {
+      const m = document.getElementById("modalSubcarpetas");
+      if (m) m.style.display = "none";
+      gruposSubcarpetasPendientes = {};
+    }
+
+    function mostrarModalSubcarpetas(grupos) {
+      const claves = Object.keys(grupos).sort((a, b) => a.localeCompare(b));
+      if (!claves.length) {
+        elEstado.innerText = "⚠️ No se encontraron archivos de audio en esa carpeta.";
+        return;
+      }
+      if (claves.length === 1) {
+        const items = grupos[claves[0]].sort((a, b) => a.name.localeCompare(b.name));
+        procesarNuevosItemsPlaylist(items);
+        return;
+      }
+      gruposSubcarpetasPendientes = grupos;
+      const cont = document.getElementById("listaCheckSubcarpetas");
+      cont.innerHTML = "";
+      claves.forEach((carpeta, idx) => {
+        const cant = grupos[carpeta].length;
+        const row = document.createElement("label");
+        row.style.cssText = "display:flex; align-items:center; gap:10px; background:#262626; border:1px solid #3f3f46; border-radius:8px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;";
+        row.innerHTML = `<input type="checkbox" class="chk-subcarpeta" data-carpeta="${carpeta.replace(/"/g, '&quot;')}" checked style="width:18px; height:18px; accent-color:#4ade80;" />` +
+          `<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${carpeta}</span>` +
+          `<span style="color:#4ade80; font-size:11px;">(${cant})</span>`;
+        cont.appendChild(row);
+      });
+      document.getElementById("modalSubcarpetas").style.display = "flex";
+    }
+
+    function confirmarSubcarpetasSeleccionadas() {
+      const chks = document.querySelectorAll(".chk-subcarpeta:checked");
+      let seleccionados = [];
+      chks.forEach(c => {
+        const nom = c.getAttribute("data-carpeta");
+        if (gruposSubcarpetasPendientes[nom]) {
+          const ordenados = gruposSubcarpetasPendientes[nom].slice().sort((a, b) => a.name.localeCompare(b.name));
+          seleccionados = seleccionados.concat(ordenados);
+        }
+      });
+      cerrarModalSubcarpetas();
+      if (!seleccionados.length) {
+        elEstado.innerText = "⚠️ No marcaste ninguna subcarpeta.";
+        return;
+      }
+      procesarNuevosItemsPlaylist(seleccionados);
+    }
+
+    async function escanearDirectorioRecursivo(dirHandle, rutaRelativa, grupos, profundidad) {
+      if (profundidad > 4) return;
+      for await (const [nombre, entry] of dirHandle.entries()) {
+        if (entry.kind === "file" && REGEX_AUDIO_VALIDO.test(nombre)) {
+          const clave = rutaRelativa || "Carpeta raíz";
+          if (!grupos[clave]) grupos[clave] = [];
+          grupos[clave].push({ name: nombre, handle: entry, file: null });
+        } else if (entry.kind === "directory" && !nombre.startsWith(".")) {
+          const subRuta = rutaRelativa ? `${rutaRelativa} / ${nombre}` : nombre;
+          await escanearDirectorioRecursivo(entry, subRuta, grupos, profundidad + 1);
+        }
+      }
+    }
+
+    async function abrirSelectorCarpetaMovil() {
+      if ("showDirectoryPicker" in window) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: "read" });
+          if (!dirHandle) return;
+          elEstado.innerText = "⏳ Escaneando carpetas...";
+          const grupos = {};
+          await escanearDirectorioRecursivo(dirHandle, "", grupos, 0);
+          elEstado.innerText = "";
+          mostrarModalSubcarpetas(grupos);
+          return;
+        } catch (err) {
+          elEstado.innerText = "";
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const cp = document.getElementById("carpetaPlaylist");
+      if (cp) {
+        cp.value = "";
+        cp.click();
+      }
+    }
+
+    document.getElementById("carpetaPlaylist")?.addEventListener("change", (e) => {
+      const archivos = e.target.files ? Array.from(e.target.files) : [];
+      if (!archivos.length) return;
+      const grupos = {};
+      archivos.forEach(f => {
+        if (!REGEX_AUDIO_VALIDO.test(f.name)) return;
+        const rel = f.webkitRelativePath || "";
+        const partes = rel.split("/");
+        const clave = partes.length > 2 ? partes.slice(1, -1).join(" / ") : "Carpeta raíz";
+        if (!grupos[clave]) grupos[clave] = [];
+        grupos[clave].push({ name: f.name, handle: null, file: f });
+      });
+      mostrarModalSubcarpetas(grupos);
+    });
 
     async function abrirSelectorPlaylistMovil() {
       if ("showOpenFilePicker" in window) {
@@ -1191,20 +1562,23 @@
       if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
       procesarNuevosItemsPlaylist(validos.map(f => ({ name: f.name, handle: null, file: f })));
     }
-<!-- ========== FIN BLOQUE M7D1 ========== -->
+<!-- ========== FIN BLOQUE M7D1_B ========== -->
 
 <!-- ========== INICIO BLOQUE M7D2 ========== -->
     async function procesarNuevosItemsPlaylist(nuevos) {
       const yaHabiaCancion = listaPlaylistOffline.length > 0 && audioBufferActual !== null;
-      listaPlaylistOffline = listaPlaylistOffline.concat(nuevos);
+      listasReproduccionMap[nombreListaActual] = listaPlaylistOffline.concat(nuevos);
+      listaPlaylistOffline = listasReproduccionMap[nombreListaActual];
+      actualizarSelectNombresListas();
       actualizarSelectPlaylistMovil();
+      actualizarBotonesVisuales();
       await guardarListaPersistenteMovil();
 
       if (!yaHabiaCancion) {
         cargarCancionDePlaylist(0, false);
       } else {
-        document.getElementById("badgeModoActivo").innerText = `📴 Cola (${indicePlaylistActual + 1}/${listaPlaylistOffline.length})`;
-        elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción agregada" : "canciones agregadas"} a la lista`;
+        document.getElementById("badgeModoActivo").innerText = `📴 ${nombreListaActual} (${indicePlaylistActual + 1}/${listaPlaylistOffline.length})`;
+        elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción agregada" : "canciones agregadas"} a "${nombreListaActual}"`;
       }
     }
 
@@ -1215,7 +1589,7 @@
       if (!listaPlaylistOffline.length) {
         const o = document.createElement("option");
         o.value = "-1";
-        o.textContent = "Sin canciones en la lista...";
+        o.textContent = "Sin canciones en esta lista...";
         sel.appendChild(o);
         return;
       }
@@ -1228,31 +1602,6 @@
       if (indicePlaylistActual >= 0) sel.value = indicePlaylistActual;
     }
 
-    async function vaciarPlaylistMovil() {
-      if (!listaPlaylistOffline.length) return;
-      detenerTodo();
-      limpiarBucleAB();
-      listaPlaylistOffline = [];
-      indicePlaylistActual = -1;
-      audioBufferActual = null;
-      duracionTotalPistas = 0;
-      nombreActual = "";
-      actualizarSelectPlaylistMovil();
-      await guardarListaPersistenteMovil();
-      actualizarBotonesVisuales();
-      document.getElementById("badgeModoActivo").innerText = "Listo";
-      document.getElementById("tiempoActual").innerText = "00:00";
-      document.getElementById("tiempoTotal").innerText = "00:00";
-      document.getElementById("valorBpm").innerText = "-- BPM";
-      document.getElementById("valorBpmVivo").innerText = "120 BPM";
-      document.getElementById("valorTonalidadActual").innerText = "--";
-      const bo = document.getElementById("btnDescargarOffline");
-      if (bo) bo.disabled = true;
-      document.getElementById("contenedorListaPistas").innerHTML =
-        `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:16px 8px;">Carga una canción abajo para ver su forma de onda y reproducirla.</div>`;
-      elEstado.innerText = "🗑️ Lista vaciada";
-    }
-
     async function cargarCancionDePlaylist(idx, autoPlay) {
       if (idx < 0 || idx >= listaPlaylistOffline.length) return;
       const item = listaPlaylistOffline[idx];
@@ -1261,13 +1610,13 @@
         try {
           if ((await item.handle.queryPermission({ mode: "read" })) !== "granted") {
             if ((await item.handle.requestPermission({ mode: "read" })) !== "granted") {
-              elEstado.innerText = "⚠️ Permiso denegado. Toca 'Cargar o Agregar Canciones'.";
+              elEstado.innerText = "⚠️ Permiso denegado. Toca 'Agregar Canciones'.";
               return;
             }
           }
           f = await item.handle.getFile();
         } catch (e) {
-          elEstado.innerText = "⚠️ Toca 'Cargar o Agregar Canciones' para volver a dar permiso.";
+          elEstado.innerText = "⚠️ Toca 'Agregar Canciones' para volver a dar permiso.";
           return;
         }
       }
@@ -1298,7 +1647,7 @@
         document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
         document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
         document.getElementById("valorTonalidadActual").innerText = tonalidadOriginal;
-        document.getElementById("badgeModoActivo").innerText = `📴 Cola (${idx + 1}/${listaPlaylistOffline.length})`;
+        document.getElementById("badgeModoActivo").innerText = `📴 ${nombreListaActual} (${idx + 1}/${listaPlaylistOffline.length})`;
         const bo = document.getElementById("btnDescargarOffline");
         if (bo) bo.disabled = false;
         construirPistaUnica(an.barras, buf);
@@ -1318,7 +1667,7 @@
 
     function cancionSiguiente() {
       if (listaPlaylistOffline.length > 1) {
-        cargarCancionDePlaylist((indicePlaylistActual + 1) % listaPlaylistOffline.length, modoReproduccion === "mix");
+        cargarCancionDePlaylist(obtenerSiguienteIndicePlaylist(), modoReproduccion === "mix");
       }
     }
 

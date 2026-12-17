@@ -23,7 +23,7 @@
     html, body {
       overscroll-behavior-y: none;
     }
-    input, textarea, select {
+    input, select {
       user-select: text;
       -webkit-user-select: text;
     }
@@ -78,28 +78,29 @@
     }
     .fila-play-m {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 8px;
+      grid-template-columns: 0.9fr 1.6fr 0.9fr 1fr;
+      gap: 6px;
       margin-top: 10px;
     }
     .btn-m {
       border: none;
       border-radius: 10px;
-      padding: 12px 10px;
-      font-size: 14px;
+      padding: 12px 8px;
+      font-size: 13px;
       font-weight: 800;
       color: #fff;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 44px;
     }
     .btn-m:disabled { background: #475569 !important; color: #94a3b8 !important; }
     .btn-play-m { background: #16a34a; }
     .btn-pausa-m { background: #d97706; }
     .btn-stop-m { background: #dc2626; }
+    .btn-salto-m { background: #334155; }
     .fila-master-m {
       display: flex;
       align-items: center;
@@ -268,14 +269,16 @@
       </div>
       <input type="range" id="cursorTiempo" class="slider-m" min="0" max="100" step="0.1" value="0" />
       <div class="fila-play-m">
-        <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()">▶️ Reproducir</button>
-        <button id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled>⏹️ Detener</button>
+        <button id="btnAtras5" class="btn-m btn-salto-m" onclick="saltarSegundos(-5)" disabled>⏪ 5s</button>
+        <button id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()">▶️ Play</button>
+        <button id="btnAdelante5" class="btn-m btn-salto-m" onclick="saltarSegundos(5)" disabled>5s ⏩</button>
+        <button id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled>⏹️ Stop</button>
       </div>
     </div>
 
     <div class="card-m">
       <div class="card-titulo-m"><span>📴 Cargar y Lista de Reproducción</span><span id="badgeModoActivo" style="color:#4ade80;">Listo</span></div>
-      <input type="file" id="archivoPlaylist" multiple style="display:none;" />
+      <input type="file" id="archivoPlaylist" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple style="display:none;" />
       <button class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="width:100%; background:#d97706; margin-bottom:10px;">
         📂 Cargar o Agregar Canciones
       </button>
@@ -322,8 +325,8 @@
           <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Compás:</div>
           <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
             <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
-            <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6">6/4</option>
-            <option value="6">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
+            <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
+            <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
           </select>
         </div>
         <div>
@@ -426,12 +429,12 @@
       if (timerToast) clearTimeout(timerToast);
       if (!txt) { toastM.style.display = "none"; return; }
       toastM.style.display = "flex";
-      if (txt.startsWith("✅") || txt.startsWith("🛑")) {
-        timerToast = setTimeout(() => { toastM.style.display = "none"; }, 5000);
+      if (txt.startsWith("✅") || txt.startsWith("🗑️")) {
+        timerToast = setTimeout(() => { toastM.style.display = "none"; }, 4000);
       }
     }).observe(elEstado, { childList: true, characterData: true, subtree: true });
 
-    let nombreActual = "", esModoOffline = false, audioBufferOffline = null, audioCtx = null;
+    let nombreActual = "", audioBufferActual = null, audioCtx = null;
     let modoReproduccion = "ninguno", timerCursor = null;
     let semitonosActuales = 0, tonalidadOriginal = "C Mayor", bpmBaseDetectado = 120, velocidadPorcentaje = 100;
 
@@ -451,7 +454,8 @@
     });
 
     function actualizarConfigCompasMetro() {
-      tiemposPorCompasMetro = Math.max(1, Number(document.getElementById("selectCompasMetro")?.value || 4));
+      const valCompas = String(document.getElementById("selectCompasMetro")?.value || "4");
+      tiemposPorCompasMetro = Math.max(1, parseInt(valCompas, 10) || 4);
       acentoPrimerTiempoActivo = (document.getElementById("selectAcentoMetro")?.value === "si");
       cadaCuantosCompasesAcento = Math.max(1, Number(document.getElementById("selectCadaCompasesMetro")?.value || 1));
       const selCada = document.getElementById("selectCadaCompasesMetro");
@@ -773,20 +777,20 @@
       semitonosActuales = Math.max(-6, Math.min(6, semitonosActuales + d));
       document.getElementById("textoSemitonos").innerText = `${semitonosActuales > 0 ? "+" : ""}${semitonosActuales} st`;
       document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
-      if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), obtenerTiempoActualReproduccion());
+      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
     }
     function reiniciarTono() { semitonosActuales = 0; cambiarTono(0); }
     function cambiarVelocidad(d) {
       velocidadPorcentaje = Math.max(50, Math.min(120, velocidadPorcentaje + d));
       document.getElementById("textoVelocidad").innerText = `${velocidadPorcentaje}%`;
       document.getElementById("valorBpmVivo").innerText = `${Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))} BPM`;
-      if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), obtenerTiempoActualReproduccion());
+      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
     }
     function reiniciarVelocidad() { velocidadPorcentaje = 100; cambiarVelocidad(0); }
 <!-- ========== FIN BLOQUE M6 ========== -->
 
 <!-- ========== INICIO BLOQUE M7A ========== -->
-    let buffersPorPista = {}, fuentesActivas = {}, gainsPorPista = {}, volumenesPistas = {};
+    let fuenteActiva = null, gainPista = null, volumenPista = 1.0;
     let nodoMezclaPitch = null, nodoPitchUnico = null;
     let tiempoInicioContexto = 0, offsetPausa = 0, duracionTotalPistas = 0;
     let puntoBucleA = null, puntoBucleB = null, bucleABActivo = false;
@@ -797,32 +801,29 @@
       return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
     }
 
-    function calcularGananciaEfectivaPista(id) {
-      return volumenesPistas[id] !== undefined ? volumenesPistas[id] : 1.0;
-    }
-
     function actualizarGananciasEnVivo() {
-      obtenerPistasDisponibles().forEach(id => {
-        const g = calcularGananciaEfectivaPista(id);
-        if (gainsPorPista[id] && audioCtx) gainsPorPista[id].gain.setValueAtTime(g, audioCtx.currentTime);
-        document.getElementById(`fila_${id}`)?.classList.toggle("activa", (modoReproduccion === "mix" || modoReproduccion === "pausado_mix") && g > 0);
-      });
+      if (gainPista && audioCtx) gainPista.gain.setValueAtTime(volumenPista, audioCtx.currentTime);
+      document.getElementById("fila_local_full")?.classList.toggle("activa", (modoReproduccion === "mix" || modoReproduccion === "pausado_mix") && volumenPista > 0);
     }
 
-    function actualizarVolumenPista(id, val) {
-      volumenesPistas[id] = Math.max(0, Math.min(1.5, Number(val) / 100));
-      const lbl = document.getElementById(`volLbl_${id}`); if (lbl) lbl.innerText = `${val}%`;
+    function actualizarVolumenPista(val) {
+      volumenPista = Math.max(0, Math.min(1.5, Number(val) / 100));
+      const lbl = document.getElementById("volLbl_local_full"); if (lbl) lbl.innerText = `${val}%`;
       actualizarGananciasEnVivo();
     }
 
-    function resetearVolumenPista(id) { const s = document.getElementById(`volSlider_${id}`); if (s) s.value = 100; actualizarVolumenPista(id, 100); }
+    function resetearVolumenPista() {
+      const s = document.getElementById("volSlider_local_full");
+      if (s) s.value = 100;
+      actualizarVolumenPista(100);
+    }
 
     function marcarPuntoA() { if (duracionTotalPistas > 0) { puntoBucleA = obtenerTiempoActualReproduccion(); actualizarUIBucleAB(); } }
     function marcarPuntoB() {
       if (duracionTotalPistas <= 0) return;
-      const t = obtenerTiempoActualReproduccion();
+      const t = Math.min(obtenerTiempoActualReproduccion(), Math.max(0, duracionTotalPistas - 0.12));
       if (puntoBucleA === null) puntoBucleA = 0;
-      if (t <= puntoBucleA + 0.5) return alert("Punto B debe ser > A + 0.5s");
+      if (t <= puntoBucleA + 0.5) return alert("Punto B debe ser al menos 0.5s mayor que A y antes del final.");
       puntoBucleB = t; bucleABActivo = true; actualizarUIBucleAB();
     }
     function alternarBucleAB() { if (puntoBucleA !== null && puntoBucleB !== null) { bucleABActivo = !bucleABActivo; actualizarUIBucleAB(); } }
@@ -832,7 +833,6 @@
       const b = document.getElementById("btnToggleBucle"); if (b) b.innerText = bucleABActivo ? "Bucle: ON" : "Bucle: OFF";
     }
 <!-- ========== FIN BLOQUE M7A ========== -->
-
 
 <!-- ========== INICIO BLOQUE M7B ========== -->
     function dibujarOndaCanvas(cv, picos, ratio) {
@@ -852,11 +852,15 @@
 
     function actualizarBotonesVisuales() {
       const bMix = document.getElementById("btnToggleMix"), bStop = document.getElementById("btnStopMix");
+      const bAtras = document.getElementById("btnAtras5"), bAdelante = document.getElementById("btnAdelante5");
+      const hayAudio = Boolean(audioBufferActual && duracionTotalPistas > 0);
       if (bStop) bStop.disabled = (modoReproduccion === "ninguno");
+      if (bAtras) bAtras.disabled = !hayAudio;
+      if (bAdelante) bAdelante.disabled = !hayAudio;
       if (!bMix) return;
-      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerText = "⏸️ Pausar"; }
-      else if (modoReproduccion === "pausado_mix") { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Reanudar"; }
-      else { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Reproducir"; }
+      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerText = "⏸️ Pausa"; }
+      else if (modoReproduccion === "pausado_mix") { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Seguir"; }
+      else { bMix.className = "btn-m btn-play-m"; bMix.innerText = "▶️ Play"; }
     }
 
     function obtenerTiempoActualReproduccion() {
@@ -866,16 +870,16 @@
       return offsetPausa;
     }
 
-    function detenerFuentesActivas() {
-      Object.values(fuentesActivas).forEach(s => { try { s.stop(); s.disconnect(); } catch (e) {} });
-      Object.values(gainsPorPista).forEach(g => { try { g.disconnect(); } catch (e) {} });
-      fuentesActivas = {}; gainsPorPista = {};
+    function detenerFuenteActiva() {
+      if (fuenteActiva) { try { fuenteActiva.stop(); fuenteActiva.disconnect(); } catch (e) {} fuenteActiva = null; }
+      if (gainPista) { try { gainPista.disconnect(); } catch (e) {} gainPista = null; }
     }
 
-    function dispararPistasSincronizadas(ids, desde) {
+    function dispararPistaUnica(desde) {
+      if (!audioBufferActual) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      detenerFuentesActivas();
+      detenerFuenteActiva();
       offsetPausa = Math.max(0, Math.min(desde, duracionTotalPistas));
       tiempoInicioContexto = audioCtx.currentTime + 0.03;
       const velF = velocidadPorcentaje / 100;
@@ -889,27 +893,34 @@
         nodoMezclaPitch.connect(nodoPitchUnico);
         nodoPitchUnico.connect(audioCtx.destination);
       }
-      ids.forEach(id => {
-        const buf = buffersPorPista[id]; if (!buf) return;
-        const g = audioCtx.createGain(); g.gain.setValueAtTime(calcularGananciaEfectivaPista(id), audioCtx.currentTime);
-        const src = audioCtx.createBufferSource(); src.buffer = buf; src.playbackRate.setValueAtTime(velF, audioCtx.currentTime);
-        src.connect(g); g.connect(nodoMezclaPitch); src.start(tiempoInicioContexto, offsetPausa);
-        fuentesActivas[id] = src; gainsPorPista[id] = g;
-      });
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(volumenPista, audioCtx.currentTime);
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioBufferActual;
+      src.playbackRate.setValueAtTime(velF, audioCtx.currentTime);
+      src.connect(g);
+      g.connect(nodoMezclaPitch);
+      src.start(tiempoInicioContexto, offsetPausa);
+      fuenteActiva = src;
+      gainPista = g;
     }
 
     function actualizarProgresoVisual() {
       if (duracionTotalPistas <= 0) return;
       const act = obtenerTiempoActualReproduccion(), tot = duracionTotalPistas, velF = velocidadPorcentaje / 100;
-      if (modoReproduccion === "mix" && bucleABActivo && puntoBucleA !== null && puntoBucleB !== null && act >= puntoBucleB) {
-        ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
-        dispararPistasSincronizadas(obtenerPistasDisponibles(), puntoBucleA); return;
+      if (modoReproduccion === "mix" && bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
+        const margenBucle = Math.max(0.08, 0.085 * velF);
+        const limiteB = Math.min(puntoBucleB, Math.max(puntoBucleA + 0.25, tot - margenBucle));
+        if (act >= limiteB) {
+          ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+          dispararPistaUnica(puntoBucleA); return;
+        }
       }
       document.getElementById("tiempoActual").innerText = formatearTiempo(act);
       document.getElementById("tiempoTotal").innerText = formatearTiempo(tot);
       document.getElementById("cursorTiempo").value = (act / tot) * 100;
       if (modoReproduccion === "mix" && act >= tot - 0.05) {
-        if (esModoOffline && indicePlaylistActual + 1 < listaPlaylistOffline.length) cargarCancionDePlaylist(indicePlaylistActual + 1, true);
+        if (indicePlaylistActual + 1 < listaPlaylistOffline.length) cargarCancionDePlaylist(indicePlaylistActual + 1, true);
         else detenerTodo();
         return;
       }
@@ -956,7 +967,7 @@
 
 <!-- ========== INICIO BLOQUE M7C ========== -->
     function detenerTodo() {
-      detenerFuentesActivas();
+      detenerFuenteActiva();
       detenerMetronomoIndependiente();
       if (metronomoActivo) {
         metronomoActivo = false;
@@ -982,7 +993,7 @@
     function alternarPlayPausaMix() {
       if (modoReproduccion === "mix") {
         offsetPausa = obtenerTiempoActualReproduccion();
-        detenerFuentesActivas();
+        detenerFuenteActiva();
         modoReproduccion = "pausado_mix";
         document.getElementById("labelModoReproduccion").innerText = "⏸️ Pausado";
         actualizarGananciasEnVivo();
@@ -994,8 +1005,7 @@
     }
 
     function reproducirMix() {
-      const ids = obtenerPistasDisponibles().filter(id => buffersPorPista[id]);
-      if (!ids.length) return alert("Carga primero una canción.");
+      if (!audioBufferActual) return alert("Carga primero una canción.");
       detenerMetronomoIndependiente();
       const arrJuntos = document.getElementById("selectArranqueMetroPlay")?.value === "juntos";
       if (arrJuntos && !metronomoActivo) {
@@ -1003,7 +1013,7 @@
         document.getElementById("btnMetronomo").style.background = "#15803d";
         document.getElementById("textoMetro").innerText = "Metro: ON";
       }
-      dispararPistasSincronizadas(ids, modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
+      dispararPistaUnica(modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
       modoReproduccion = "mix";
       contadorGolpesCompas = 0;
       ultimoBeatProgramado = -1;
@@ -1015,6 +1025,17 @@
       sincronizarMediaSessionMovil();
     }
 
+    function saltarSegundos(delta) {
+      if (!audioBufferActual || duracionTotalPistas <= 0) return;
+      const tNuevo = Math.max(0, Math.min(duracionTotalPistas - 0.1, obtenerTiempoActualReproduccion() + delta));
+      offsetPausa = tNuevo;
+      ultimoBeatProgramado = -1;
+      ultimoBeatMetroProgramado = -1;
+      ultimoBeatBaseProgramado = -1;
+      if (modoReproduccion === "mix") dispararPistaUnica(tNuevo);
+      actualizarProgresoVisual();
+    }
+
     document.getElementById("cursorTiempo").addEventListener("input", (e) => {
       if (duracionTotalPistas <= 0) return;
       const t = (parseFloat(e.target.value) / 100) * duracionTotalPistas;
@@ -1022,16 +1043,14 @@
       ultimoBeatProgramado = -1;
       ultimoBeatMetroProgramado = -1;
       ultimoBeatBaseProgramado = -1;
-      if (modoReproduccion === "mix") dispararPistasSincronizadas(obtenerPistasDisponibles(), t);
+      if (modoReproduccion === "mix") dispararPistaUnica(t);
       actualizarProgresoVisual();
     });
 
-    function obtenerPistasDisponibles() { return buffersPorPista["local_full"] ? ["local_full"] : []; }
-
     function construirPistaUnica(barrasOnda, bufLocal) {
       detenerTodo();
-      buffersPorPista = { local_full: bufLocal };
-      volumenesPistas = { local_full: 1.0 };
+      audioBufferActual = bufLocal;
+      volumenPista = 1.0;
       duracionTotalPistas = bufLocal.duration;
 
       const cont = document.getElementById("contenedorListaPistas");
@@ -1042,7 +1061,7 @@
       card.innerHTML =
         `<div class="pista-top-m"><span class="pista-nombre-m">🎵 ${nombreActual}</span></div>` +
         `<div class="onda-box-m"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>` +
-        `<div class="pista-vol-m"><span>🔊</span><input type="range" id="volSlider_local_full" min="0" max="150" value="100" oninput="actualizarVolumenPista('local_full',this.value)" /><span id="volLbl_local_full" style="min-width:36px;font-weight:700;">100%</span><button class="btn-mini-m" onclick="resetearVolumenPista('local_full')">100%</button></div>`;
+        `<div class="pista-vol-m"><span>🔊</span><input type="range" id="volSlider_local_full" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" /><span id="volLbl_local_full" style="min-width:36px;font-weight:700;">100%</span><button class="btn-mini-m" onclick="resetearVolumenPista()">100%</button></div>`;
 
       cont.appendChild(card);
       const cv = card.querySelector("canvas");
@@ -1053,7 +1072,7 @@
         const r = boxOnda.getBoundingClientRect();
         offsetPausa = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duracionTotalPistas;
         ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
-        if (modoReproduccion === "mix") dispararPistasSincronizadas(["local_full"], offsetPausa);
+        if (modoReproduccion === "mix") dispararPistaUnica(offsetPausa);
         actualizarProgresoVisual();
       };
       boxOnda.addEventListener("pointerdown", (ev) => { boxOnda.setPointerCapture(ev.pointerId); moverAOndaX(ev.clientX); });
@@ -1061,6 +1080,7 @@
       requestAnimationFrame(() => dibujarOndaCanvas(cv, cv._picosOnda, 0));
 
       document.getElementById("tiempoTotal").innerText = formatearTiempo(duracionTotalPistas);
+      actualizarBotonesVisuales();
       if (timerCursor) clearInterval(timerCursor);
       timerCursor = setInterval(actualizarProgresoVisual, 70);
       cambiarTabMovil("tabPistas", document.getElementById("navPistas"));
@@ -1080,11 +1100,15 @@
     async function guardarListaPersistenteMovil() {
       try {
         const db = await abrirDBPlaylistMovil();
-        const tx = db.transaction("canciones", "readwrite");
-        const st = tx.objectStore("canciones");
-        st.clear();
-        listaPlaylistOffline.forEach((it, i) => {
-          st.put({ id: i, name: it.name, handle: it.handle || null, file: it.handle ? null : it.file });
+        await new Promise((res, rej) => {
+          const tx = db.transaction("canciones", "readwrite");
+          const st = tx.objectStore("canciones");
+          st.clear();
+          listaPlaylistOffline.forEach((it, i) => {
+            st.put({ id: i, name: it.name, handle: it.handle || null, file: it.handle ? null : it.file });
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
         });
       } catch (e) {}
     }
@@ -1135,11 +1159,11 @@
       procesarNuevosItemsPlaylist(validos.map(f => ({ name: f.name, handle: null, file: f })));
     }
 
-    function procesarNuevosItemsPlaylist(nuevos) {
+    async function procesarNuevosItemsPlaylist(nuevos) {
       const yaHabiaCancion = listaPlaylistOffline.length > 0 && indicePlaylistActual >= 0;
       listaPlaylistOffline = listaPlaylistOffline.concat(nuevos);
       actualizarSelectPlaylistMovil();
-      guardarListaPersistenteMovil();
+      await guardarListaPersistenteMovil();
 
       if (!yaHabiaCancion) {
         cargarCancionDePlaylist(0, false);
@@ -1174,12 +1198,12 @@
       detenerTodo();
       listaPlaylistOffline = [];
       indicePlaylistActual = -1;
-      buffersPorPista = {};
-      audioBufferOffline = null;
+      audioBufferActual = null;
       duracionTotalPistas = 0;
       nombreActual = "";
       actualizarSelectPlaylistMovil();
       await guardarListaPersistenteMovil();
+      actualizarBotonesVisuales();
       document.getElementById("badgeModoActivo").innerText = "Listo";
       document.getElementById("tiempoActual").innerText = "00:00";
       document.getElementById("tiempoTotal").innerText = "00:00";
@@ -1212,24 +1236,29 @@
       indicePlaylistActual = idx;
       document.getElementById("selectPlaylist").value = idx;
       nombreActual = f.name.replace(/\.[^/.]+$/, "");
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const buf = await audioCtx.decodeAudioData(await f.arrayBuffer());
-      const an = analizarAudioBufferLocal(buf);
-      bpmBaseDetectado = an.bpm;
-      tonalidadOriginal = an.tono;
-      listaBeatsSegundos = an.beats;
-      audioBufferOffline = buf;
-      esModoOffline = true;
-      document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
-      document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
-      document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
-      document.getElementById("valorTonalidadActual").innerText = tonalidadOriginal;
-      document.getElementById("badgeModoActivo").innerText = `📴 Cola (${idx + 1}/${listaPlaylistOffline.length})`;
-      const bo = document.getElementById("btnDescargarOffline");
-      if (bo) bo.disabled = false;
-      construirPistaUnica(an.barras, buf);
-      sincronizarMediaSessionMovil();
-      if (autoPlay) reproducirMix();
+      elEstado.innerText = `⏳ Analizando "${nombreActual}"...`;
+      await new Promise(r => setTimeout(r, 25));
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await audioCtx.decodeAudioData(await f.arrayBuffer());
+        const an = analizarAudioBufferLocal(buf);
+        bpmBaseDetectado = an.bpm;
+        tonalidadOriginal = an.tono;
+        listaBeatsSegundos = an.beats;
+        document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
+        document.getElementById("valorBpmVivo").innerText = `${bpmBaseDetectado} BPM`;
+        document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
+        document.getElementById("valorTonalidadActual").innerText = tonalidadOriginal;
+        document.getElementById("badgeModoActivo").innerText = `📴 Cola (${idx + 1}/${listaPlaylistOffline.length})`;
+        const bo = document.getElementById("btnDescargarOffline");
+        if (bo) bo.disabled = false;
+        construirPistaUnica(an.barras, buf);
+        sincronizarMediaSessionMovil();
+        elEstado.innerText = "";
+        if (autoPlay) reproducirMix();
+      } catch (err) {
+        elEstado.innerText = "❌ No se pudo decodificar este archivo de audio.";
+      }
     }
 
     function cancionAnterior() {
@@ -1292,6 +1321,9 @@
     }
 
     function exportarMp3Movil(buf) {
+      if (typeof lamejs === "undefined") {
+        throw new Error("LAMEJS_NO_CARGADO");
+      }
       const proc = aplicarPitchYVelocidadABuffer(buf, semitonosActuales, velocidadPorcentaje);
       const sr = proc.sampleRate;
       const ch = Math.min(2, proc.numberOfChannels);
@@ -1325,14 +1357,24 @@
       a.href = u;
       a.download = nom;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
     }
 
     async function descargarAudioOfflineTranspuesto() {
-      if (!audioBufferOffline) return;
+      if (!audioBufferActual) return;
+      if (typeof lamejs === "undefined") {
+        elEstado.innerText = "⚠️ El conversor MP3 aún no cargó. Verifica tu conexión a internet e intenta de nuevo.";
+        return;
+      }
       elEstado.innerText = "⏳ Exportando MP3 con Tono/Velocidad...";
       await new Promise(r => setTimeout(r, 40));
-      bajarBlob(exportarMp3Movil(audioBufferOffline), `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`);
-      elEstado.innerText = "✅ ¡Descargado!";
+      try {
+        const blobMp3 = exportarMp3Movil(audioBufferActual);
+        bajarBlob(blobMp3, `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`);
+        elEstado.innerText = "✅ ¡Descargado!";
+      } catch (err) {
+        elEstado.innerText = "❌ Error al generar el MP3. Intenta nuevamente.";
+      }
     }
 
     let audioAnclaNotificacion = null;
@@ -1383,9 +1425,6 @@
     }
     mantenerPantallaEncendidaMovil();
     document.addEventListener("visibilitychange", mantenerPantallaEncendidaMovil);
-    ["touchstart", "click"].forEach(ev => {
-      document.addEventListener(ev, mantenerPantallaEncendidaMovil, { passive: true });
-    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

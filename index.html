@@ -1031,7 +1031,13 @@
     }
 
     function reproducirMix() {
-      if (!audioBufferActual) return alert("Carga primero una canción.");
+      if (!audioBufferActual) {
+        if (listaPlaylistOffline.length > 0) {
+          cargarCancionDePlaylist(Math.max(0, indicePlaylistActual), true);
+          return;
+        }
+        return alert("Carga primero una canción.");
+      }
       detenerMetronomoIndependiente();
       const arrJuntos = document.getElementById("selectArranqueMetroPlay")?.value === "juntos";
       if (arrJuntos && !metronomoActivo) {
@@ -1149,9 +1155,10 @@
           const rows = (req.result || []).filter(r => r.handle).sort((a, b) => a.id - b.id);
           if (!rows.length) return;
           listaPlaylistOffline = rows.map(r => ({ name: r.name, handle: r.handle, file: null }));
+          indicePlaylistActual = 0;
           actualizarSelectPlaylistMovil();
           document.getElementById("badgeModoActivo").innerText = `📴 Guardada (${listaPlaylistOffline.length})`;
-          cargarCancionDePlaylist(0, false);
+          elEstado.innerText = "📂 Lista restaurada. Toca ▶️ Play o elige una canción para activar.";
         };
       } catch (e) {}
     }
@@ -1188,7 +1195,7 @@
 
 <!-- ========== INICIO BLOQUE M7D2 ========== -->
     async function procesarNuevosItemsPlaylist(nuevos) {
-      const yaHabiaCancion = listaPlaylistOffline.length > 0 && indicePlaylistActual >= 0;
+      const yaHabiaCancion = listaPlaylistOffline.length > 0 && audioBufferActual !== null;
       listaPlaylistOffline = listaPlaylistOffline.concat(nuevos);
       actualizarSelectPlaylistMovil();
       await guardarListaPersistenteMovil();
@@ -1253,11 +1260,15 @@
       if (!f && item.handle) {
         try {
           if ((await item.handle.queryPermission({ mode: "read" })) !== "granted") {
-            await item.handle.requestPermission({ mode: "read" });
+            if ((await item.handle.requestPermission({ mode: "read" })) !== "granted") {
+              elEstado.innerText = "⚠️ Permiso denegado. Toca 'Cargar o Agregar Canciones'.";
+              return;
+            }
           }
           f = await item.handle.getFile();
         } catch (e) {
-          return alert("Toca 'Cargar o Agregar Canciones' para renovar el permiso de lectura de esta carpeta.");
+          elEstado.innerText = "⚠️ Toca 'Cargar o Agregar Canciones' para volver a dar permiso.";
+          return;
         }
       }
       if (!f) return;

@@ -652,8 +652,8 @@
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
       const hop = Math.floor(sr * 0.01);
-      const aBomboHi = Math.min(0.99, (2 * Math.PI * 110) / sr);
-      const aBomboLo = Math.min(0.99, (2 * Math.PI * 45) / sr);
+      const aBomboHi = Math.min(0.99, (2 * Math.PI * 105) / sr);
+      const aBomboLo = Math.min(0.99, (2 * Math.PI * 42) / sr);
       const aCajaLo  = Math.min(0.99, (2 * Math.PI * 1800) / sr);
       const aCajaHi  = Math.min(0.99, (2 * Math.PI * 4200) / sr);
 
@@ -678,40 +678,33 @@
         eCaja.push(Math.sqrt(sC / (hop / 2)));
       }
 
-      const flujos = [];
+      const fBombo = [], fCaja = [], flujos = [];
       for (let i = 1; i < eBombo.length; i++) {
         const dB = Math.max(0, eBombo[i] - eBombo[i - 1]);
         const dC = Math.max(0, eCaja[i] - eCaja[i - 1]);
-        flujos.push(dB * 1.55 + dC * 1.35);
+        fBombo.push(dB);
+        fCaja.push(dC);
+        flujos.push(dB * 1.5 + dC * 1.4);
       }
 
-      const minL = Math.floor((60 / 195) / 0.01), maxL = Math.floor((60 / 65) / 0.01);
-      let mLag = Math.floor((60 / 124) / 0.01), mScore = -1, mCorrPura = -1;
-      const iniA = flujos.length > 3500 ? 1500 : 0, finA = Math.min(flujos.length - maxL, iniA + 9000);
-      const cLag = new Float32Array(maxL + 2);
+      const minL = Math.floor((60 / 185) / 0.01), maxL = Math.floor((60 / 72) / 0.01);
+      let mLag = Math.floor((60 / 128) / 0.01), mScore = -1;
+      const iniA = flujos.length > 3500 ? 1500 : 0, finA = Math.min(flujos.length - maxL * 2, iniA + 9000);
       for (let l = minL; l <= maxL; l++) {
-        let c = 0; for (let i = iniA; i < finA; i++) c += flujos[i] * flujos[i + l];
-        cLag[l] = c;
+        let corrAlterna = 0, corrMismo = 0;
+        for (let i = iniA; i < finA; i++) {
+          corrAlterna += fBombo[i] * fCaja[i + l] + fCaja[i] * fBombo[i + l];
+          corrMismo   += flujos[i] * flujos[i + l];
+        }
         const candBpm = 60 / (l * 0.01);
-        const pesoHumano = Math.exp(-0.5 * Math.pow((candBpm - 124) / 34, 2));
-        const score = c * (0.62 + 0.38 * pesoHumano);
-        if (score > mScore) { mScore = score; mLag = l; mCorrPura = c; }
+        const pesoHumano = Math.exp(-0.5 * Math.pow((candBpm - 130) / 38, 2));
+        const score = (corrAlterna * 1.65 + corrMismo * 0.55) * (0.7 + 0.3 * pesoHumano);
+        if (score > mScore) { mScore = score; mLag = l; }
       }
 
       let bpm = Math.round(60 / (mLag * 0.01));
-      if (bpm > 158) {
-        const lDiv15 = Math.round(mLag * 1.5), lDiv2 = Math.round(mLag * 2);
-        if (lDiv15 <= maxL && cLag[lDiv15] > mCorrPura * 0.52) mLag = lDiv15;
-        else if (lDiv2 <= maxL && cLag[lDiv2] > mCorrPura * 0.55) mLag = lDiv2;
-      } else if (bpm < 92) {
-        const lMul15 = Math.round(mLag / 1.5), lMul2 = Math.round(mLag / 2);
-        if (lMul15 >= minL && Math.round(60 / (lMul15 * 0.01)) <= 155 && cLag[lMul15] > mCorrPura * 0.55) mLag = lMul15;
-        else if (lMul2 >= minL && Math.round(60 / (lMul2 * 0.01)) <= 155 && cLag[lMul2] > mCorrPura * 0.58) mLag = lMul2;
-      }
-
-      bpm = Math.round(60 / (mLag * 0.01));
-      if (bpm < 72) bpm *= 2;
-      if (bpm > 195) bpm = Math.round(bpm / 2);
+      if (bpm < 75) bpm *= 2;
+      if (bpm > 185) bpm = Math.round(bpm / 2);
 
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;

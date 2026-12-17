@@ -692,11 +692,12 @@
         eVoz.push(Math.sqrt(sV / (hop / 2)));
       }
 
-      const fCaja = [];
+      const fCaja = [], fAtaque = [];
       for (let i = 1; i < eCuerpo.length; i++) {
         const dCu = Math.max(0, eCuerpo[i] - eCuerpo[i - 1]);
         const dBo = Math.max(0, eBordon[i] - eBordon[i - 1]);
         fCaja.push(Math.sqrt(dCu * dBo) * 2.2);
+        fAtaque.push(dCu + dBo);
       }
 
       const winEstrofa = 1500;
@@ -719,7 +720,7 @@
       }
       const finEstrofa = Math.min(fCaja.length - 140, iniEstrofa + winEstrofa);
 
-      const minL = Math.floor((60 / 185) / 0.01), maxL = Math.floor((60 / 46) / 0.01);
+      const minL = Math.floor((60 / 245) / 0.01), maxL = Math.floor((60 / 46) / 0.01);
       let mLag = Math.floor((60 / 128) / 0.01), mCorr = -1;
       for (let l = minL; l <= maxL; l++) {
         let c = 0;
@@ -728,9 +729,21 @@
       }
 
       let tasaCaja = 60 / (mLag * 0.01);
-      let bpm = (tasaCaja >= 46 && tasaCaja <= 86) ? Math.round(tasaCaja * 2) : Math.round(tasaCaja);
+      let bpm = Math.round(tasaCaja);
+      if (tasaCaja >= 46 && tasaCaja <= 86) {
+        bpm = Math.round(tasaCaja * 2);
+      } else if (tasaCaja > 86 && tasaCaja <= 122) {
+        const halfL = Math.max(minL, Math.round(mLag / 2));
+        let corrFull = 0, corrHalf = 0;
+        for (let i = iniEstrofa; i < finEstrofa; i++) {
+          corrFull += fAtaque[i] * fAtaque[i + mLag];
+          corrHalf += fAtaque[i] * fAtaque[i + halfL];
+        }
+        const densidadDoble = corrFull > 0 ? (corrHalf / corrFull) : 0;
+        bpm = densidadDoble > 0.56 ? Math.round(tasaCaja * 2) : Math.round(tasaCaja);
+      }
       if (bpm < 80) bpm *= 2;
-      if (bpm > 185) bpm = Math.round(bpm / 2);
+      if (bpm > 245) bpm = Math.round(bpm / 2);
 
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;

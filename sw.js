@@ -1,36 +1,32 @@
-const CACHE_NAME = "geopistas-movil-v2";
-const ARCHIVOS_OFFLINE = [
-  "./",
-  "./index.html",
-  "./manifest.json"
-];
+const CACHE_NAME = "georockero-reproductor-v3";
+const ASSETS = ["./", "./index.html", "./manifest.json"];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ARCHIVOS_OFFLINE))
-  );
+self.addEventListener("install", (e) => {
   self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    fetch(event.request)
-      .then((networkResp) => {
-        if (networkResp && networkResp.status === 200 && event.request.method === "GET") {
-          const copy = networkResp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copia = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copia));
         }
-        return networkResp;
+        return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(e.request))
   );
 });

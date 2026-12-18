@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V18";
+    window.APP_BUILD_ID = "2026.12.18.V20";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -120,9 +120,9 @@
     .btn-modo-cab svg { width: 14px; height: 14px; fill: currentColor; }
     .btn-modo-cab.activo { background: rgba(74, 222, 128, 0.16); border-color: #4ade80; color: #4ade80; }
     .btn-modo-cab.activo-uno { background: rgba(56, 189, 248, 0.20); border-color: #38bdf8; color: #38bdf8; }
-<!-- ========== FIN BLOQUE M1 ========== -->
+/* ========== FIN BLOQUE M1 ========== */
 
-<!-- ========== INICIO BLOQUE M2 ========== -->
+/* ========== INICIO BLOQUE M2A ========== */
     :root {
       --geo-acento: #4ade80;
       --geo-btn: #16a34a;
@@ -226,6 +226,9 @@
       margin-bottom: 5px;
     }
     .pista-nombre-m { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+/* ========== FIN BLOQUE M2A ========== */
+
+/* ========== INICIO BLOQUE M2B ========== */
     .onda-box-m {
       width: 100%;
       height: 42px;
@@ -329,6 +332,7 @@
       padding: 4px;
     }
     .visor-tab-box.modo-noche-tab { filter: invert(0.92) hue-rotate(180deg); background: #121212; }
+    .visor-tab-box.ocultar-acordes .at-chord-diagram { display: none !important; }
     .flotante-tab-bar {
       position: fixed;
       right: 10px;
@@ -360,12 +364,12 @@
     body.tabs-fullscreen .flotante-tab-bar { bottom: 12px; }
     .at-cursor-bar { background: rgba(56, 189, 248, 0.24); }
     .at-cursor-beat { background: #16a34a; width: 3px; }
-    .at-selection div { background: rgba(74, 222, 128, 0.25); }
   </style>
 </head>
-<!-- ========== FIN BLOQUE M2 ========== -->
+<!-- ========== FIN BLOQUE M2B ========== -->
 
-<!-- ========== INICIO BLOQUE M3 ========== -->
+
+<!-- ========== INICIO BLOQUE M3A ========== -->
 <body class="modo-pantalla-fija">
   <div class="toast-m" id="toastM">
     <div id="estado" style="flex:1;"></div>
@@ -373,7 +377,7 @@
   </div>
 
   <div class="header-movil">
-    <h1 id="tituloAppCab" style="color:var(--geo-acento);">🎧 GeoStudio</h1>
+    <h1 style="color:var(--geo-acento);">🎧 GeoStudio</h1>
     <div style="display:flex; align-items:center; gap:6px;">
       <span class="badge-autor" style="border-color:var(--geo-acento);">🎸 <strong style="color:var(--geo-acento);">GeoRockero</strong></span>
       <button type="button" class="btn-mini-m" onclick="abrirModalAjustesSkin()" title="Temas y Ajustes" aria-label="Menú" style="font-size:15px; padding:4px 8px; border-color:var(--geo-acento); color:var(--geo-acento);">☰</button>
@@ -410,7 +414,9 @@
           </button>
         </div>
       </div>
+<!-- ========== FIN BLOQUE M3A ========== -->
 
+<!-- ========== INICIO BLOQUE M3B ========== -->
       <!-- TARJETA DE PISTA CON ALTURA FIJA DESDE EL ARRANQUE -->
       <div id="contenedorListaPistas">
         <div class="pista-card-m" id="fila_local_full">
@@ -453,8 +459,7 @@
       </div>
     </div>
   </div>
-<!-- ========== FIN BLOQUE M3 ========== -->
-
+<!-- ========== FIN BLOQUE M3B ========== -->
 <!-- ========== INICIO BLOQUE M4A ========== -->
   <!-- PESTAÑA 1: MÚSICA (PANTALLA ÚNICA: LISTA CON SCROLL INTERNO + LISTAS + CARGA SIEMPRE VISIBLES) -->
   <div class="panel-tab activo" id="tabPistas">
@@ -529,7 +534,6 @@
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4A ========== -->
-
 <!-- ========== INICIO BLOQUE M4B ========== -->
   <!-- MODAL PROPIO PARA CREAR NUEVA LISTA -->
   <div id="modalNuevaLista" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:980; align-items:center; justify-content:center; padding:14px;">
@@ -713,7 +717,6 @@
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4C ========== -->
-
 <!-- ========== INICIO BLOQUE M4D ========== -->
   <!-- PESTAÑA 3: RADIO FM ONLINE (LISTA ARRIBA, AGREGAR AL FINAL) -->
   <div class="panel-tab" id="tabRadio">
@@ -780,7 +783,7 @@
           <button type="button" class="btn-mini-m" id="btnNocheTab" onclick="alternarNocheTab()">🌙 Noche</button>
           <button type="button" class="btn-mini-m" id="btnAcordesTab" onclick="alternarAcordesTab()">🎼 Acordes</button>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:6px;">
           <span style="color:#94a3b8;">🎸 Tono:</span>
           <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(-1)">-1</button>
           <span id="lblTonoTab" style="font-weight:800; color:var(--geo-acento);">0 st</span>
@@ -789,6 +792,12 @@
           <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()">🥁 Metro: OFF</button>
           <button type="button" class="btn-mini-m" onclick="exportarMidiTab()">🎹 MIDI</button>
           <button type="button" class="btn-mini-m" onclick="imprimirTablatura()">🖨️ PDF</button>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value)" style="flex:1; min-width:0; background:#262626; color:#f8fafc; border:1px solid #475569; border-radius:6px; font-size:11px; font-weight:700; padding:4px 6px;">
+            <option value="">📍 Secciones (Intro, Coro, Solo...)</option>
+          </select>
+          <button type="button" class="btn-mini-m" onclick="editarMarcadorCompasActualTab()" style="background:#0284c7; border:none; color:#fff;">🏷️ Marcador</button>
         </div>
       </div>
 
@@ -835,7 +844,6 @@
     <button type="button" class="nav-btn-m" id="navTabs" onclick="cambiarTabMovil('tabTabs', this)" title="Tabs" aria-label="Tabs"><span class="ico">🎼</span></button>
   </nav>
 <!-- ========== FIN BLOQUE M4E ========== -->
-
 <!-- ========== INICIO BLOQUE M5A ========== -->
   <script>
     const PERFIL_HARDWARE = (() => {
@@ -862,8 +870,7 @@
 
       const zonaRep = document.getElementById("zonaReproductorFija");
       if (tabId === "tabTabs") {
-        detenerTodo();
-        if (PERFIL_HARDWARE.liberarRamAlCambiarTab) {
+        if (PERFIL_HARDWARE.liberarRamAlCambiarTab && modoReproduccion === "ninguno") {
           audioBufferActual = null;
           duracionTotalPistas = 0;
         }
@@ -872,7 +879,6 @@
         return;
       }
 
-      if (typeof detenerTablatura === "function") detenerTablatura();
       if (zonaRep) {
         zonaRep.style.display = "block";
         zonaRep.classList.toggle("modo-radio", tabId === "tabRadio");
@@ -970,9 +976,9 @@
         }
       }, Math.max(0, retrasoSeg * 1000));
     }
-<!-- ========== FIN BLOQUE M5A ========== -->
+// ========== FIN BLOQUE M5A ==========
 
-<!-- ========== INICIO BLOQUE M5B ========== -->
+// ========== INICIO BLOQUE M5B ==========
     function detenerMetronomoIndependiente() {
       if (timerMetroIndependiente) { clearInterval(timerMetroIndependiente); timerMetroIndependiente = null; }
     }
@@ -1067,9 +1073,9 @@
         detenerMetronomoIndependiente();
       }
     }
-<!-- ========== FIN BLOQUE M5B ========== -->
+// ========== FIN BLOQUE M5B ==========
 
-<!-- ========== INICIO BLOQUE M6A ========== -->
+// ========== INICIO BLOQUE M6A ==========
     function analizarAudioBufferLocal(audioBuffer) {
       const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0), dur = audioBuffer.duration;
       const pts = 60, tamB = Math.floor(data.length / pts), picos = [];
@@ -1171,9 +1177,8 @@
       }
       if (bpm < 80) bpm *= 2;
       if (bpm > 245) bpm = Math.round(bpm / 2);
-<!-- ========== FIN BLOQUE M6A ========== -->
-
-<!-- ========== INICIO BLOQUE M6B ========== -->
+// ========== FIN BLOQUE M6A ==========
+// ========== INICIO BLOQUE M6B ==========
       const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
       let mFase = 0, maxEF = -1;
       for (let f = 0; f < pasoF; f++) {
@@ -1284,9 +1289,9 @@
       if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
     }
     function reiniciarVelocidad() { velocidadPorcentaje = 100; cambiarVelocidad(0); }
-<!-- ========== FIN BLOQUE M6B ========== -->
+// ========== FIN BLOQUE M6B ==========
 
-<!-- ========== INICIO BLOQUE M7A ========== -->
+// ========== INICIO BLOQUE M7A1 ==========
     let fuenteActiva = null, gainPista = null, volumenPista = 1.0;
     let factorDuckingAudio = 1.0;
     let nodoPreampMaestro = null, nodoLimitadorMaestro = null;
@@ -1359,7 +1364,8 @@
       else if (modoRepetirEstado === "all") elEstado.innerText = "🔁 Repetir cola: ON";
       else elEstado.innerText = "⏹️ Repetir: OFF";
     }
-
+// ========== FIN BLOQUE M7A1 ==========
+// ========== INICIO BLOQUE M7A2 ==========
     function formatearTiempo(s) {
       if (!isFinite(s) || s < 0) return "00:00";
       return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -1477,9 +1483,8 @@
       }
       ctx.restore();
     }
-<!-- ========== FIN BLOQUE M7A ========== -->
-
-<!-- ========== INICIO BLOQUE M7B ========== -->
+// ========== FIN BLOQUE M7A2 ==========
+// ========== INICIO BLOQUE M7B1 ==========
     function obtenerColaActivaActual() {
       return (colaReproduccionActiva && colaReproduccionActiva.length)
         ? colaReproduccionActiva
@@ -1540,11 +1545,11 @@
       tiempoInicioContexto = audioCtx.currentTime + 0.03;
       const velF = velocidadPorcentaje / 100;
       const destinoFinal = obtenerSalidaMaestraLimpia(audioCtx);
-      if (!nodoMezclaPitch) nodoMezclaPitch = audioCtx.createGain();
+      if (!nodoMezclaPitch || nodoMezclaPitch.context !== audioCtx) nodoMezclaPitch = audioCtx.createGain();
       if (semitonosActuales === 0 && velocidadPorcentaje === 100 && canalSalidaActual === "stereo") {
         nodoMezclaPitch.connect(destinoFinal);
       } else {
-        if (!nodoPitchUnico) nodoPitchUnico = crearProcesadorPitch(audioCtx);
+        if (!nodoPitchUnico || nodoPitchUnico.context !== audioCtx) nodoPitchUnico = crearProcesadorPitch(audioCtx);
         nodoPitchUnico.limpiarBuffer();
         nodoMezclaPitch.connect(nodoPitchUnico);
         nodoPitchUnico.connect(destinoFinal);
@@ -1570,7 +1575,8 @@
       }
       return (indicePlaylistActual + 1) % total;
     }
-
+// ========== FIN BLOQUE M7B1 ==========
+// ========== INICIO BLOQUE M7B2 ==========
     function actualizarProgresoVisual() {
       if (duracionTotalPistas <= 0 || modoFuenteActual === "radio" || cambiandoCancionAutomatico) return;
       const act = obtenerTiempoActualReproduccion(), tot = duracionTotalPistas, velF = velocidadPorcentaje / 100;
@@ -1645,9 +1651,8 @@
       }
       document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, modoReproduccion !== "ninguno" ? act / tot : 0); });
     }
-<!-- ========== FIN BLOQUE M7B ========== -->
-
-<!-- ========== INICIO BLOQUE M7C ========== -->
+// ========== FIN BLOQUE M7B2 ==========
+// ========== INICIO BLOQUE M7C1 ==========
     let timerCountIn = null;
 
     function cancelarCountInActivo() {
@@ -1733,7 +1738,8 @@
         reproducirMix();
       }
     }
-
+// ========== FIN BLOQUE M7C1 ==========
+// ========== INICIO BLOQUE M7C2 ==========
     function arrancarAudioPistaDirecto() {
       const arrJuntos = document.getElementById("selectArranqueMetroPlay")?.value === "juntos";
       if (arrJuntos && !metronomoActivo) {
@@ -1755,6 +1761,7 @@
     }
 
     function reproducirMix() {
+      if (typeof detenerTablatura === "function") detenerTablatura();
       modoFuenteActual = "pista";
       cortarConexionRadio();
       if (!audioBufferActual) {
@@ -1834,9 +1841,9 @@
       }
       actualizarBotonesVisuales();
     }
-<!-- ========== FIN BLOQUE M7C ========== -->
+// ========== FIN BLOQUE M7C2 ==========
 
-<!-- ========== INICIO BLOQUE M8A ========== -->
+// ========== INICIO BLOQUE M8A1 ==========
     function abrirDBPlaylistMovil() {
       return new Promise((res, rej) => {
         const req = indexedDB.open("GeoRockeroPlaylistDB", 2);
@@ -1902,7 +1909,9 @@
       const panel = document.getElementById("panelListasCreadas");
       if (panel) panel.style.display = "none";
     }
+// ========== FIN BLOQUE M8A1 ==========
 
+// ========== INICIO BLOQUE M8A2 ==========
     function abrirModalNuevaLista() {
       const m = document.getElementById("modalNuevaLista");
       const inp = document.getElementById("inputNombreNuevaLista");
@@ -1996,7 +2005,7 @@
           const primera = Object.keys(listasReproduccionMap)[0];
           cambiarListaActivaMovil(primera);
           if (listaPlaylistOffline.length > 0) {
-            elEstado.innerText = "📂 Listas restauradas. Toca una pista o ▶️.";
+            elEstado.innerText = "📂 Listas restauradas. Toca una pista o ▶.";
           }
         };
       } catch (e) {
@@ -2004,9 +2013,9 @@
         renderizarContenidoModalCanciones();
       }
     }
-<!-- ========== FIN BLOQUE M8A ========== -->
+// ========== FIN BLOQUE M8A2 ==========
 
-<!-- ========== INICIO BLOQUE M8B ========== -->
+// ========== INICIO BLOQUE M8B1 ==========
     const REGEX_AUDIO_VALIDO = /\.(mp3|wav|m4a|ogg|flac|aac)$/i;
     let gruposSubcarpetasPendientes = {};
 
@@ -2059,7 +2068,8 @@
       }
       procesarNuevosItemsPlaylist(seleccionados);
     }
-
+// ========== FIN BLOQUE M8B1 ==========
+// ========== INICIO BLOQUE M8B2 ==========
     async function escanearDirectorioRecursivo(dirHandle, rutaRelativa, grupos, profundidad) {
       if (profundidad > 4) return;
       for await (const [nombre, entry] of dirHandle.entries()) {
@@ -2145,9 +2155,8 @@
       if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
       procesarNuevosItemsPlaylist(validos.map(f => ({ name: f.name, folder: "", handle: null, file: f })));
     }
-<!-- ========== FIN BLOQUE M8B ========== -->
-
-<!-- ========== INICIO BLOQUE M9A ========== -->
+// ========== FIN BLOQUE M8B2 ==========
+// ========== INICIO BLOQUE M9A1 ==========
     let rutaExploradorActual = [];
     let indicesSeleccionadosModal = new Set();
     let textoBusquedaCancion = "";
@@ -2210,7 +2219,8 @@
         b.style.borderColor = activo ? "var(--geo-acento)" : "#475569";
       });
     }
-
+// ========== FIN BLOQUE M9A1 ==========
+// ========== INICIO BLOQUE M9A2 ==========
     function actualizarBarraSeleccionMultiple() {
       const barra = document.getElementById("barraAccionSeleccionMultiple");
       const txtCant = document.getElementById("textoContadorSeleccionadas");
@@ -2298,9 +2308,8 @@
         ? `📦 +${copias.length} movidas a "${destino}"`
         : `✅ +${copias.length} copiadas a "${destino}"`;
     }
-<!-- ========== FIN BLOQUE M9A ========== -->
-
-<!-- ========== INICIO BLOQUE M9B ========== -->
+// ========== FIN BLOQUE M9A2 ==========
+// ========== INICIO BLOQUE M9B1 ==========
     function crearFilaPistaExplorador(it, idxOriginal, colaContexto, nombreContexto, mostrarSubtituloCarpeta = false) {
       const colaActual = obtenerColaActivaActual();
       const itemSonando = (indicePlaylistActual >= 0 && indicePlaylistActual < colaActual.length) ? colaActual[indicePlaylistActual] : null;
@@ -2347,7 +2356,8 @@
       fila.appendChild(btnPlay);
       return fila;
     }
-
+// ========== FIN BLOQUE M9B1 ==========
+// ========== INICIO BLOQUE M9B2 ==========
     function renderizarContenidoModalCanciones() {
       actualizarEstiloBotonesOrdenModal();
       actualizarBarraSeleccionMultiple();
@@ -2447,9 +2457,9 @@
         cont.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:20px;">Carpeta vacía.</div>`;
       }
     }
-<!-- ========== FIN BLOQUE M9B ========== -->
+// ========== FIN BLOQUE M9B2 ==========
 
-<!-- ========== INICIO BLOQUE M10A ========== -->
+// ========== INICIO BLOQUE M10A1 ==========
     function aplicarOrdenActualALista() {
       if (!listaPlaylistOffline || listaPlaylistOffline.length <= 1) return;
       const cola = obtenerColaActivaActual();
@@ -2498,7 +2508,8 @@
         elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción agregada" : "canciones agregadas"} a "${nombreListaActual}"`;
       }
     }
-
+// ========== FIN BLOQUE M10A1 ==========
+// ========== INICIO BLOQUE M10A2 ==========
     async function cargarCancionDePlaylist(idx, autoPlay) {
       const cola = obtenerColaActivaActual();
       if (idx < 0 || idx >= cola.length) {
@@ -2598,9 +2609,9 @@
       restaurarRadiosGuardadas();
       inicializarProteccionBotonAtras();
     });
-<!-- ========== FIN BLOQUE M10A ========== -->
+// ========== FIN BLOQUE M10A2 ==========
 
-<!-- ========== INICIO BLOQUE M10B ========== -->
+// ========== INICIO BLOQUE M10B ==========
     function aplicarPitchYVelocidadABuffer(bufferOrigen, semitonos, velPct) {
       if (semitonos === 0 && velPct === 100) return bufferOrigen;
       const sr = bufferOrigen.sampleRate;
@@ -2703,9 +2714,9 @@
         elEstado.innerText = "❌ Error al generar el MP3. Intenta nuevamente.";
       }
     }
-<!-- ========== FIN BLOQUE M10B ========== -->
+// ========== FIN BLOQUE M10B ==========
 
-<!-- ========== INICIO BLOQUE M11A ========== -->
+// ========== INICIO BLOQUE M11A ==========
     function guardarRadiosLocal() {
       try {
         localStorage.setItem("georockero_radios_v1", JSON.stringify(listaRadiosGuardadas));
@@ -2812,9 +2823,9 @@
         ? `✅ +${unicas.length} nuevas (${repetidas} URLs repetidas omitidas)`
         : `✅ +${unicas.length} ${unicas.length === 1 ? "emisora guardada" : "emisoras guardadas"}`;
     }
-<!-- ========== FIN BLOQUE M11A ========== -->
+// ========== FIN BLOQUE M11A ==========
 
-<!-- ========== INICIO BLOQUE M11B ========== -->
+// ========== INICIO BLOQUE M11B1 ==========
     function abrirArchivoM3uRadio() {
       const f = document.getElementById("archivoM3uRadio");
       if (f) { f.value = ""; f.click(); }
@@ -2876,7 +2887,9 @@
       guardarRadiosLocal();
       renderizarListaRadios();
     }
+// ========== FIN BLOQUE M11B1 ==========
 
+// ========== INICIO BLOQUE M11B2 ==========
     function renderizarListaRadios() {
       const cont = document.getElementById("contenedorListaRadios");
       if (!cont) return;
@@ -2912,6 +2925,7 @@
     function reproducirEmisoraRadio(idx) {
       if (idx < 0 || idx >= listaRadiosGuardadas.length) return;
       const rad = listaRadiosGuardadas[idx];
+      if (typeof detenerTablatura === "function") detenerTablatura();
       detenerTodo();
       limpiarBucleAB();
       modoFuenteActual = "radio";
@@ -2980,9 +2994,9 @@
         renderizarListaRadios();
       }).catch(() => {});
     }
-<!-- ========== FIN BLOQUE M11B ========== -->
+// ========== FIN BLOQUE M11B2 ==========
 
-<!-- ========== INICIO BLOQUE M11C ========== -->
+// ========== INICIO BLOQUE M11C1 ==========
     const PRESETS_SKIN = {
       verde:  { acento: "#4ade80", btn: "#16a34a", card: "#1e1e1e", repBg: "#14261c", repBorde: "#22c55e" },
       azul:   { acento: "#38bdf8", btn: "#0284c7", card: "#18202c", repBg: "#0f172a", repBorde: "#38bdf8" },
@@ -3037,7 +3051,9 @@
         mantenerPantallaEncendidaMovil();
       }
     }
+// ========== FIN BLOQUE M11C1 ==========
 
+// ========== INICIO BLOQUE M11C2 ==========
     function restaurarPreferenciasSkin() {
       try {
         const sRaw = localStorage.getItem("georockero_skin_v1");
@@ -3078,6 +3094,8 @@
           const mNew = document.getElementById("modalNuevaLista");
           const pLis = document.getElementById("panelListasCreadas");
           const pMez = document.getElementById("panelMezclaTab");
+          const pRec = document.getElementById("panelRecientesTab");
+          const pHer = document.getElementById("panelHerramientasTab");
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
@@ -3086,6 +3104,8 @@
           if (mNew && mNew.style.display === "flex") { cerrarModalNuevaLista(); history.pushState({ geoAppActive: true }, ""); return; }
           if (pLis && pLis.style.display === "block") { cerrarPanelListasCreadas(); history.pushState({ geoAppActive: true }, ""); return; }
           if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
+          if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
+          if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (mSal && mSal.style.display === "flex") { cancelarSalidaApp(); return; }
           if (mSal) mSal.style.display = "flex";
         });
@@ -3106,9 +3126,8 @@
       if (mSal) mSal.style.display = "none";
       history.go(-2);
     }
-<!-- ========== FIN BLOQUE M11C ========== -->
-
-<!-- ========== INICIO BLOQUE M12A ========== -->
+// ========== FIN BLOQUE M11C2 ==========
+// ========== INICIO BLOQUE M12A1 ==========
     let audioAnclaNotificacion = null;
     function asegurarAudioAnclaNotificacion() {
       if (audioAnclaNotificacion) return audioAnclaNotificacion;
@@ -3168,7 +3187,8 @@
         navigator.mediaSession.setActionHandler("nexttrack", () => cancionSiguiente());
       } catch (e) {}
     }
-
+// ========== FIN BLOQUE M12A1 ==========
+// ========== INICIO BLOQUE M12A2 ==========
     let wakeLockMovil = null;
     async function mantenerPantallaEncendidaMovil() {
       try {
@@ -3247,15 +3267,14 @@
         alphaTabCargando = false;
       }
     }
-<!-- ========== FIN BLOQUE M12A ========== -->
-
-<!-- ========== INICIO BLOQUE M12B ========== -->
+// ========== FIN BLOQUE M12A2 ==========
+// ========== INICIO BLOQUE M12B1 ==========
     let tabEventosAudio = [], tabMapaCompases = [], tabDuracionTotal = 0, tabSonando = false;
     let tabTiempoPausa = 0, tabInicioCtx = 0, tabIndiceEvento = 0;
     let tabTimerAudio = null, tabTimerVisual = null;
     let tabVelocidad = 1.0, tabBpmOriginalArchivo = 120, tabMezclaTracks = [];
     let tabNombreArchivoActual = "", tabBytesArchivoActual = null;
-    let tabInstrumentosCargados = {}, tabPromesaPlayerGM = null, bufferRuidoBateriaTab = null;
+    let tabInstrumentosCargados = {}, tabPromesaPlayerGM = null;
     let tabBucleActivo = false, tabZoomActual = 1.0, tabTonoActual = 0, tabEsHorizontal = false, tabAcordesActivos = true;
     let tabAutoScrollPausadoHasta = 0;
 
@@ -3315,7 +3334,7 @@
 
       (score.tracks || []).forEach((tr, idx) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
-        const esPerc = Boolean(tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
+        const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
         if (esPerc) {
           if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = "percussion";
           cargarBanco("percussion");
@@ -3328,7 +3347,8 @@
       });
       if (tareas.length) await Promise.all(tareas);
     }
-
+// ========== FIN BLOQUE M12B1 ==========
+// ========== INICIO BLOQUE M12B2 ==========
     function abrirDBTabsMovil() {
       return new Promise((res, rej) => {
         const req = indexedDB.open("GeoStudioTabsDB", 1);
@@ -3372,9 +3392,46 @@
         });
       } catch (e) { return null; }
     }
-<!-- ========== FIN BLOQUE M12B ========== -->
 
-<!-- ========== INICIO BLOQUE M12C1 ========== -->
+    async function alternarPanelRecientesTab() {
+      const p = document.getElementById("panelRecientesTab");
+      if (!p) return;
+      if (p.style.display === "block") { p.style.display = "none"; return; }
+      p.innerHTML = `<div style="font-size:11px; color:#94a3b8; text-align:center; padding:6px;">Cargando recientes...</div>`;
+      p.style.display = "block";
+      try {
+        const db = await abrirDBTabsMovil();
+        const req = db.transaction("recientes", "readonly").objectStore("recientes").getAll();
+        req.onsuccess = () => {
+          const lista = (req.result || []).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+          p.innerHTML = "";
+          if (!lista.length) {
+            p.innerHTML = `<div style="font-size:11px; color:#94a3b8; text-align:center; padding:6px;">Aún no hay tablaturas recientes.</div>`;
+            return;
+          }
+          lista.forEach(item => {
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex; align-items:center; gap:6px; background:#262626; border:1px solid #3f3f46; border-radius:7px; padding:6px 8px; margin-bottom:4px;";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:#f8fafc; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;";
+            btn.textContent = `🎼 ${item.nombre}`;
+            btn.onclick = () => { p.style.display = "none"; abrirBytesTablatura(item.nombre, item.bytes); };
+            const del = document.createElement("button");
+            del.type = "button"; del.className = "btn-mini-m"; del.textContent = "🗑️";
+            del.onclick = async () => {
+              const dbDel = await abrirDBTabsMovil();
+              dbDel.transaction("recientes", "readwrite").objectStore("recientes").delete(item.nombre);
+              row.remove();
+            };
+            row.appendChild(btn); row.appendChild(del);
+            p.appendChild(row);
+          });
+        };
+      } catch (e) {}
+    }
+// ========== FIN BLOQUE M12B2 ==========
+// ========== INICIO BLOQUE M12C1A ==========
     const MAPA_ARTICULACION_GM_PERC = {
       0: 36, 1: 35, 2: 38, 3: 40, 4: 37, 5: 42, 6: 44, 7: 46,
       8: 41, 9: 43, 10: 45, 11: 47, 12: 48, 13: 50, 14: 49, 15: 57,
@@ -3382,6 +3439,7 @@
     };
 
     function obtenerMidiPercusionNota(n) {
+      if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
       try {
         if (window.alphaTab && window.alphaTab.PercussionMapper && typeof window.alphaTab.PercussionMapper.getMidiNote === "function") {
           const m = window.alphaTab.PercussionMapper.getMidiNote(n);
@@ -3400,6 +3458,46 @@
       return 38;
     }
 
+    function obtenerCuerdaTablaturaBateria(midi) {
+      const m = Number(midi) || 38;
+      if (m === 35 || m === 36) return 1;
+      if (m === 41 || m === 43) return 2;
+      if (m === 45 || m === 47 || m === 48 || m === 50) return 3;
+      if (m === 37 || m === 38 || m === 40) return 4;
+      if (m === 42 || m === 44 || m === 46 || m === 54) return 5;
+      return 6;
+    }
+
+    function normalizarPistasBateriaParaTablatura(score) {
+      (score.tracks || []).forEach((tr) => {
+        const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
+        const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
+        if (!esPerc) return;
+        tr._esBateriaGeo = true;
+        tr.isPercussion = false;
+        (tr.staves || []).forEach((stf) => {
+          stf.isPercussion = false;
+          stf.tuning = new Array(6).fill(0);
+          stf.showTablature = true;
+          (stf.bars || []).forEach((bar) => {
+            (bar.voices || []).forEach((v) => {
+              (v.beats || []).forEach((b) => {
+                (b.notes || []).forEach((n) => {
+                  const midiReal = obtenerMidiPercusionNota(n);
+                  n._midiGeoPerc = midiReal;
+                  n.percussionArticulation = -1;
+                  n.fret = midiReal;
+                  n.string = obtenerCuerdaTablaturaBateria(midiReal);
+                });
+              });
+            });
+          });
+        });
+      });
+    }
+// ========== FIN BLOQUE M12C1A ==========
+
+// ========== INICIO BLOQUE M12C1B ==========
     function calcularTicksDeBeat(beat) {
       if (beat.playbackDuration && beat.playbackDuration > 0) return beat.playbackDuration;
       const d = Number(beat.duration) || 4;
@@ -3460,10 +3558,8 @@
         tabMapaCompases.push({ barIdx, tIni: segAcumulado, tFin: segAcumulado + durCompasSeg, bpm: tempoActual, tickIni: infoT.tickIni, ticksCompas: infoT.ticksCompas });
 
         (score.tracks || []).forEach((tr, trackIdx) => {
-          const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
-          const esPercTrack = Boolean(tr.isPercussion || canalPerc);
+          const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion);
           (tr.staves || []).forEach(stf => {
-            const esPerc = esPercTrack || Boolean(stf.isPercussion);
             const bar = (stf.bars || [])[barIdx];
             if (!bar) return;
             (bar.voices || []).forEach(voice => {
@@ -3507,29 +3603,6 @@
         if (instPerc && typeof instPerc.play === "function") {
           try { instPerc.play(m, t0, { duration: 0.45, gain: volBase * 1.45 }); return; } catch (e) {}
         }
-        const vP = volBase * 0.45;
-        if (m === 35 || m === 36) {
-          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-          osc.type = "sine"; osc.frequency.setValueAtTime(145, t0); osc.frequency.exponentialRampToValueAtTime(36, t0 + 0.13);
-          g.gain.setValueAtTime(vP * 1.9, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
-          osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + 0.16);
-        } else {
-          if (!bufferRuidoBateriaTab) {
-            const len = Math.floor(audioCtx.sampleRate * 0.25);
-            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-            const d = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-            bufferRuidoBateriaTab = buf;
-          }
-          const src = audioCtx.createBufferSource(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
-          src.buffer = bufferRuidoBateriaTab;
-          const esCaja = (m === 37 || m === 38 || m === 40);
-          flt.type = esCaja ? "bandpass" : "highpass";
-          flt.frequency.setValueAtTime(esCaja ? 1450 : 7200, t0);
-          g.gain.setValueAtTime(vP * (esCaja ? 1.65 : 0.8), t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + (esCaja ? 0.14 : 0.06));
-          src.connect(flt); flt.connect(g); g.connect(audioCtx.destination); src.start(t0); src.stop(t0 + 0.16);
-        }
         return;
       }
 
@@ -3540,9 +3613,8 @@
         try { instGM.play(notaFinal, t0, { duration: dur, gain: volBase * 1.35 }); return; } catch (e) {}
       }
     }
-<!-- ========== FIN BLOQUE M12C1 ========== -->
-
-<!-- ========== INICIO BLOQUE M12C2 ========== -->
+// ========== FIN BLOQUE M12C1B ==========
+// ========== INICIO BLOQUE M12C2 ==========
     let tabCountInActivo = false, tabMetroActivo = false, tabUltimoBeatMetro = -1;
 
     function actualizarTextoPistaActivaTab() {
@@ -3631,9 +3703,10 @@
         if (r) saltarATiempoEnTablatura(r.tIni);
       }
     }
-<!-- ========== FIN BLOQUE M12C2 ========== -->
+// ========== FIN BLOQUE M12C2 ==========
+// ========== INICIO BLOQUE M12C3A ==========
+    let tabCompasSeleccionadoIdx = 0;
 
-<!-- ========== INICIO BLOQUE M12C3 ========== -->
     function loopAudioTab() {
       if (!tabSonando || !audioCtx) return;
       const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
@@ -3684,7 +3757,8 @@
       const st = document.getElementById("estadoTabTexto");
       if (st) st.innerText = `${formatearTiempo(tActual)} / ${formatearTiempo(tabDuracionTotal)}`;
     }
-
+// ========== FIN BLOQUE M12C3A ==========
+// ========== INICIO BLOQUE M12C3B ==========
     function aplicarPerfilVisualPistasTab(mostrarPartitura) {
       if (!alphaTabApi || !pistasTabActuales.length) return;
       pistasTabActuales.forEach((tr) => {
@@ -3713,6 +3787,7 @@
       alphaTabApi.beatMouseDown.on((beat) => {
         if (!beat || !beat.voice || !beat.voice.bar || !tabMapaCompases.length) return;
         const barIdx = beat.voice.bar.index || 0;
+        tabCompasSeleccionadoIdx = barIdx;
         const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
         if (!comp) return;
         const ratioBeat = (comp.ticksCompas > 0 && beat.start >= 0) ? Math.min(0.98, beat.start / comp.ticksCompas) : 0;
@@ -3722,6 +3797,8 @@
 
       alphaTabApi.scoreLoaded.on(async (score) => {
         detenerTablatura();
+        tabCompasSeleccionadoIdx = 0;
+        normalizarPistasBateriaParaTablatura(score);
         pistasTabActuales = score.tracks || [];
         tabBpmOriginalArchivo = Math.round(score.tempo || 120);
         const previo = await obtenerRegistroTabReciente(tabNombreArchivoActual);
@@ -3738,6 +3815,7 @@
 
         compilarEventosDesdeScore(score);
         inicializarSelectoresCompasesTab((score.masterBars || []).length);
+        if (typeof actualizarListaMarcadoresTab === "function") actualizarListaMarcadoresTab(score);
 
         const bpmGuardar = (previo && previo.bpm) ? previo.bpm : tabBpmOriginalArchivo;
         const inpBpm = document.getElementById("inputBpmTab");
@@ -3765,9 +3843,9 @@
         guardarTabRecienteYEstado();
       });
     }
-<!-- ========== FIN BLOQUE M12C3 ========== -->
+// ========== FIN BLOQUE M12C3B ==========
 
-<!-- ========== INICIO BLOQUE M12D ========== -->
+// ========== INICIO BLOQUE M12D1 ==========
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
       const st = document.getElementById("estadoTabTexto");
@@ -3864,7 +3942,8 @@
         cont.appendChild(row);
       });
     }
-
+// ========== FIN BLOQUE M12D1 ==========
+// ========== INICIO BLOQUE M12D2 ==========
     function ajustarZoomTab(delta) {
       if (!alphaTabApi) return;
       tabZoomActual = Math.max(0.5, Math.min(1.6, Number((tabZoomActual + delta).toFixed(2))));
@@ -3894,26 +3973,71 @@
     }
 
     function alternarAcordesTab() {
-      if (!alphaTabApi) return;
+      const v = document.getElementById("contenedorAlphaTab");
+      if (!v) return;
       tabAcordesActivos = !tabAcordesActivos;
-      alphaTabApi.settings.display.chordDiagrams = tabAcordesActivos;
+      v.classList.toggle("ocultar-acordes", !tabAcordesActivos);
       document.getElementById("btnAcordesTab").style.opacity = tabAcordesActivos ? "1" : "0.55";
-      alphaTabApi.updateSettings();
-      alphaTabApi.render();
     }
-<!-- ========== FIN BLOQUE M12D ========== -->
-
-<!-- ========== INICIO BLOQUE M12E ========== -->
+// ========== FIN BLOQUE M12D2 ==========
+// ========== INICIO BLOQUE M12E1 ==========
     let tabTimerCountIn = null;
+
+    function actualizarListaMarcadoresTab(score) {
+      const sel = document.getElementById("selMarcadoresTab");
+      if (!sel) return;
+      sel.innerHTML = `<option value="">📍 Secciones (Intro, Coro, Solo...)</option>`;
+      if (!score || !score.masterBars) return;
+      score.masterBars.forEach((mb, idx) => {
+        if (mb.section && mb.section.text) {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `Compás ${idx + 1}: ${mb.section.text}`;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function irAMarcadorSeccionTab(barIdxStr) {
+      if (barIdxStr === "" || !tabMapaCompases.length) return;
+      const barIdx = Number(barIdxStr);
+      tabCompasSeleccionadoIdx = barIdx;
+      const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
+      if (comp) {
+        tabAutoScrollPausadoHasta = 0;
+        saltarATiempoEnTablatura(comp.tIni);
+      }
+    }
+
+    function editarMarcadorCompasActualTab() {
+      if (!alphaTabApi || !alphaTabApi.score || !alphaTabApi.score.masterBars) return;
+      const mBars = alphaTabApi.score.masterBars;
+      const idx = Math.max(0, Math.min(mBars.length - 1, tabCompasSeleccionadoIdx));
+      const mb = mBars[idx];
+      const actual = (mb.section && mb.section.text) ? mb.section.text : "";
+      const nuevo = prompt(`Marcador para el Compás ${idx + 1} (Ej. Intro, Verso, Coro, Solo):`, actual);
+      if (nuevo === null) return;
+      const limpio = nuevo.trim();
+      if (limpio) {
+        if (!mb.section) mb.section = new window.alphaTab.model.Section();
+        mb.section.text = limpio;
+      } else {
+        mb.section = null;
+      }
+      actualizarListaMarcadoresTab(alphaTabApi.score);
+      alphaTabApi.render();
+      elEstado.innerText = limpio ? `🏷️ Marcador "${limpio}" en compás ${idx + 1}` : `🗑️ Marcador borrado`;
+    }
 
     function actualizarBotonPlayTabUI() {
       const bPlay = document.getElementById("btnPlayTab");
       const bFlot = document.getElementById("btnPlayFlotanteTab");
+      const icono = tabTimerCountIn ? "⏳" : (tabSonando ? "⏸️" : "▶");
       if (bPlay) {
-        bPlay.innerText = tabSonando ? "⏸️" : "▶";
-        bPlay.className = tabSonando ? "btn-m btn-pausa-m" : "btn-m btn-play-m";
+        bPlay.innerText = icono;
+        bPlay.className = (tabSonando || tabTimerCountIn) ? "btn-m btn-pausa-m" : "btn-m btn-play-m";
       }
-      if (bFlot) bFlot.innerText = tabSonando ? "⏸️" : "▶";
+      if (bFlot) bFlot.innerText = icono;
     }
 
     function cambiarTransposicionTab(delta) {
@@ -3936,7 +4060,9 @@
       tabUltimoBeatMetro = -1;
       document.getElementById("btnMetroTab").innerText = tabMetroActivo ? "🥁 Metro: ON" : "🥁 Metro: OFF";
     }
+// ========== FIN BLOQUE M12E1 ==========
 
+// ========== INICIO BLOQUE M12E2 ==========
     function exportarMidiTab() {
       if (!alphaTabApi || !alphaTabApi.score) return;
       try {
@@ -3984,7 +4110,12 @@
       if (!tabEventosAudio.length) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      if (tabTimerCountIn) { clearTimeout(tabTimerCountIn); tabTimerCountIn = null; return; }
+      if (tabTimerCountIn) {
+        clearTimeout(tabTimerCountIn);
+        tabTimerCountIn = null;
+        actualizarBotonPlayTabUI();
+        return;
+      }
 
       if (tabSonando) {
         tabTiempoPausa += (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
@@ -3992,16 +4123,20 @@
         if (tabTimerAudio) { clearInterval(tabTimerAudio); tabTimerAudio = null; }
         if (tabTimerVisual) { clearInterval(tabTimerVisual); tabTimerVisual = null; }
         actualizarBotonPlayTabUI();
-      } else if (tabCountInActivo && tabTiempoPausa === 0) {
-        const bpmActual = Math.max(30, tabBpmOriginalArchivo * tabVelocidad);
-        const paso = 60 / bpmActual;
-        for (let i = 0; i < 4; i++) programarClicMetronomoEnTiempo(i * paso, i);
-        tabTimerCountIn = setTimeout(() => {
-          tabTimerCountIn = null;
-          arrancarMotorAudioTab();
-        }, Math.round(4 * paso * 1000));
       } else {
-        arrancarMotorAudioTab();
+        detenerTodo();
+        if (tabCountInActivo && tabTiempoPausa === 0) {
+          const bpmActual = Math.max(30, tabBpmOriginalArchivo * tabVelocidad);
+          const paso = 60 / bpmActual;
+          for (let i = 0; i < 4; i++) programarClicMetronomoEnTiempo(i * paso, i);
+          tabTimerCountIn = setTimeout(() => {
+            tabTimerCountIn = null;
+            arrancarMotorAudioTab();
+          }, Math.round(4 * paso * 1000));
+          actualizarBotonPlayTabUI();
+        } else {
+          arrancarMotorAudioTab();
+        }
       }
     }
 
@@ -4040,38 +4175,51 @@
       cambiarBpmDirectoTab(tabBpmOriginalArchivo);
     }
 
-    let regSwGlobal = null, recargandoPorUpdate = false;
-    async function verificarActualizacionRemotaMovil() {
-      if (!navigator.onLine || modoReproduccion === "mix" || modoReproduccion === "radio" || recargandoPorUpdate) return;
+    let regSwGlobal = null, recargandoPorUpdate = false, ultimoChequeoUpdate = 0;
+    async function verificarActualizacionRemotaMovil(forzar = false) {
+      const ahora = Date.now();
+      if (!forzar && (ahora - ultimoChequeoUpdate) < 15000) return;
+      if (!navigator.onLine || modoReproduccion === "mix" || modoReproduccion === "radio" || tabSonando || recargandoPorUpdate) return;
+      ultimoChequeoUpdate = ahora;
       try {
         if (regSwGlobal) regSwGlobal.update().catch(() => {});
-        const res = await fetch(`./index.html?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`./index.html?nocache=${ahora}`, {
+          cache: "reload",
+          headers: { "Cache-Control": "no-cache" }
+        });
         if (!res.ok) return;
         const txt = await res.text();
         const m = txt.match(/APP_BUILD_ID\s*=\s*"([^"]+)"/);
-        const buildRemoto = m ? m[1] : String(txt.length);
+        const buildRemoto = m ? m[1] : "";
         if (buildRemoto && buildRemoto !== window.APP_BUILD_ID) {
           recargandoPorUpdate = true;
-          if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
-          window.location.replace(`./index.html?v=${Date.now()}`);
+          if ("caches" in window) {
+            await caches.delete("geostudio-core-v1").catch(() => {});
+          }
+          window.location.reload();
         }
       } catch (e) {}
     }
 
-    if ("serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       window.addEventListener("load", async () => {
         try {
           regSwGlobal = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
           regSwGlobal.update().catch(() => {});
-          navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recargandoPorUpdate) { recargandoPorUpdate = true; window.location.reload(); } });
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (!recargandoPorUpdate) {
+              recargandoPorUpdate = true;
+              window.location.reload();
+            }
+          });
         } catch (e) {}
-        verificarActualizacionRemotaMovil();
+        verificarActualizacionRemotaMovil(true);
       });
     }
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verificarActualizacionRemotaMovil(); });
-    window.addEventListener("pageshow", () => verificarActualizacionRemotaMovil());
-    window.addEventListener("focus", () => verificarActualizacionRemotaMovil());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") verificarActualizacionRemotaMovil(false);
+    });
   </script>
 </body>
 </html>
-<!-- ========== FIN BLOQUE M12E ========== -->
+<!-- ========== FIN BLOQUE M12E2 ========== -->

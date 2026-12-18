@@ -1,4 +1,4 @@
-const CACHE_NAME = "geostudio-v4";
+const CACHE_NAME = "geostudio-v5";
 const ARCHIVOS_BASE = [
   "./",
   "./index.html",
@@ -15,39 +15,35 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
 
-  if (url.searchParams.has("t") || url.searchParams.has("v") || req.headers.get("range")) {
-    return;
-  }
+  if (req.headers.get("range")) return;
 
-  if (req.mode === "navigate" || url.pathname.endsWith("index.html")) {
+  if (req.mode === "navigate" || url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
-          const copia = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put("./index.html", copia));
+          if (res && res.status === 200) {
+            const copia = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copia));
+          }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
     );
     return;
   }
 
-  const esLibreriaCdn = url.hostname.includes("jsdelivr.net");
-  const esMismoOrigen = url.origin === self.location.origin;
-
-  if (esLibreriaCdn || esMismoOrigen) {
+  if (url.hostname.includes("jsdelivr.net")) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

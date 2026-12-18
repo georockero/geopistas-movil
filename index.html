@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.17.V7";
+    window.APP_BUILD_ID = "2026.12.17.V8";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3059,7 +3059,7 @@
             staveProfile: window.alphaTab.StaveProfile.Tab
           },
           player: {
-            enablePlayer: false,
+            enablePlayer: true,
             enableCursor: true,
             enableUserInteraction: true
           }
@@ -3079,47 +3079,63 @@
     let tabTiempoPausa = 0, tabInicioCtx = 0, tabIndiceEvento = 0, tabTimerLoop = null;
     let tabVelocidad = 1.0, tabMezclaTracks = [];
 
+    function calcularTicksDeBeat(beat) {
+      if (beat.playbackDuration && beat.playbackDuration > 0) return beat.playbackDuration;
+      const d = Number(beat.duration) || 4;
+      let ticks = (4 / Math.abs(d)) * 960;
+      if (beat.dots === 1) ticks *= 1.5;
+      else if (beat.dots === 2) ticks *= 1.75;
+      if (beat.tupletNumerator && beat.tupletDenominator) {
+        ticks *= (beat.tupletDenominator / beat.tupletNumerator);
+      }
+      return Math.max(60, ticks);
+    }
+
     function compilarEventosDesdeScore(score) {
       const eventos = [];
-      const tempoInicial = score.tempo || 120;
+      let tempoActual = score.tempo || 120;
       const masterBars = score.masterBars || [];
-      const mapaTempoTick = [];
-      let tempoActual = tempoInicial;
-      masterBars.forEach(mb => {
+      const infoCompases = [];
+      let segAcumulado = 0, tickAcumulado = 0;
+
+      for (let m = 0; m < masterBars.length; m++) {
+        const mb = masterBars[m];
         if (mb.tempoAutomation && mb.tempoAutomation.value > 0) tempoActual = mb.tempoAutomation.value;
-        mapaTempoTick.push({ tick: mb.start || 0, bpm: tempoActual });
-      });
+        const num = mb.timeSignatureNumerator || 4;
+        const den = mb.timeSignatureDenominator || 4;
+        const ticksCompas = num * (4 / den) * 960;
+        const durCompasSeg = (ticksCompas / 960) * (60 / tempoActual);
+        infoCompases.push({
+          tIni: segAcumulado,
+          bpm: tempoActual,
+          tickIni: (typeof mb.start === "number" && mb.start >= 0) ? mb.start : tickAcumulado
+        });
+        segAcumulado += durCompasSeg;
+        tickAcumulado += ticksCompas;
+      }
 
-      const ticksASegundos = (tickObj) => {
-        let seg = 0, prevTick = 0, bpm = tempoInicial;
-        for (let i = 0; i < mapaTempoTick.length; i++) {
-          const m = mapaTempoTick[i];
-          if (m.tick >= tickObj) break;
-          seg += ((m.tick - prevTick) / 960) * (60 / bpm);
-          prevTick = m.tick;
-          bpm = m.bpm;
-        }
-        seg += ((tickObj - prevTick) / 960) * (60 / bpm);
-        return seg;
-      };
-
-      let maxSeg = 0;
       (score.tracks || []).forEach((tr, trackIdx) => {
         const esPerc = Boolean(tr.playbackInfo && tr.playbackInfo.isPercussion);
         (tr.staves || []).forEach(stf => {
-          (stf.bars || []).forEach(bar => {
+          (stf.bars || []).forEach((bar, barIdx) => {
+            const inf = infoCompases[barIdx] || { tIni: 0, bpm: tempoActual, tickIni: barIdx * 3840 };
             (bar.voices || []).forEach(voice => {
+              let tickRel = 0;
               (voice.beats || []).forEach(beat => {
-                if (!beat.notes || !beat.notes.length) return;
-                const tIni = ticksASegundos(beat.playbackStart || 0);
-                const tFin = ticksASegundos((beat.playbackStart || 0) + (beat.playbackDuration || 480));
-                const durSeg = Math.max(0.06, tFin - tIni);
-                if (tFin > maxSeg) maxSeg = tFin;
-                beat.notes.forEach(n => {
-                  if (n.isTieDestination) return;
-                  const midi = typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40);
-                  eventos.push({ t: tIni, dur: durSeg, midi, trackIdx, esPerc, tick: beat.playbackStart || 0 });
-                });
+                const durTicks = calcularTicksDeBeat(beat);
+                const tIni = inf.tIni + (tickRel / 960) * (60 / inf.bpm);
+                const durSeg = Math.max(0.06, (durTicks / 960) * (60 / inf.bpm));
+                const tickReal = (typeof beat.playbackStart === "number" && beat.playbackStart > 0)
+                  ? beat.playbackStart
+                  : Math.round(inf.tickIni + tickRel);
+                if (beat.notes && beat.notes.length) {
+                  beat.notes.forEach(n => {
+                    if (n.isTieDestination) return;
+                    const midi = typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40);
+                    eventos.push({ t: tIni, dur: durSeg, midi, trackIdx, esPerc, tick: tickReal });
+                  });
+                }
+                tickRel += durTicks;
               });
             });
           });
@@ -3128,7 +3144,7 @@
 
       eventos.sort((a, b) => a.t - b.t);
       tabEventosAudio = eventos;
-      tabDuracionTotal = maxSeg + 0.3;
+      tabDuracionTotal = Math.max(segAcumulado, eventos.length ? eventos[eventos.length - 1].t + 0.5 : 0);
     }
 
     function tocarNotaSintetizadaTab(ev) {

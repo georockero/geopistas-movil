@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V30";
+    window.APP_BUILD_ID = "2026.12.18.V31";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3277,6 +3277,7 @@
     let tabInstrumentosCargados = {}, tabPromesaPlayerGM = null;
     let tabBucleActivo = false, tabZoomActual = 1.0, tabTonoActual = 0, tabEsHorizontal = false, tabAcordesActivos = true;
     let tabAutoScrollPausadoHasta = 0;
+    let tabSamplesBateriaReal = {};
 
     const NOMBRES_GM_BASICOS = {
       0: "acoustic_grand_piano", 4: "electric_piano_1", 24: "acoustic_guitar_nylon",
@@ -3309,24 +3310,51 @@
       return tabPromesaPlayerGM;
     }
 
+    async function cargarSamplesBateriaFluidR3Real() {
+      const midisUsados = new Set([35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 55, 57, 59]);
+      tabEventosAudio.forEach(ev => { if (ev.esPerc && ev.midi) midisUsados.add(Number(ev.midi)); });
+      const cdnWaf = ["https:", "", "surikov.github.io", "webaudiofontdata", "sound"].join("/");
+      const promesas = [];
+
+      midisUsados.forEach((m) => {
+        if (tabSamplesBateriaReal[m]) return;
+        tabSamplesBateriaReal[m] = "cargando";
+        const varName = `_drum_${m}_0_FluidR3_GM_sf2_file`;
+        const urlJs = `${cdnWaf}/128${m}_0_FluidR3_GM_sf2_file.js`;
+        promesas.push(
+          cargarScriptDinamico(urlJs)
+            .then(() => {
+              const zona = window[varName] && window[varName].zones && window[varName].zones[0];
+              if (!zona || !zona.file) { tabSamplesBateriaReal[m] = null; return; }
+              const binStr = atob(zona.file);
+              const bytes = new Uint8Array(binStr.length);
+              for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+              return audioCtx.decodeAudioData(bytes.buffer).then(buf => {
+                tabSamplesBateriaReal[m] = { buffer: buf, sampleRate: zona.sampleRate || 44100 };
+              });
+            })
+            .catch(() => { tabSamplesBateriaReal[m] = null; })
+        );
+      });
+      if (promesas.length) await Promise.all(promesas);
+    }
+
     async function prepararInstrumentosGMParaScore(score) {
       const ok = await asegurarSoundfontPlayerGM();
       if (!ok) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const cdnFluid = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/FluidR3_GM/"].join("/");
-      const cdnPerc = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/MusyngKite/"].join("/");
       const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
+      const urlBase = esApkLocal ? "libs/FluidR3_GM/" : cdnFluid;
       const tareas = [];
+      let hayBateria = false;
 
       const cargarBanco = (nombreGM) => {
         if (!tabInstrumentosCargados[nombreGM]) {
           tabInstrumentosCargados[nombreGM] = "cargando";
-          const esBateria = (nombreGM === "percussion");
-          const urlBase = esApkLocal ? "libs/FluidR3_GM/" : (esBateria ? cdnPerc : cdnFluid);
-          const sfNombre = esBateria ? "MusyngKite" : "FluidR3_GM";
           tareas.push(
             window.Soundfont.instrument(audioCtx, nombreGM, {
-              soundfont: sfNombre,
+              soundfont: "FluidR3_GM",
               nameToUrl: (n, sf, fmt) => `${urlBase}${n}-${fmt || "mp3"}.js`
             })
               .then(inst => { tabInstrumentosCargados[nombreGM] = inst; })
@@ -3340,7 +3368,7 @@
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
         if (esPerc) {
           if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = "percussion";
-          cargarBanco("percussion");
+          hayBateria = true;
           return;
         }
         const prog = tr.playbackInfo ? tr.playbackInfo.program : 25;
@@ -3348,6 +3376,8 @@
         if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = nombreGM;
         cargarBanco(nombreGM);
       });
+
+      if (hayBateria) tareas.push(cargarSamplesBateriaFluidR3Real());
       if (tareas.length) await Promise.all(tareas);
     }
 // ========== FIN BLOQUE M12B1 ==========
@@ -3634,140 +3664,51 @@
       const m = Number(midi) || 38;
       const destino = obtenerSalidaMaestraLimpia(audioCtx) || audioCtx.destination;
 
-      // 1. BOMBO ROCKERO (35, 36): Intacto (cuerpo subgrave + clic de mazo)
+      // 1. INTENTAR REPRODUCIR SAMPLE ACÚSTICO REAL DE FLUIDR3_GM (IGUAL QUE GUITAR PRO 5)
+      const sampleReal = tabSamplesBateriaReal[m] || (m === 35 ? tabSamplesBateriaReal[36] : null);
+      if (sampleReal && sampleReal.buffer) {
+        try {
+          const src = audioCtx.createBufferSource();
+          src.buffer = sampleReal.buffer;
+          const g = audioCtx.createGain();
+          // Equilibrio de volúmenes: bombo controlado, caja y toms con buena presencia
+          let factorPieza = 1.25;
+          if (m === 35 || m === 36) factorPieza = 0.92;
+          else if (m === 38 || m === 40) factorPieza = 1.38;
+          else if (m >= 41 && m <= 50 && m !== 42 && m !== 44 && m !== 46 && m !== 49) factorPieza = 1.35;
+          g.gain.setValueAtTime(vol * factorPieza, t0);
+          src.connect(g);
+          g.connect(destino);
+          src.start(t0);
+          return;
+        } catch (e) {}
+      }
+
+      // 2. RESPALDO AUTOMÁTICO SI ESTÁS SIN INTERNET
       if (m === 35 || m === 36) {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(m === 35 ? 140 : 160, t0);
-        osc.frequency.exponentialRampToValueAtTime(42, t0 + 0.11);
-        osc.frequency.exponentialRampToValueAtTime(28, t0 + 0.24);
-        g.gain.setValueAtTime(vol * 1.45, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
-        osc.connect(g); g.connect(destino);
-        osc.start(t0); osc.stop(t0 + 0.26);
-
-        const clic = audioCtx.createOscillator();
-        const gClic = audioCtx.createGain();
-        clic.type = "triangle";
-        clic.frequency.setValueAtTime(320, t0);
-        clic.frequency.exponentialRampToValueAtTime(65, t0 + 0.03);
-        gClic.gain.setValueAtTime(vol * 0.95, t0);
-        gClic.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
-        clic.connect(gClic); gClic.connect(destino);
-        clic.start(t0); clic.stop(t0 + 0.04);
-        return;
-      }
-
-      // 2. ARO / SIDE STICK (37)
-      if (m === 37) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(1150, t0);
-        osc.frequency.exponentialRampToValueAtTime(480, t0 + 0.035);
+        osc.frequency.setValueAtTime(145, t0);
+        osc.frequency.exponentialRampToValueAtTime(40, t0 + 0.14);
         g.gain.setValueAtTime(vol * 0.95, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
         osc.connect(g); g.connect(destino);
-        osc.start(t0); osc.stop(t0 + 0.05);
+        osc.start(t0); osc.stop(t0 + 0.23);
         return;
       }
 
-      // 3. CAJA / REDOBLANTE (38, 40): Golpe seco abierto + bordona nítida sin trapo
-      if (m === 38 || m === 40) {
-        // Cuerpo del parche con ataque seco
-        const osc = audioCtx.createOscillator();
-        const gOsc = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(m === 40 ? 290 : 265, t0);
-        osc.frequency.exponentialRampToValueAtTime(135, t0 + 0.065);
-        gOsc.gain.setValueAtTime(vol * 1.25, t0);
-        gOsc.gain.exponentialRampToValueAtTime(0.001, t0 + 0.095);
-        osc.connect(gOsc); gOsc.connect(destino);
-        osc.start(t0); osc.stop(t0 + 0.10);
-
-        // Chasquido inicial de baqueta (snap)
-        const snap = audioCtx.createBufferSource();
-        snap.buffer = obtenerBufferRuidoBateria();
-        const fSnap = audioCtx.createBiquadFilter();
-        fSnap.type = "highpass";
-        fSnap.frequency.setValueAtTime(1800, t0);
-        const gSnap = audioCtx.createGain();
-        gSnap.gain.setValueAtTime(vol * 1.45, t0);
-        gSnap.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
-        snap.connect(fSnap); fSnap.connect(gSnap); gSnap.connect(destino);
-        snap.start(t0); snap.stop(t0 + 0.04);
-
-        // Bordona abierta y brillante
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = obtenerBufferRuidoBateria();
-        const filtro = audioCtx.createBiquadFilter();
-        filtro.type = "highpass";
-        filtro.frequency.setValueAtTime(1250, t0);
-        const gNoise = audioCtx.createGain();
-        gNoise.gain.setValueAtTime(vol * 1.15, t0);
-        gNoise.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
-        noise.connect(filtro); filtro.connect(gNoise); gNoise.connect(destino);
-        noise.start(t0); noise.stop(t0 + 0.17);
-        return;
-      }
-
-      // 4. TOMS ABIERTOS (41 al 50): Resonancia de parche + ataque de baqueta
-      const FREQ_TOMS = {
-        41: [130, 64, 0.36],
-        43: [152, 76, 0.33],
-        45: [178, 92, 0.30],
-        47: [208, 110, 0.27],
-        48: [242, 130, 0.24],
-        50: [285, 155, 0.21]
-      };
-      if (FREQ_TOMS[m]) {
-        const [fIni, fFin, durTom] = FREQ_TOMS[m];
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(fIni, t0);
-        osc.frequency.exponentialRampToValueAtTime(fFin, t0 + durTom);
-        g.gain.setValueAtTime(vol * 1.45, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + durTom);
-        osc.connect(g); g.connect(destino);
-        osc.start(t0); osc.stop(t0 + durTom + 0.02);
-
-        // Golpe inicial de baqueta en el parche del tom
-        const golpe = audioCtx.createBufferSource();
-        golpe.buffer = obtenerBufferRuidoBateria();
-        const fGolpe = audioCtx.createBiquadFilter();
-        fGolpe.type = "bandpass";
-        fGolpe.frequency.setValueAtTime(fIni * 5.5, t0);
-        fGolpe.Q.setValueAtTime(1.2, t0);
-        const gGolpe = audioCtx.createGain();
-        gGolpe.gain.setValueAtTime(vol * 0.85, t0);
-        gGolpe.gain.exponentialRampToValueAtTime(0.001, t0 + 0.028);
-        golpe.connect(fGolpe); fGolpe.connect(gGolpe); gGolpe.connect(destino);
-        golpe.start(t0); golpe.stop(t0 + 0.032);
-        return;
-      }
-
-      // 5. PLATILLOS Y HI-HAT (42, 44, 46, 49, 51, 52, 53, 55, 57, 59): Intactos
-      let durPlato = 0.45, freqCorte = 6200, gananciaPlato = 0.55;
-      if (m === 42 || m === 44) { durPlato = 0.065; freqCorte = 7800; gananciaPlato = 0.42; }
-      else if (m === 46) { durPlato = 0.34; freqCorte = 7200; gananciaPlato = 0.52; }
-      else if (m === 51 || m === 59) { durPlato = 0.52; freqCorte = 5400; gananciaPlato = 0.50; }
-      else if (m === 53) { durPlato = 0.38; freqCorte = 4200; gananciaPlato = 0.62; }
-      else if (m === 55) { durPlato = 0.36; freqCorte = 7500; gananciaPlato = 0.60; }
-      else if (m === 52) { durPlato = 0.68; freqCorte = 4600; gananciaPlato = 0.68; }
-      else { durPlato = 0.78; freqCorte = 5600; gananciaPlato = 0.70; }
-
+      const dur = (m === 42 || m === 44) ? 0.065 : ((m === 46 || m === 49 || m === 51 || m === 57) ? 0.55 : 0.18);
       const noise = audioCtx.createBufferSource();
       noise.buffer = obtenerBufferRuidoBateria();
       const filtro = audioCtx.createBiquadFilter();
-      filtro.type = "highpass";
-      filtro.frequency.setValueAtTime(freqCorte, t0);
+      filtro.type = (m === 38 || m === 40 || m === 37) ? "bandpass" : "highpass";
+      filtro.frequency.setValueAtTime((m === 38 || m === 40 || m === 37) ? 1800 : 6200, t0);
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(vol * gananciaPlato, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + durPlato);
+      g.gain.setValueAtTime(vol * 0.65, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
       noise.connect(filtro); filtro.connect(g); g.connect(destino);
-      noise.start(t0); noise.stop(t0 + durPlato + 0.02);
+      noise.start(t0); noise.stop(t0 + dur + 0.02);
     }
 
     function tocarNotaSintetizadaTab(ev, tiempoExactoCtx) {

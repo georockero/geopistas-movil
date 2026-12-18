@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V29";
+    window.APP_BUILD_ID = "2026.12.18.V30";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3634,7 +3634,7 @@
       const m = Number(midi) || 38;
       const destino = obtenerSalidaMaestraLimpia(audioCtx) || audioCtx.destination;
 
-      // 1. BOMBO ROCKERO (35, 36): Cuerpo subgrave + clic de mazo
+      // 1. BOMBO ROCKERO (35, 36): Intacto (cuerpo subgrave + clic de mazo)
       if (m === 35 || m === 36) {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -3664,65 +3664,91 @@
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(920, t0);
-        osc.frequency.exponentialRampToValueAtTime(420, t0 + 0.04);
-        g.gain.setValueAtTime(vol * 0.85, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+        osc.frequency.setValueAtTime(1150, t0);
+        osc.frequency.exponentialRampToValueAtTime(480, t0 + 0.035);
+        g.gain.setValueAtTime(vol * 0.95, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
         osc.connect(g); g.connect(destino);
-        osc.start(t0); osc.stop(t0 + 0.06);
+        osc.start(t0); osc.stop(t0 + 0.05);
         return;
       }
 
-      // 3. CAJA / REDOBLANTE (38, 40): Golpe seco de parche + bordona brillante
+      // 3. CAJA / REDOBLANTE (38, 40): Golpe seco abierto + bordona nítida sin trapo
       if (m === 38 || m === 40) {
+        // Cuerpo del parche con ataque seco
         const osc = audioCtx.createOscillator();
         const gOsc = audioCtx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(m === 40 ? 235 : 210, t0);
-        osc.frequency.exponentialRampToValueAtTime(105, t0 + 0.09);
-        gOsc.gain.setValueAtTime(vol * 1.15, t0);
-        gOsc.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+        osc.frequency.setValueAtTime(m === 40 ? 290 : 265, t0);
+        osc.frequency.exponentialRampToValueAtTime(135, t0 + 0.065);
+        gOsc.gain.setValueAtTime(vol * 1.25, t0);
+        gOsc.gain.exponentialRampToValueAtTime(0.001, t0 + 0.095);
         osc.connect(gOsc); gOsc.connect(destino);
-        osc.start(t0); osc.stop(t0 + 0.13);
+        osc.start(t0); osc.stop(t0 + 0.10);
 
+        // Chasquido inicial de baqueta (snap)
+        const snap = audioCtx.createBufferSource();
+        snap.buffer = obtenerBufferRuidoBateria();
+        const fSnap = audioCtx.createBiquadFilter();
+        fSnap.type = "highpass";
+        fSnap.frequency.setValueAtTime(1800, t0);
+        const gSnap = audioCtx.createGain();
+        gSnap.gain.setValueAtTime(vol * 1.45, t0);
+        gSnap.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
+        snap.connect(fSnap); fSnap.connect(gSnap); gSnap.connect(destino);
+        snap.start(t0); snap.stop(t0 + 0.04);
+
+        // Bordona abierta y brillante
         const noise = audioCtx.createBufferSource();
         noise.buffer = obtenerBufferRuidoBateria();
         const filtro = audioCtx.createBiquadFilter();
-        filtro.type = "bandpass";
-        filtro.frequency.setValueAtTime(2400, t0);
-        filtro.Q.setValueAtTime(0.7, t0);
+        filtro.type = "highpass";
+        filtro.frequency.setValueAtTime(1250, t0);
         const gNoise = audioCtx.createGain();
-        gNoise.gain.setValueAtTime(vol * 1.25, t0);
-        gNoise.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+        gNoise.gain.setValueAtTime(vol * 1.15, t0);
+        gNoise.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
         noise.connect(filtro); filtro.connect(gNoise); gNoise.connect(destino);
-        noise.start(t0); noise.stop(t0 + 0.19);
+        noise.start(t0); noise.stop(t0 + 0.17);
         return;
       }
 
-      // 4. TOMS (41=Floor Low, 43=Floor Hi, 45=Low, 47=Low-Mid, 48=Hi-Mid, 50=High)
+      // 4. TOMS ABIERTOS (41 al 50): Resonancia de parche + ataque de baqueta
       const FREQ_TOMS = {
-        41: [105, 58, 0.36],
-        43: [122, 68, 0.33],
-        45: [144, 82, 0.30],
-        47: [168, 98, 0.27],
-        48: [196, 115, 0.24],
-        50: [230, 138, 0.21]
+        41: [130, 64, 0.36],
+        43: [152, 76, 0.33],
+        45: [178, 92, 0.30],
+        47: [208, 110, 0.27],
+        48: [242, 130, 0.24],
+        50: [285, 155, 0.21]
       };
       if (FREQ_TOMS[m]) {
         const [fIni, fFin, durTom] = FREQ_TOMS[m];
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        osc.type = "sine";
+        osc.type = "triangle";
         osc.frequency.setValueAtTime(fIni, t0);
         osc.frequency.exponentialRampToValueAtTime(fFin, t0 + durTom);
-        g.gain.setValueAtTime(vol * 1.35, t0);
+        g.gain.setValueAtTime(vol * 1.45, t0);
         g.gain.exponentialRampToValueAtTime(0.001, t0 + durTom);
         osc.connect(g); g.connect(destino);
         osc.start(t0); osc.stop(t0 + durTom + 0.02);
+
+        // Golpe inicial de baqueta en el parche del tom
+        const golpe = audioCtx.createBufferSource();
+        golpe.buffer = obtenerBufferRuidoBateria();
+        const fGolpe = audioCtx.createBiquadFilter();
+        fGolpe.type = "bandpass";
+        fGolpe.frequency.setValueAtTime(fIni * 5.5, t0);
+        fGolpe.Q.setValueAtTime(1.2, t0);
+        const gGolpe = audioCtx.createGain();
+        gGolpe.gain.setValueAtTime(vol * 0.85, t0);
+        gGolpe.gain.exponentialRampToValueAtTime(0.001, t0 + 0.028);
+        golpe.connect(fGolpe); fGolpe.connect(gGolpe); gGolpe.connect(destino);
+        golpe.start(t0); golpe.stop(t0 + 0.032);
         return;
       }
 
-      // 5. PLATILLOS Y HI-HAT (42, 44, 46, 49, 51, 52, 53, 55, 57, 59)
+      // 5. PLATILLOS Y HI-HAT (42, 44, 46, 49, 51, 52, 53, 55, 57, 59): Intactos
       let durPlato = 0.45, freqCorte = 6200, gananciaPlato = 0.55;
       if (m === 42 || m === 44) { durPlato = 0.065; freqCorte = 7800; gananciaPlato = 0.42; }
       else if (m === 46) { durPlato = 0.34; freqCorte = 7200; gananciaPlato = 0.52; }

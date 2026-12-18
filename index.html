@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.17.V8";
+    window.APP_BUILD_ID = "2026.12.18.V9";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -121,6 +121,7 @@
     .btn-modo-cab.activo { background: rgba(74, 222, 128, 0.16); border-color: #4ade80; color: #4ade80; }
     .btn-modo-cab.activo-uno { background: rgba(56, 189, 248, 0.20); border-color: #38bdf8; color: #38bdf8; }
 <!-- ========== FIN BLOQUE M1 ========== -->
+
 
 <!-- ========== INICIO BLOQUE M2 ========== -->
     :root {
@@ -3075,9 +3076,19 @@
 <!-- ========== FIN BLOQUE M12A ========== -->
 
 <!-- ========== INICIO BLOQUE M12B ========== -->
-    let tabEventosAudio = [], tabDuracionTotal = 0, tabSonando = false;
+    let tabEventosAudio = [], tabMapaCompases = [], tabDuracionTotal = 0, tabSonando = false;
     let tabTiempoPausa = 0, tabInicioCtx = 0, tabIndiceEvento = 0, tabTimerLoop = null;
-    let tabVelocidad = 1.0, tabMezclaTracks = [];
+    let tabVelocidad = 1.0, tabMezclaTracks = [], bufferRuidoPercusion = null;
+
+    function obtenerBufferRuidoPercusion(ctx) {
+      if (bufferRuidoPercusion) return bufferRuidoPercusion;
+      const len = Math.floor(ctx.sampleRate * 0.25);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      bufferRuidoPercusion = buf;
+      return buf;
+    }
 
     function calcularTicksDeBeat(beat) {
       if (beat.playbackDuration && beat.playbackDuration > 0) return beat.playbackDuration;
@@ -3095,7 +3106,7 @@
       const eventos = [];
       let tempoActual = score.tempo || 120;
       const masterBars = score.masterBars || [];
-      const infoCompases = [];
+      tabMapaCompases = [];
       let segAcumulado = 0, tickAcumulado = 0;
 
       for (let m = 0; m < masterBars.length; m++) {
@@ -3105,34 +3116,30 @@
         const den = mb.timeSignatureDenominator || 4;
         const ticksCompas = num * (4 / den) * 960;
         const durCompasSeg = (ticksCompas / 960) * (60 / tempoActual);
-        infoCompases.push({
-          tIni: segAcumulado,
-          bpm: tempoActual,
-          tickIni: (typeof mb.start === "number" && mb.start >= 0) ? mb.start : tickAcumulado
-        });
+        const tickIni = (typeof mb.start === "number" && mb.start >= 0) ? mb.start : tickAcumulado;
+        tabMapaCompases.push({ tIni: segAcumulado, tFin: segAcumulado + durCompasSeg, bpm: tempoActual, tickIni, ticksCompas });
         segAcumulado += durCompasSeg;
         tickAcumulado += ticksCompas;
       }
 
       (score.tracks || []).forEach((tr, trackIdx) => {
-        const esPerc = Boolean(tr.playbackInfo && tr.playbackInfo.isPercussion);
+        const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
+        const esPercTrack = Boolean(tr.isPercussion || canalPerc);
         (tr.staves || []).forEach(stf => {
+          const esPerc = esPercTrack || Boolean(stf.isPercussion);
           (stf.bars || []).forEach((bar, barIdx) => {
-            const inf = infoCompases[barIdx] || { tIni: 0, bpm: tempoActual, tickIni: barIdx * 3840 };
+            const inf = tabMapaCompases[barIdx] || { tIni: 0, bpm: tempoActual, tickIni: barIdx * 3840 };
             (bar.voices || []).forEach(voice => {
               let tickRel = 0;
               (voice.beats || []).forEach(beat => {
                 const durTicks = calcularTicksDeBeat(beat);
                 const tIni = inf.tIni + (tickRel / 960) * (60 / inf.bpm);
-                const durSeg = Math.max(0.06, (durTicks / 960) * (60 / inf.bpm));
-                const tickReal = (typeof beat.playbackStart === "number" && beat.playbackStart > 0)
-                  ? beat.playbackStart
-                  : Math.round(inf.tickIni + tickRel);
+                const durSeg = Math.max(0.08, (durTicks / 960) * (60 / inf.bpm));
                 if (beat.notes && beat.notes.length) {
                   beat.notes.forEach(n => {
                     if (n.isTieDestination) return;
                     const midi = typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40);
-                    eventos.push({ t: tIni, dur: durSeg, midi, trackIdx, esPerc, tick: tickReal });
+                    eventos.push({ t: tIni, dur: durSeg, midi, trackIdx, esPerc });
                   });
                 }
                 tickRel += durTicks;
@@ -3147,40 +3154,54 @@
       tabDuracionTotal = Math.max(segAcumulado, eventos.length ? eventos[eventos.length - 1].t + 0.5 : 0);
     }
 
-    function tocarNotaSintetizadaTab(ev) {
+    function tocarNotaSintetizadaTab(ev, tiempoExactoCtx) {
       const cfg = tabMezclaTracks[ev.trackIdx];
       if (!cfg) return;
       const hayAlgunSolo = tabMezclaTracks.some(c => c.solo);
       if (hayAlgunSolo ? !cfg.solo : cfg.mute) return;
-      const vol = (cfg.vol || 1.0) * 0.16;
+      const vol = (cfg.vol || 1.0) * 0.14;
       if (vol <= 0.001) return;
 
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const dur = Math.min(2.2, Math.max(0.07, ev.dur / tabVelocidad));
+      const now = Math.max(audioCtx.currentTime, tiempoExactoCtx);
 
       if (ev.esPerc) {
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(ev.midi < 42 ? 95 : 420, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.07);
-        g.gain.setValueAtTime(vol * 1.4, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.085);
+        const m = ev.midi || 36;
+        if (m <= 36 || m === 41 || m === 43 || m === 45) {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(m <= 36 ? 135 : 185, now);
+          osc.frequency.exponentialRampToValueAtTime(36, now + 0.11);
+          g.gain.setValueAtTime(vol * 2.2, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.14);
+        } else {
+          const src = audioCtx.createBufferSource(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+          src.buffer = obtenerBufferRuidoPercusion(audioCtx);
+          const esCaja = (m === 37 || m === 38 || m === 40);
+          flt.type = esCaja ? "bandpass" : "highpass";
+          flt.frequency.setValueAtTime(esCaja ? 1600 : 6500, now);
+          const dPerc = esCaja ? 0.14 : (m >= 49 ? 0.24 : 0.06);
+          g.gain.setValueAtTime(vol * (esCaja ? 1.8 : 1.1), now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dPerc);
+          src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+          src.start(now); src.stop(now + dPerc + 0.01);
+        }
         return;
       }
 
+      const dur = Math.min(2.4, Math.max(0.11, (ev.dur / tabVelocidad) * 0.95));
       const freq = 440 * Math.pow(2, (ev.midi - 69) / 12);
       const osc = audioCtx.createOscillator(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
       osc.type = freq < 165 ? "triangle" : "sawtooth";
       osc.frequency.setValueAtTime(freq, now);
       flt.type = "lowpass";
-      flt.frequency.setValueAtTime(Math.min(3400, freq * 5), now);
-      flt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.6), now + dur);
+      flt.frequency.setValueAtTime(Math.min(2800, freq * 4.2), now);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(200, freq * 1.3), now + dur);
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g.gain.linearRampToValueAtTime(vol, now + 0.015);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       osc.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
       osc.start(now); osc.stop(now + dur + 0.02);
@@ -3195,16 +3216,34 @@
       bPlay.className = tabSonando ? "btn-m btn-pausa-m" : "btn-m btn-play-m";
     }
 
+    function calcularTickLinealEnTiempo(tSeg) {
+      if (!tabMapaCompases.length) return 0;
+      for (let i = 0; i < tabMapaCompases.length; i++) {
+        const c = tabMapaCompases[i];
+        if (tSeg >= c.tIni && tSeg <= c.tFin) {
+          const ratio = (c.tFin > c.tIni) ? ((tSeg - c.tIni) / (c.tFin - c.tIni)) : 0;
+          return Math.round(c.tickIni + ratio * c.ticksCompas);
+        }
+      }
+      const ult = tabMapaCompases[tabMapaCompases.length - 1];
+      return Math.round(ult.tickIni + ult.ticksCompas);
+    }
+
     function loopReproduccionTab() {
       if (!tabSonando || !audioCtx) return;
       const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
-      while (tabIndiceEvento < tabEventosAudio.length && tabEventosAudio[tabIndiceEvento].t <= tActual + 0.02) {
+      const ventanaAnticipo = 0.06 * tabVelocidad;
+
+      while (tabIndiceEvento < tabEventosAudio.length && tabEventosAudio[tabIndiceEvento].t <= tActual + ventanaAnticipo) {
         const ev = tabEventosAudio[tabIndiceEvento++];
-        tocarNotaSintetizadaTab(ev);
-        if (ev.trackIdx === pistaVisibleTabIdx && alphaTabApi) {
-          try { alphaTabApi.tickPosition = ev.tick; } catch (e) {}
-        }
+        const tExactoCtx = tabInicioCtx + Math.max(0, (ev.t - tabTiempoPausa) / tabVelocidad);
+        tocarNotaSintetizadaTab(ev, tExactoCtx);
       }
+
+      if (alphaTabApi) {
+        try { alphaTabApi.tickPosition = calcularTickLinealEnTiempo(tActual); } catch (e) {}
+      }
+
       const st = document.getElementById("estadoTabTexto");
       if (st) st.innerText = `${formatearTiempo(tActual)} / ${formatearTiempo(tabDuracionTotal)}`;
       if (tActual >= tabDuracionTotal) detenerTablatura();

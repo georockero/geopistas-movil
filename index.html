@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V21";
+    window.APP_BUILD_ID = "2026.12.18.V22";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3443,21 +3443,35 @@
 
     function obtenerMidiPercusionNota(n) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
+      const art = Number(n.percussionArticulation);
+
       try {
-        if (window.alphaTab && window.alphaTab.PercussionMapper && typeof window.alphaTab.PercussionMapper.getMidiNote === "function") {
-          const m = window.alphaTab.PercussionMapper.getMidiNote(n);
-          if (typeof m === "number" && m >= 27 && m <= 87) return m;
+        if (window.alphaTab && window.alphaTab.PercussionMapper) {
+          const pm = window.alphaTab.PercussionMapper;
+          if (!isNaN(art) && art >= 0 && pm.instrumentArticulations) {
+            const infoArt = (typeof pm.instrumentArticulations.get === "function")
+              ? pm.instrumentArticulations.get(art)
+              : pm.instrumentArticulations[art];
+            if (infoArt && typeof infoArt.outputMidiNumber === "number" && infoArt.outputMidiNumber >= 27 && infoArt.outputMidiNumber <= 87) {
+              return infoArt.outputMidiNumber;
+            }
+          }
+          if (typeof pm.getMidiNote === "function") {
+            const m = pm.getMidiNote(n);
+            if (typeof m === "number" && m >= 27 && m <= 87) return m;
+          }
         }
       } catch (e) {}
-      const art = Number(n.percussionArticulation);
-      if (!isNaN(art)) {
-        if (art >= 27 && art <= 87) return art;
-        if (MAPA_ARTICULACION_GM_PERC[art]) return MAPA_ARTICULACION_GM_PERC[art];
-      }
+
       const rv = Number(n.realValue);
       if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
+
+      if (!isNaN(art) && art >= 27 && art <= 87) return art;
+
       const traste = Number(n.fret);
       if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
+
+      if (!isNaN(art) && MAPA_ARTICULACION_GM_PERC[art]) return MAPA_ARTICULACION_GM_PERC[art];
       return 38;
     }
 
@@ -3466,7 +3480,7 @@
       if (m === 35 || m === 36) return 1;
       if (m === 41 || m === 43) return 2;
       if (m === 45 || m === 47 || m === 48 || m === 50) return 3;
-      if (m === 37 || m === 38 || m === 40) return 4;
+      if (m === 37 || m === 38 || m === 39 || m === 40) return 4;
       if (m === 42 || m === 44 || m === 46 || m === 54) return 5;
       return 6;
     }

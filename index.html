@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V31";
+    window.APP_BUILD_ID = "2026.12.18.V32";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3662,20 +3662,20 @@
 
     function dispararBateriaGMExacta(midi, t0, vol) {
       const m = Number(midi) || 38;
-      const destino = obtenerSalidaMaestraLimpia(audioCtx) || audioCtx.destination;
+      const destino = audioCtx.destination;
 
-      // 1. INTENTAR REPRODUCIR SAMPLE ACÚSTICO REAL DE FLUIDR3_GM (IGUAL QUE GUITAR PRO 5)
+      // 1. SAMPLE ACÚSTICO REAL DE FLUIDR3_GM NIVELADO CON LA BANDA
       const sampleReal = tabSamplesBateriaReal[m] || (m === 35 ? tabSamplesBateriaReal[36] : null);
       if (sampleReal && sampleReal.buffer) {
         try {
           const src = audioCtx.createBufferSource();
           src.buffer = sampleReal.buffer;
           const g = audioCtx.createGain();
-          // Equilibrio de volúmenes: bombo controlado, caja y toms con buena presencia
-          let factorPieza = 1.25;
-          if (m === 35 || m === 36) factorPieza = 0.92;
-          else if (m === 38 || m === 40) factorPieza = 1.38;
-          else if (m >= 41 && m <= 50 && m !== 42 && m !== 44 && m !== 46 && m !== 49) factorPieza = 1.35;
+          let factorPieza = 0.68;
+          if (m === 35 || m === 36) factorPieza = 0.56;
+          else if (m === 38 || m === 40) factorPieza = 0.76;
+          else if (m >= 41 && m <= 50 && m !== 42 && m !== 44 && m !== 46 && m !== 49) factorPieza = 0.75;
+          else if (m === 42 || m === 44) factorPieza = 0.52;
           g.gain.setValueAtTime(vol * factorPieza, t0);
           src.connect(g);
           g.connect(destino);
@@ -3691,7 +3691,7 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(145, t0);
         osc.frequency.exponentialRampToValueAtTime(40, t0 + 0.14);
-        g.gain.setValueAtTime(vol * 0.95, t0);
+        g.gain.setValueAtTime(vol * 0.55, t0);
         g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
         osc.connect(g); g.connect(destino);
         osc.start(t0); osc.stop(t0 + 0.23);
@@ -3705,7 +3705,7 @@
       filtro.type = (m === 38 || m === 40 || m === 37) ? "bandpass" : "highpass";
       filtro.frequency.setValueAtTime((m === 38 || m === 40 || m === 37) ? 1800 : 6200, t0);
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(vol * 0.65, t0);
+      g.gain.setValueAtTime(vol * 0.42, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
       noise.connect(filtro); filtro.connect(g); g.connect(destino);
       noise.start(t0); noise.stop(t0 + dur + 0.02);

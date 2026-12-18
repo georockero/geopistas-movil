@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V20";
+    window.APP_BUILD_ID = "2026.12.18.V21";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3313,17 +3313,20 @@
       const ok = await asegurarSoundfontPlayerGM();
       if (!ok) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const cdnBank = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/FluidR3_GM/"].join("/");
+      const cdnFluid = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/FluidR3_GM/"].join("/");
+      const cdnPerc = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/MusyngKite/"].join("/");
       const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
-      const urlBase = esApkLocal ? "libs/FluidR3_GM/" : cdnBank;
       const tareas = [];
 
       const cargarBanco = (nombreGM) => {
         if (!tabInstrumentosCargados[nombreGM]) {
           tabInstrumentosCargados[nombreGM] = "cargando";
+          const esBateria = (nombreGM === "percussion");
+          const urlBase = esApkLocal ? "libs/FluidR3_GM/" : (esBateria ? cdnPerc : cdnFluid);
+          const sfNombre = esBateria ? "MusyngKite" : "FluidR3_GM";
           tareas.push(
             window.Soundfont.instrument(audioCtx, nombreGM, {
-              soundfont: "FluidR3_GM",
+              soundfont: sfNombre,
               nameToUrl: (n, sf, fmt) => `${urlBase}${n}-${fmt || "mp3"}.js`
             })
               .then(inst => { tabInstrumentosCargados[nombreGM] = inst; })
@@ -3587,6 +3590,37 @@
       tabDuracionTotal = Math.max(segAcumulado, 0.5);
     }
 
+    function dispararBateriaRespaldoWebAudio(midi, t0, vol) {
+      const m = Number(midi) || 38;
+      if (m === 35 || m === 36) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(135, t0);
+        osc.frequency.exponentialRampToValueAtTime(38, t0 + 0.14);
+        g.gain.setValueAtTime(vol * 0.95, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + 0.19);
+        return;
+      }
+      const dur = (m === 42 || m === 44) ? 0.06 : ((m === 46 || m === 49 || m === 51 || m === 57) ? 0.35 : 0.14);
+      const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const filtro = audioCtx.createBiquadFilter();
+      filtro.type = (m === 38 || m === 40 || m === 37) ? "bandpass" : "highpass";
+      filtro.frequency.setValueAtTime((m === 38 || m === 40 || m === 37) ? 1400 : 6500, t0);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol * ((m === 42 || m === 44) ? 0.35 : 0.65), t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      noise.connect(filtro); filtro.connect(g); g.connect(audioCtx.destination);
+      noise.start(t0); noise.stop(t0 + dur + 0.01);
+    }
+
     function tocarNotaSintetizadaTab(ev, tiempoExactoCtx) {
       const cfg = tabMezclaTracks[ev.trackIdx];
       if (!cfg) return;
@@ -3601,8 +3635,12 @@
         const m = ev.midi || 38;
         const instPerc = tabInstrumentosCargados["percussion"];
         if (instPerc && typeof instPerc.play === "function") {
-          try { instPerc.play(m, t0, { duration: 0.45, gain: volBase * 1.45 }); return; } catch (e) {}
+          try {
+            const nodo = instPerc.play(m, t0, { duration: 0.55, gain: volBase * 1.45 });
+            if (nodo) return;
+          } catch (e) {}
         }
+        dispararBateriaRespaldoWebAudio(m, t0, volBase);
         return;
       }
 

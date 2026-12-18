@@ -3269,3 +3269,219 @@
       osc.start(t0); osc.stop(t0 + dur + 0.02);
     }
 <!-- ========== FIN BLOQUE M12C ========== -->
+
+<!-- ========== INICIO BLOQUE M12D ========== -->
+    function actualizarBotonPlayTabUI() {
+      const bPlay = document.getElementById("btnPlayTab");
+      if (!bPlay) return;
+      bPlay.innerText = tabSonando ? "⏸️" : "▶️";
+      bPlay.className = tabSonando ? "btn-m btn-pausa-m" : "btn-m btn-play-m";
+    }
+
+    function calcularTickLinealEnTiempo(tSeg) {
+      if (!tabMapaCompases.length) return 0;
+      for (let i = 0; i < tabMapaCompases.length; i++) {
+        const c = tabMapaCompases[i];
+        if (tSeg >= c.tIni && tSeg <= c.tFin) {
+          const ratio = (c.tFin > c.tIni) ? ((tSeg - c.tIni) / (c.tFin - c.tIni)) : 0;
+          return Math.round(c.tickIni + ratio * c.ticksCompas);
+        }
+      }
+      const ult = tabMapaCompases[tabMapaCompases.length - 1];
+      return Math.round(ult.tickIni + ult.ticksCompas);
+    }
+
+    function loopAudioTab() {
+      if (!tabSonando || !audioCtx) return;
+      const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+      const anticipoSeg = 0.25 * tabVelocidad;
+
+      while (tabIndiceEvento < tabEventosAudio.length && tabEventosAudio[tabIndiceEvento].t <= tActual + anticipoSeg) {
+        const ev = tabEventosAudio[tabIndiceEvento++];
+        const tExactoCtx = tabInicioCtx + ((ev.t - tabTiempoPausa) / tabVelocidad);
+        tocarNotaSintetizadaTab(ev, tExactoCtx);
+      }
+
+      if (tActual >= tabDuracionTotal) detenerTablatura();
+    }
+
+    function loopVisualTab() {
+      if (!tabSonando || !audioCtx) return;
+      const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+      if (alphaTabApi) {
+        try { alphaTabApi.tickPosition = calcularTickLinealEnTiempo(tActual); } catch (e) {}
+        const visor = document.getElementById("contenedorAlphaTab");
+        const cursorEl = visor ? (visor.querySelector(".at-cursor-beat") || visor.querySelector(".at-cursor-bar")) : null;
+        if (visor && cursorEl) {
+          const rVisor = visor.getBoundingClientRect();
+          const rCur = cursorEl.getBoundingClientRect();
+          if (rCur.top < rVisor.top + 20 || rCur.bottom > rVisor.bottom - 35) {
+            visor.scrollTop += (rCur.top - rVisor.top) - (rVisor.height * 0.32);
+          }
+        }
+      }
+      const st = document.getElementById("estadoTabTexto");
+      if (st) st.innerText = `${formatearTiempo(tActual)} / ${formatearTiempo(tabDuracionTotal)}`;
+    }
+
+    function vincularEventosAlphaTab() {
+      if (!alphaTabApi) return;
+      alphaTabApi.scoreLoaded.on(async (score) => {
+        detenerTablatura();
+        pistasTabActuales = score.tracks || [];
+        pistaVisibleTabIdx = 0;
+        tabMezclaTracks = pistasTabActuales.map(() => ({ mute: false, solo: false, vol: 1.0, nombreGM: "" }));
+        pistasTabActuales.forEach((tr) => {
+          (tr.staves || []).forEach((stf) => {
+            if (!stf.isPercussion) { stf.showStandardNotation = false; stf.showTablature = true; }
+          });
+        });
+        compilarEventosDesdeScore(score);
+        const sel = document.getElementById("selectPistaTab");
+        if (sel) {
+          sel.innerHTML = "";
+          pistasTabActuales.forEach((tr, idx) => {
+            const o = document.createElement("option");
+            o.value = idx;
+            o.textContent = `${idx + 1}. ${tr.name || "Pista " + (idx + 1)}`;
+            sel.appendChild(o);
+          });
+        }
+        renderizarMezcladorPistasTab();
+        if (pistasTabActuales.length > 0) alphaTabApi.renderTracks([pistasTabActuales[0]]);
+        const st = document.getElementById("estadoTabTexto");
+        if (st) st.innerText = "⏳ Cargando MIDI...";
+        await prepararInstrumentosGMParaScore(score);
+        document.getElementById("btnPlayTab").disabled = false;
+        document.getElementById("btnStopTab").disabled = false;
+        if (st) st.innerText = `▶️ ${score.title || "Listo"}`;
+      });
+    }
+<!-- ========== FIN BLOQUE M12D ========== -->
+
+<!-- ========== INICIO BLOQUE M12E ========== -->
+    async function cargarArchivoTablatura(inp) {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      detenerTablatura();
+      const st = document.getElementById("estadoTabTexto");
+      if (st) st.innerText = "⏳ Leyendo...";
+      await inicializarAlphaTabDiferido();
+      if (!alphaTabApi) return;
+      try { alphaTabApi.load(new Uint8Array(await file.arrayBuffer())); }
+      catch (e) { if (st) st.innerText = "❌ No compatible"; }
+      inp.value = "";
+    }
+
+    function cambiarPistaVisibleTab(val) {
+      const idx = Number(val) || 0;
+      if (!alphaTabApi || !pistasTabActuales[idx]) return;
+      pistaVisibleTabIdx = idx;
+      alphaTabApi.renderTracks([pistasTabActuales[idx]]);
+    }
+
+    function alternarPanelMezclaTab() {
+      const p = document.getElementById("panelMezclaTab");
+      if (p) p.style.display = (p.style.display === "block") ? "none" : "block";
+    }
+
+    function renderizarMezcladorPistasTab() {
+      const cont = document.getElementById("panelMezclaTab");
+      if (!cont) return;
+      cont.innerHTML = "";
+      pistasTabActuales.forEach((tr, idx) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; align-items:center; gap:6px; background:#262626; border:1px solid #3f3f46; border-radius:7px; padding:6px 8px; margin-bottom:5px;";
+        const nom = document.createElement("span");
+        nom.style.cssText = "flex:1; min-width:0; font-size:11px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+        nom.textContent = `${idx + 1}. ${tr.name || "Pista"}`;
+        const btnM = document.createElement("button");
+        btnM.type = "button"; btnM.className = "btn-mini-m"; btnM.textContent = "M";
+        btnM.onclick = () => { tabMezclaTracks[idx].mute = !tabMezclaTracks[idx].mute; btnM.style.background = tabMezclaTracks[idx].mute ? "#dc2626" : "#262626"; };
+        const btnS = document.createElement("button");
+        btnS.type = "button"; btnS.className = "btn-mini-m"; btnS.textContent = "S";
+        btnS.onclick = () => { tabMezclaTracks[idx].solo = !tabMezclaTracks[idx].solo; btnS.style.background = tabMezclaTracks[idx].solo ? "#d97706" : "#262626"; };
+        const slVol = document.createElement("input");
+        slVol.type = "range"; slVol.min = "0"; slVol.max = "16"; slVol.value = "8";
+        slVol.style.cssText = "width:64px; accent-color:var(--geo-acento);";
+        slVol.oninput = () => { tabMezclaTracks[idx].vol = Number(slVol.value) / 8; };
+        row.appendChild(nom); row.appendChild(btnM); row.appendChild(btnS); row.appendChild(slVol);
+        cont.appendChild(row);
+      });
+    }
+
+    function alternarPlayTablatura() {
+      if (!tabEventosAudio.length) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (tabSonando) {
+        tabTiempoPausa += (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+        tabSonando = false;
+        if (tabTimerAudio) { clearInterval(tabTimerAudio); tabTimerAudio = null; }
+        if (tabTimerVisual) { clearInterval(tabTimerVisual); tabTimerVisual = null; }
+      } else {
+        tabInicioCtx = audioCtx.currentTime;
+        tabSonando = true;
+        if (tabTimerAudio) clearInterval(tabTimerAudio);
+        if (tabTimerVisual) clearInterval(tabTimerVisual);
+        tabTimerAudio = setInterval(loopAudioTab, 20);
+        tabTimerVisual = setInterval(loopVisualTab, 85);
+      }
+      actualizarBotonPlayTabUI();
+    }
+
+    function detenerTablatura() {
+      tabSonando = false;
+      tabTiempoPausa = 0;
+      tabIndiceEvento = 0;
+      if (tabTimerAudio) { clearInterval(tabTimerAudio); tabTimerAudio = null; }
+      if (tabTimerVisual) { clearInterval(tabTimerVisual); tabTimerVisual = null; }
+      actualizarBotonPlayTabUI();
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (visor) visor.scrollTop = 0;
+      if (alphaTabApi) { try { alphaTabApi.tickPosition = 0; } catch (e) {} }
+    }
+
+    function cambiarVelocidadTablatura(val) {
+      if (tabSonando && audioCtx) {
+        tabTiempoPausa += (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+        tabInicioCtx = audioCtx.currentTime;
+      }
+      tabVelocidad = Number(val) || 1.0;
+    }
+
+    let regSwGlobal = null, recargandoPorUpdate = false;
+    async function verificarActualizacionRemotaMovil() {
+      if (!navigator.onLine || modoReproduccion === "mix" || modoReproduccion === "radio" || recargandoPorUpdate) return;
+      try {
+        if (regSwGlobal) regSwGlobal.update().catch(() => {});
+        const res = await fetch(`./index.html?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const txt = await res.text();
+        const m = txt.match(/APP_BUILD_ID\s*=\s*"([^"]+)"/);
+        const buildRemoto = m ? m[1] : String(txt.length);
+        if (buildRemoto && buildRemoto !== window.APP_BUILD_ID) {
+          recargandoPorUpdate = true;
+          if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+          window.location.replace(`./index.html?v=${Date.now()}`);
+        }
+      } catch (e) {}
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          regSwGlobal = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+          regSwGlobal.update().catch(() => {});
+          navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recargandoPorUpdate) { recargandoPorUpdate = true; window.location.reload(); } });
+        } catch (e) {}
+        verificarActualizacionRemotaMovil();
+      });
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verificarActualizacionRemotaMovil(); });
+    window.addEventListener("pageshow", () => verificarActualizacionRemotaMovil());
+    window.addEventListener("focus", () => verificarActualizacionRemotaMovil());
+  </script>
+</body>
+</html>
+<!-- ========== FIN BLOQUE M12E ========== -->

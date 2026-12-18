@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V24";
+    window.APP_BUILD_ID = "2026.12.18.V25";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3435,14 +3435,14 @@
     }
 // ========== FIN BLOQUE M12B2 ==========
 // ========== INICIO BLOQUE M12C1A ==========
-    const MAPA_ARTICULACION_GM_PERC = {
-      0: 36, 1: 35, 2: 38, 3: 40, 4: 37, 5: 42, 6: 44, 7: 46,
-      8: 41, 9: 43, 10: 45, 11: 47, 12: 48, 13: 50, 14: 49, 15: 57,
-      16: 51, 17: 53, 18: 59, 19: 52, 20: 55, 21: 54, 22: 56, 23: 39
-    };
-
-    function obtenerMidiPercusionNota(n) {
+    function obtenerMidiPercusionNota(n, listaArticStf) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
+
+      const art = Number(n.percussionArticulation);
+      if (!isNaN(art) && art >= 0 && Array.isArray(listaArticStf) && listaArticStf[art]) {
+        const midiStf = Number(listaArticStf[art].outputMidiNumber);
+        if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return midiStf;
+      }
 
       try {
         if (window.alphaTab && window.alphaTab.PercussionMapper) {
@@ -3451,7 +3451,6 @@
             const m = pm.getMidiNote(n);
             if (typeof m === "number" && m >= 27 && m <= 87) return m;
           }
-          const art = Number(n.percussionArticulation);
           if (!isNaN(art) && art >= 0 && pm.instrumentArticulations) {
             const infoArt = (typeof pm.instrumentArticulations.get === "function")
               ? pm.instrumentArticulations.get(art)
@@ -3463,23 +3462,21 @@
         }
       } catch (e) {}
 
-      const art = Number(n.percussionArticulation);
-      if (isNaN(art) || art < 0) {
-        const traste = Number(n.fret);
-        if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
-        const rv = Number(n.realValue);
-        if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
-      }
+      const rv = Number(n.realValue);
+      if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
 
-      if (!isNaN(art) && MAPA_ARTICULACION_GM_PERC[art]) return MAPA_ARTICULACION_GM_PERC[art];
+      const traste = Number(n.fret);
+      if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
+
+      if (!isNaN(art) && art >= 27 && art <= 87) return art;
       return 38;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
       const m = Number(midi) || 38;
       if (m === 35 || m === 36) return 1;
-      if (m === 41 || m === 43) return 2;
-      if (m === 45 || m === 47 || m === 48 || m === 50) return 3;
+      if (m === 41 || m === 43 || m === 45) return 2;
+      if (m === 47 || m === 48 || m === 50) return 3;
       if (m === 37 || m === 38 || m === 39 || m === 40) return 4;
       if (m === 42 || m === 44 || m === 46 || m === 54) return 5;
       return 6;
@@ -3493,6 +3490,7 @@
         tr._esBateriaGeo = true;
         tr.isPercussion = false;
         (tr.staves || []).forEach((stf) => {
+          const listaArtic = stf.percussionArticulations || [];
           stf.isPercussion = false;
           stf.tuning = new Array(6).fill(0);
           stf.showTablature = true;
@@ -3500,7 +3498,7 @@
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
                 (b.notes || []).forEach((n) => {
-                  const midiReal = obtenerMidiPercusionNota(n);
+                  const midiReal = obtenerMidiPercusionNota(n, listaArtic);
                   n._midiGeoPerc = midiReal;
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);

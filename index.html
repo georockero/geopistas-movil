@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V26";
+    window.APP_BUILD_ID = "2026.12.18.V27";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3617,6 +3617,13 @@
       tabDuracionTotal = Math.max(segAcumulado, 0.5);
     }
 
+    function midiANombreNotaGM(midi) {
+      const notas = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+      const m = Math.max(0, Math.min(127, Math.round(Number(midi) || 38)));
+      const octava = Math.floor(m / 12) - 1;
+      return `${notas[m % 12]}${octava}`;
+    }
+
     function dispararBateriaRespaldoWebAudio(midi, t0, vol) {
       const m = Number(midi) || 38;
       if (m === 35 || m === 36) {
@@ -3663,7 +3670,8 @@
         const instPerc = tabInstrumentosCargados["percussion"];
         if (instPerc && typeof instPerc.play === "function") {
           try {
-            const nodo = instPerc.play(m, t0, { duration: 0.55, gain: volBase * 1.45 });
+            const nombreNota = midiANombreNotaGM(m);
+            const nodo = instPerc.play(nombreNota, t0, { duration: 0.85, gain: volBase * 1.45 });
             if (nodo) return;
           } catch (e) {}
         }

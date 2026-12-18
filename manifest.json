@@ -1,16 +1,19 @@
 {
-  "name": "Separador de Pistas Móvil • GeoRockero",
-  "short_name": "GeoPistas Móvil",
+  "name": "GeoStudio",
+  "short_name": "GeoStudio",
+  "description": "GeoStudio • Reproductor de ensayo musical con metrónomo, tono, velocidad, radio FM y tablaturas Guitar Pro.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#121212",
   "theme_color": "#121212",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V17";
+    window.APP_BUILD_ID = "2026.12.18.V18";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3257,6 +3257,7 @@
     let tabNombreArchivoActual = "", tabBytesArchivoActual = null;
     let tabInstrumentosCargados = {}, tabPromesaPlayerGM = null, bufferRuidoBateriaTab = null;
     let tabBucleActivo = false, tabZoomActual = 1.0, tabTonoActual = 0, tabEsHorizontal = false, tabAcordesActivos = true;
+    let tabAutoScrollPausadoHasta = 0;
 
     const NOMBRES_GM_BASICOS = {
       0: "acoustic_grand_piano", 4: "electric_piano_1", 24: "acoustic_guitar_nylon",
@@ -3295,21 +3296,12 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const cdnBank = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/FluidR3_GM/"].join("/");
       const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
+      const urlBase = esApkLocal ? "libs/FluidR3_GM/" : cdnBank;
       const tareas = [];
 
-      (score.tracks || []).forEach((tr, idx) => {
-        const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
-        const esPerc = Boolean(tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
-        if (esPerc) {
-          if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = "__PERC__";
-          return;
-        }
-        const prog = tr.playbackInfo ? tr.playbackInfo.program : 25;
-        const nombreGM = obtenerNombreInstrumentoGM(prog);
-        if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = nombreGM;
+      const cargarBanco = (nombreGM) => {
         if (!tabInstrumentosCargados[nombreGM]) {
           tabInstrumentosCargados[nombreGM] = "cargando";
-          const urlBase = esApkLocal ? "libs/FluidR3_GM/" : cdnBank;
           tareas.push(
             window.Soundfont.instrument(audioCtx, nombreGM, {
               soundfont: "FluidR3_GM",
@@ -3319,6 +3311,20 @@
               .catch(() => { tabInstrumentosCargados[nombreGM] = null; })
           );
         }
+      };
+
+      (score.tracks || []).forEach((tr, idx) => {
+        const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
+        const esPerc = Boolean(tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
+        if (esPerc) {
+          if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = "percussion";
+          cargarBanco("percussion");
+          return;
+        }
+        const prog = tr.playbackInfo ? tr.playbackInfo.program : 25;
+        const nombreGM = obtenerNombreInstrumentoGM(prog);
+        if (tabMezclaTracks[idx]) tabMezclaTracks[idx].nombreGM = nombreGM;
+        cargarBanco(nombreGM);
       });
       if (tareas.length) await Promise.all(tareas);
     }
@@ -3369,6 +3375,31 @@
 <!-- ========== FIN BLOQUE M12B ========== -->
 
 <!-- ========== INICIO BLOQUE M12C1 ========== -->
+    const MAPA_ARTICULACION_GM_PERC = {
+      0: 36, 1: 35, 2: 38, 3: 40, 4: 37, 5: 42, 6: 44, 7: 46,
+      8: 41, 9: 43, 10: 45, 11: 47, 12: 48, 13: 50, 14: 49, 15: 57,
+      16: 51, 17: 53, 18: 59, 19: 52, 20: 55, 21: 54, 22: 56, 23: 39
+    };
+
+    function obtenerMidiPercusionNota(n) {
+      try {
+        if (window.alphaTab && window.alphaTab.PercussionMapper && typeof window.alphaTab.PercussionMapper.getMidiNote === "function") {
+          const m = window.alphaTab.PercussionMapper.getMidiNote(n);
+          if (typeof m === "number" && m >= 27 && m <= 87) return m;
+        }
+      } catch (e) {}
+      const art = Number(n.percussionArticulation);
+      if (!isNaN(art)) {
+        if (art >= 27 && art <= 87) return art;
+        if (MAPA_ARTICULACION_GM_PERC[art]) return MAPA_ARTICULACION_GM_PERC[art];
+      }
+      const rv = Number(n.realValue);
+      if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
+      const traste = Number(n.fret);
+      if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
+      return 38;
+    }
+
     function calcularTicksDeBeat(beat) {
       if (beat.playbackDuration && beat.playbackDuration > 0) return beat.playbackDuration;
       const d = Number(beat.duration) || 4;
@@ -3377,17 +3408,6 @@
       else if (beat.dots === 2) ticks *= 1.75;
       if (beat.tupletNumerator && beat.tupletDenominator) ticks *= (beat.tupletDenominator / beat.tupletNumerator);
       return Math.max(60, ticks);
-    }
-
-    function obtenerMidiPercusionNota(n) {
-      try {
-        if (window.alphaTab && window.alphaTab.PercussionMapper && typeof window.alphaTab.PercussionMapper.getMidiNote === "function") {
-          const m = window.alphaTab.PercussionMapper.getMidiNote(n);
-          if (typeof m === "number" && m > 0) return m;
-        }
-      } catch (e) {}
-      if (typeof n.percussionArticulation === "number" && n.percussionArticulation > 0) return n.percussionArticulation;
-      return typeof n.realValue === "number" ? n.realValue : 38;
     }
 
     function construirSecuenciaCompasesConRepeticiones(masterBars) {
@@ -3483,29 +3503,19 @@
 
       if (ev.esPerc) {
         const m = ev.midi || 38;
-        const vP = volBase * 0.48;
+        const instPerc = tabInstrumentosCargados["percussion"];
+        if (instPerc && typeof instPerc.play === "function") {
+          try { instPerc.play(m, t0, { duration: 0.45, gain: volBase * 1.45 }); return; } catch (e) {}
+        }
+        const vP = volBase * 0.45;
         if (m === 35 || m === 36) {
           const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(150, t0);
-          osc.frequency.exponentialRampToValueAtTime(36, t0 + 0.13);
-          g.gain.setValueAtTime(vP * 1.9, t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(t0); osc.stop(t0 + 0.16);
-        } else if (m === 41 || m === 43 || m === 45 || m === 47 || m === 48 || m === 50) {
-          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-          osc.type = "triangle";
-          const fTom = 88 + (m - 41) * 14;
-          osc.frequency.setValueAtTime(fTom, t0);
-          osc.frequency.exponentialRampToValueAtTime(fTom * 0.5, t0 + 0.18);
-          g.gain.setValueAtTime(vP * 1.6, t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.20);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(t0); osc.stop(t0 + 0.21);
+          osc.type = "sine"; osc.frequency.setValueAtTime(145, t0); osc.frequency.exponentialRampToValueAtTime(36, t0 + 0.13);
+          g.gain.setValueAtTime(vP * 1.9, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+          osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + 0.16);
         } else {
           if (!bufferRuidoBateriaTab) {
-            const len = Math.floor(audioCtx.sampleRate * 0.30);
+            const len = Math.floor(audioCtx.sampleRate * 0.25);
             const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
             const d = buf.getChannelData(0);
             for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
@@ -3514,14 +3524,11 @@
           const src = audioCtx.createBufferSource(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
           src.buffer = bufferRuidoBateriaTab;
           const esCaja = (m === 37 || m === 38 || m === 40);
-          const esAbierto = (m === 46 || m === 49 || m === 51 || m === 52 || m === 55 || m === 57);
           flt.type = esCaja ? "bandpass" : "highpass";
           flt.frequency.setValueAtTime(esCaja ? 1450 : 7200, t0);
-          const dPerc = esCaja ? 0.15 : (esAbierto ? 0.28 : 0.055);
-          g.gain.setValueAtTime(vP * (esCaja ? 1.65 : 0.85), t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + dPerc);
-          src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
-          src.start(t0); src.stop(t0 + dPerc + 0.01);
+          g.gain.setValueAtTime(vP * (esCaja ? 1.65 : 0.8), t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + (esCaja ? 0.14 : 0.06));
+          src.connect(flt); flt.connect(g); g.connect(audioCtx.destination); src.start(t0); src.stop(t0 + 0.16);
         }
         return;
       }
@@ -3532,16 +3539,6 @@
       if (instGM && typeof instGM.play === "function") {
         try { instGM.play(notaFinal, t0, { duration: dur, gain: volBase * 1.35 }); return; } catch (e) {}
       }
-
-      const freq = 440 * Math.pow(2, (notaFinal - 69) / 12);
-      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-      osc.type = freq < 165 ? "triangle" : "sawtooth";
-      osc.frequency.setValueAtTime(freq, t0);
-      g.gain.setValueAtTime(0.001, t0);
-      g.gain.linearRampToValueAtTime(volBase * 0.18, t0 + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(t0); osc.stop(t0 + dur + 0.02);
     }
 <!-- ========== FIN BLOQUE M12C1 ========== -->
 
@@ -3634,7 +3631,9 @@
         if (r) saltarATiempoEnTablatura(r.tIni);
       }
     }
+<!-- ========== FIN BLOQUE M12C2 ========== -->
 
+<!-- ========== INICIO BLOQUE M12C3 ========== -->
     function loopAudioTab() {
       if (!tabSonando || !audioCtx) return;
       const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
@@ -3670,13 +3669,46 @@
       const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
       if (alphaTabApi) {
         try { alphaTabApi.tickPosition = calcularTickLinealEnTiempo(tActual); } catch (e) {}
+        if (performance.now() > tabAutoScrollPausadoHasta) {
+          const visor = document.getElementById("contenedorAlphaTab");
+          const cursorEl = visor ? (visor.querySelector(".at-cursor-beat") || visor.querySelector(".at-cursor-bar")) : null;
+          if (visor && cursorEl) {
+            const rVisor = visor.getBoundingClientRect();
+            const rCur = cursorEl.getBoundingClientRect();
+            if (rCur.top < rVisor.top + 18 || rCur.bottom > rVisor.bottom - 35) {
+              visor.scrollTop += (rCur.top - rVisor.top) - (rVisor.height * 0.28);
+            }
+          }
+        }
       }
       const st = document.getElementById("estadoTabTexto");
       if (st) st.innerText = `${formatearTiempo(tActual)} / ${formatearTiempo(tabDuracionTotal)}`;
     }
 
+    function aplicarPerfilVisualPistasTab(mostrarPartitura) {
+      if (!alphaTabApi || !pistasTabActuales.length) return;
+      pistasTabActuales.forEach((tr) => {
+        (tr.staves || []).forEach((stf) => {
+          stf.showStandardNotation = Boolean(mostrarPartitura);
+          stf.showTablature = true;
+        });
+      });
+      alphaTabApi.settings.display.staveProfile = mostrarPartitura
+        ? window.alphaTab.StaveProfile.ScoreTab
+        : window.alphaTab.StaveProfile.Tab;
+      alphaTabApi.updateSettings();
+      alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
+    }
+
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (visor && !visor._scrollManualVinculado) {
+        visor._scrollManualVinculado = true;
+        const pausarScroll = () => { tabAutoScrollPausadoHasta = performance.now() + 3000; };
+        visor.addEventListener("touchstart", pausarScroll, { passive: true });
+        visor.addEventListener("wheel", pausarScroll, { passive: true });
+      }
 
       alphaTabApi.beatMouseDown.on((beat) => {
         if (!beat || !beat.voice || !beat.voice.bar || !tabMapaCompases.length) return;
@@ -3684,6 +3716,7 @@
         const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
         if (!comp) return;
         const ratioBeat = (comp.ticksCompas > 0 && beat.start >= 0) ? Math.min(0.98, beat.start / comp.ticksCompas) : 0;
+        tabAutoScrollPausadoHasta = 0;
         saltarATiempoEnTablatura(comp.tIni + ratioBeat * (comp.tFin - comp.tIni));
       });
 
@@ -3703,12 +3736,6 @@
           return { mute: g ? Boolean(g.mute) : false, solo: g ? Boolean(g.solo) : false, vol: (g && typeof g.vol === "number") ? g.vol : 1.0, nombreGM: "" };
         });
 
-        pistasTabActuales.forEach((tr) => {
-          (tr.staves || []).forEach((stf) => {
-            if (!stf.isPercussion) { stf.showStandardNotation = mostrarPart; stf.showTablature = true; }
-          });
-        });
-
         compilarEventosDesdeScore(score);
         inicializarSelectoresCompasesTab((score.masterBars || []).length);
 
@@ -3724,11 +3751,10 @@
         tabZoomActual = (previo && previo.zoom) ? previo.zoom : (PERFIL_HARDWARE.gamaAlta ? 0.95 : 0.85);
         document.getElementById("lblZoomTab").innerText = `${Math.round(tabZoomActual * 100)}%`;
         alphaTabApi.settings.display.scale = tabZoomActual;
-        alphaTabApi.updateSettings();
 
         actualizarTextoPistaActivaTab();
         renderizarMezcladorPistasTab();
-        if (pistasTabActuales.length > 0) alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
+        aplicarPerfilVisualPistasTab(mostrarPart);
 
         const st = document.getElementById("estadoTabTexto");
         if (st) st.innerText = "⏳ MIDI...";
@@ -3739,7 +3765,7 @@
         guardarTabRecienteYEstado();
       });
     }
-<!-- ========== FIN BLOQUE M12C2 ========== -->
+<!-- ========== FIN BLOQUE M12C3 ========== -->
 
 <!-- ========== INICIO BLOQUE M12D ========== -->
     async function abrirBytesTablatura(nombre, bytes) {
@@ -3776,16 +3802,7 @@
     }
 
     function alternarPartituraEnTabs(mostrar) {
-      if (!alphaTabApi || !pistasTabActuales.length) return;
-      pistasTabActuales.forEach((tr) => {
-        (tr.staves || []).forEach((stf) => {
-          if (!stf.isPercussion) {
-            stf.showStandardNotation = Boolean(mostrar);
-            stf.showTablature = true;
-          }
-        });
-      });
-      alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
+      aplicarPerfilVisualPistasTab(Boolean(mostrar));
       guardarTabRecienteYEstado();
     }
 
@@ -3812,7 +3829,8 @@
           actualizarTextoPistaActivaTab();
           renderizarMezcladorPistasTab();
           alternarPanelMezclaTab();
-          if (alphaTabApi) alphaTabApi.renderTracks([pistasTabActuales[idx]]);
+          const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
+          aplicarPerfilVisualPistasTab(mostrarPart);
           guardarTabRecienteYEstado();
         };
 

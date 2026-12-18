@@ -1,4 +1,4 @@
-const CACHE_NAME = "geostudio-v5";
+const CACHE_NAME = "geostudio-v6";
 const ARCHIVOS_BASE = [
   "./",
   "./index.html",

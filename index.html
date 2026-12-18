@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V25";
+    window.APP_BUILD_ID = "2026.12.18.V26";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3435,6 +3435,16 @@
     }
 // ========== FIN BLOQUE M12B2 ==========
 // ========== INICIO BLOQUE M12C1A ==========
+    const TABLA_GP_ELEMENT_VAR_MIDI = {
+      "0_0": 36, "0_1": 35,
+      "1_0": 38, "1_1": 37, "1_2": 40,
+      "2_0": 42, "2_1": 44, "2_2": 46,
+      "3_0": 41, "4_0": 43, "5_0": 45, "6_0": 47, "7_0": 48, "8_0": 50,
+      "9_0": 49, "10_0": 57, "11_0": 55, "12_0": 52,
+      "13_0": 51, "13_1": 53, "13_2": 59,
+      "14_0": 56, "15_0": 54, "16_0": 39
+    };
+
     function obtenerMidiPercusionNota(n, listaArticStf) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
 
@@ -3444,13 +3454,16 @@
         if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return midiStf;
       }
 
+      if (typeof n.element === "number" && n.element >= 0) {
+        const clave = `${n.element}_${Number(n.variation) || 0}`;
+        if (TABLA_GP_ELEMENT_VAR_MIDI[clave]) return TABLA_GP_ELEMENT_VAR_MIDI[clave];
+        const claveBase = `${n.element}_0`;
+        if (TABLA_GP_ELEMENT_VAR_MIDI[claveBase]) return TABLA_GP_ELEMENT_VAR_MIDI[claveBase];
+      }
+
       try {
         if (window.alphaTab && window.alphaTab.PercussionMapper) {
           const pm = window.alphaTab.PercussionMapper;
-          if (typeof pm.getMidiNote === "function") {
-            const m = pm.getMidiNote(n);
-            if (typeof m === "number" && m >= 27 && m <= 87) return m;
-          }
           if (!isNaN(art) && art >= 0 && pm.instrumentArticulations) {
             const infoArt = (typeof pm.instrumentArticulations.get === "function")
               ? pm.instrumentArticulations.get(art)
@@ -3458,6 +3471,10 @@
             if (infoArt && typeof infoArt.outputMidiNumber === "number" && infoArt.outputMidiNumber >= 27 && infoArt.outputMidiNumber <= 87) {
               return infoArt.outputMidiNumber;
             }
+          }
+          if (typeof pm.getMidiNote === "function") {
+            const m = pm.getMidiNote(n);
+            if (typeof m === "number" && m >= 27 && m <= 87) return m;
           }
         }
       } catch (e) {}
@@ -3468,7 +3485,6 @@
       const traste = Number(n.fret);
       if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
 
-      if (!isNaN(art) && art >= 27 && art <= 87) return art;
       return 38;
     }
 

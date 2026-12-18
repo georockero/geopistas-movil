@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.18.V27";
+    window.APP_BUILD_ID = "2026.12.18.V28";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3616,43 +3616,116 @@
       tabEventosAudio = eventos;
       tabDuracionTotal = Math.max(segAcumulado, 0.5);
     }
+// ========== FIN BLOQUE M12C1B ==========
 
-    function midiANombreNotaGM(midi) {
-      const notas = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
-      const m = Math.max(0, Math.min(127, Math.round(Number(midi) || 38)));
-      const octava = Math.floor(m / 12) - 1;
-      return `${notas[m % 12]}${octava}`;
+// ========== INICIO BLOQUE M12C1C ==========
+    let bufferRuidoBateria = null;
+    function obtenerBufferRuidoBateria() {
+      if (bufferRuidoBateria && bufferRuidoBateria.sampleRate === audioCtx.sampleRate) return bufferRuidoBateria;
+      const len = audioCtx.sampleRate * 2;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      bufferRuidoBateria = buf;
+      return buf;
     }
 
-    function dispararBateriaRespaldoWebAudio(midi, t0, vol) {
+    function dispararBateriaGMExacta(midi, t0, vol) {
       const m = Number(midi) || 38;
+      const destino = obtenerSalidaMaestraLimpia(audioCtx) || audioCtx.destination;
+
       if (m === 35 || m === 36) {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(135, t0);
+        osc.frequency.setValueAtTime(m === 35 ? 125 : 145, t0);
         osc.frequency.exponentialRampToValueAtTime(38, t0 + 0.14);
-        g.gain.setValueAtTime(vol * 0.95, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(t0); osc.stop(t0 + 0.19);
+        g.gain.setValueAtTime(vol * 1.15, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+        osc.connect(g); g.connect(destino);
+        osc.start(t0); osc.stop(t0 + 0.23);
         return;
       }
-      const dur = (m === 42 || m === 44) ? 0.06 : ((m === 46 || m === 49 || m === 51 || m === 57) ? 0.35 : 0.14);
-      const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+      if (m === 37) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(920, t0);
+        osc.frequency.exponentialRampToValueAtTime(420, t0 + 0.04);
+        g.gain.setValueAtTime(vol * 0.75, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+        osc.connect(g); g.connect(destino);
+        osc.start(t0); osc.stop(t0 + 0.06);
+        return;
+      }
+
+      if (m === 38 || m === 40) {
+        const osc = audioCtx.createOscillator();
+        const gOsc = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(m === 40 ? 210 : 185, t0);
+        osc.frequency.exponentialRampToValueAtTime(95, t0 + 0.11);
+        gOsc.gain.setValueAtTime(vol * 0.75, t0);
+        gOsc.gain.exponentialRampToValueAtTime(0.001, t0 + 0.13);
+        osc.connect(gOsc); gOsc.connect(destino);
+        osc.start(t0); osc.stop(t0 + 0.14);
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = obtenerBufferRuidoBateria();
+        const filtro = audioCtx.createBiquadFilter();
+        filtro.type = "bandpass";
+        filtro.frequency.setValueAtTime(1900, t0);
+        filtro.Q.setValueAtTime(0.8, t0);
+        const gNoise = audioCtx.createGain();
+        gNoise.gain.setValueAtTime(vol * 0.85, t0);
+        gNoise.gain.exponentialRampToValueAtTime(0.001, t0 + 0.19);
+        noise.connect(filtro); filtro.connect(gNoise); gNoise.connect(destino);
+        noise.start(t0); noise.stop(t0 + 0.20);
+        return;
+      }
+
+      const FREQ_TOMS = {
+        41: [95, 58, 0.34],
+        43: [112, 68, 0.31],
+        45: [132, 82, 0.28],
+        47: [156, 98, 0.25],
+        48: [182, 115, 0.23],
+        50: [215, 138, 0.20]
+      };
+      if (FREQ_TOMS[m]) {
+        const [fIni, fFin, durTom] = FREQ_TOMS[m];
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(fIni, t0);
+        osc.frequency.exponentialRampToValueAtTime(fFin, t0 + durTom);
+        g.gain.setValueAtTime(vol * 1.05, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + durTom);
+        osc.connect(g); g.connect(destino);
+        osc.start(t0); osc.stop(t0 + durTom + 0.02);
+        return;
+      }
+
+      let durPlato = 0.45, freqCorte = 6200, gananciaPlato = 0.55;
+      if (m === 42 || m === 44) { durPlato = 0.065; freqCorte = 7800; gananciaPlato = 0.42; }
+      else if (m === 46) { durPlato = 0.34; freqCorte = 7200; gananciaPlato = 0.52; }
+      else if (m === 51 || m === 59) { durPlato = 0.52; freqCorte = 5400; gananciaPlato = 0.50; }
+      else if (m === 53) { durPlato = 0.38; freqCorte = 4200; gananciaPlato = 0.62; }
+      else if (m === 55) { durPlato = 0.36; freqCorte = 7500; gananciaPlato = 0.60; }
+      else if (m === 52) { durPlato = 0.68; freqCorte = 4600; gananciaPlato = 0.68; }
+      else { durPlato = 0.78; freqCorte = 5600; gananciaPlato = 0.70; }
+
       const noise = audioCtx.createBufferSource();
-      noise.buffer = buf;
+      noise.buffer = obtenerBufferRuidoBateria();
       const filtro = audioCtx.createBiquadFilter();
-      filtro.type = (m === 38 || m === 40 || m === 37) ? "bandpass" : "highpass";
-      filtro.frequency.setValueAtTime((m === 38 || m === 40 || m === 37) ? 1400 : 6500, t0);
+      filtro.type = "highpass";
+      filtro.frequency.setValueAtTime(freqCorte, t0);
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(vol * ((m === 42 || m === 44) ? 0.35 : 0.65), t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-      noise.connect(filtro); filtro.connect(g); g.connect(audioCtx.destination);
-      noise.start(t0); noise.stop(t0 + dur + 0.01);
+      g.gain.setValueAtTime(vol * gananciaPlato, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + durPlato);
+      noise.connect(filtro); filtro.connect(g); g.connect(destino);
+      noise.start(t0); noise.stop(t0 + durPlato + 0.02);
     }
 
     function tocarNotaSintetizadaTab(ev, tiempoExactoCtx) {
@@ -3666,16 +3739,7 @@
       const t0 = Math.max(audioCtx.currentTime + 0.005, tiempoExactoCtx);
 
       if (ev.esPerc) {
-        const m = ev.midi || 38;
-        const instPerc = tabInstrumentosCargados["percussion"];
-        if (instPerc && typeof instPerc.play === "function") {
-          try {
-            const nombreNota = midiANombreNotaGM(m);
-            const nodo = instPerc.play(nombreNota, t0, { duration: 0.85, gain: volBase * 1.45 });
-            if (nodo) return;
-          } catch (e) {}
-        }
-        dispararBateriaRespaldoWebAudio(m, t0, volBase);
+        dispararBateriaGMExacta(ev.midi || 38, t0, volBase);
         return;
       }
 
@@ -3686,7 +3750,8 @@
         try { instGM.play(notaFinal, t0, { duration: dur, gain: volBase * 1.35 }); return; } catch (e) {}
       }
     }
-// ========== FIN BLOQUE M12C1B ==========
+// ========== FIN BLOQUE M12C1C ==========
+
 // ========== INICIO BLOQUE M12C2 ==========
     let tabCountInActivo = false, tabMetroActivo = false, tabUltimoBeatMetro = -1;
 

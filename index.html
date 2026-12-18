@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.17.V5";
+    window.APP_BUILD_ID = "2026.12.17.V7";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3031,7 +3031,7 @@
       if (alphaTabApi || alphaTabCargando) return;
       alphaTabCargando = true;
       const st = document.getElementById("estadoTabTexto");
-      if (st) st.innerText = "⏳ Cargando motor...";
+      if (st) st.innerText = "⏳ Cargando visor...";
       const cdnBase = ["https:", "", "cdn.jsdelivr.net", "npm", "@coderline/alphatab@1.3.0/dist"].join("/");
       const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
       const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
@@ -3046,7 +3046,6 @@
         }
         const cont = document.getElementById("contenedorAlphaTab");
         cont.innerHTML = "";
-        const sfUrl = esApkLocal ? "libs/sonivox.sf2" : `${cdnBase}/soundfont/sonivox.sf2`;
         const fontDir = esApkLocal ? "libs/font/" : `${cdnBase}/font/`;
 
         alphaTabApi = new window.alphaTab.AlphaTabApi(cont, {
@@ -3055,20 +3054,20 @@
             useWorkers: false
           },
           display: {
-            scale: PERFIL_HARDWARE.gamaAlta ? 0.95 : 0.80,
-            layoutMode: window.alphaTab.LayoutMode.Page
+            scale: PERFIL_HARDWARE.gamaAlta ? 0.95 : 0.82,
+            layoutMode: window.alphaTab.LayoutMode.Page,
+            staveProfile: window.alphaTab.StaveProfile.Tab
           },
           player: {
-            enablePlayer: true,
+            enablePlayer: false,
             enableCursor: true,
-            enableUserInteraction: true,
-            soundFont: sfUrl
+            enableUserInteraction: true
           }
         });
         vincularEventosAlphaTab();
         if (st) st.innerText = "Listo (.gp / .gp5)";
       } catch (err) {
-        if (st) st.innerText = "❌ Error cargando motor Tabs";
+        if (st) st.innerText = "❌ Error cargando visor Tabs";
       } finally {
         alphaTabCargando = false;
       }
@@ -3076,13 +3075,138 @@
 <!-- ========== FIN BLOQUE M12A ========== -->
 
 <!-- ========== INICIO BLOQUE M12B ========== -->
-    let sonidoTabListo = false;
+    let tabEventosAudio = [], tabDuracionTotal = 0, tabSonando = false;
+    let tabTiempoPausa = 0, tabInicioCtx = 0, tabIndiceEvento = 0, tabTimerLoop = null;
+    let tabVelocidad = 1.0, tabMezclaTracks = [];
+
+    function compilarEventosDesdeScore(score) {
+      const eventos = [];
+      const tempoInicial = score.tempo || 120;
+      const masterBars = score.masterBars || [];
+      const mapaTempoTick = [];
+      let tempoActual = tempoInicial;
+      masterBars.forEach(mb => {
+        if (mb.tempoAutomation && mb.tempoAutomation.value > 0) tempoActual = mb.tempoAutomation.value;
+        mapaTempoTick.push({ tick: mb.start || 0, bpm: tempoActual });
+      });
+
+      const ticksASegundos = (tickObj) => {
+        let seg = 0, prevTick = 0, bpm = tempoInicial;
+        for (let i = 0; i < mapaTempoTick.length; i++) {
+          const m = mapaTempoTick[i];
+          if (m.tick >= tickObj) break;
+          seg += ((m.tick - prevTick) / 960) * (60 / bpm);
+          prevTick = m.tick;
+          bpm = m.bpm;
+        }
+        seg += ((tickObj - prevTick) / 960) * (60 / bpm);
+        return seg;
+      };
+
+      let maxSeg = 0;
+      (score.tracks || []).forEach((tr, trackIdx) => {
+        const esPerc = Boolean(tr.playbackInfo && tr.playbackInfo.isPercussion);
+        (tr.staves || []).forEach(stf => {
+          (stf.bars || []).forEach(bar => {
+            (bar.voices || []).forEach(voice => {
+              (voice.beats || []).forEach(beat => {
+                if (!beat.notes || !beat.notes.length) return;
+                const tIni = ticksASegundos(beat.playbackStart || 0);
+                const tFin = ticksASegundos((beat.playbackStart || 0) + (beat.playbackDuration || 480));
+                const durSeg = Math.max(0.06, tFin - tIni);
+                if (tFin > maxSeg) maxSeg = tFin;
+                beat.notes.forEach(n => {
+                  if (n.isTieDestination) return;
+                  const midi = typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40);
+                  eventos.push({ t: tIni, dur: durSeg, midi, trackIdx, esPerc, tick: beat.playbackStart || 0 });
+                });
+              });
+            });
+          });
+        });
+      });
+
+      eventos.sort((a, b) => a.t - b.t);
+      tabEventosAudio = eventos;
+      tabDuracionTotal = maxSeg + 0.3;
+    }
+
+    function tocarNotaSintetizadaTab(ev) {
+      const cfg = tabMezclaTracks[ev.trackIdx];
+      if (!cfg) return;
+      const hayAlgunSolo = tabMezclaTracks.some(c => c.solo);
+      if (hayAlgunSolo ? !cfg.solo : cfg.mute) return;
+      const vol = (cfg.vol || 1.0) * 0.16;
+      if (vol <= 0.001) return;
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const dur = Math.min(2.2, Math.max(0.07, ev.dur / tabVelocidad));
+
+      if (ev.esPerc) {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(ev.midi < 42 ? 95 : 420, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.07);
+        g.gain.setValueAtTime(vol * 1.4, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.085);
+        return;
+      }
+
+      const freq = 440 * Math.pow(2, (ev.midi - 69) / 12);
+      const osc = audioCtx.createOscillator(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      osc.type = freq < 165 ? "triangle" : "sawtooth";
+      osc.frequency.setValueAtTime(freq, now);
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(Math.min(3400, freq * 5), now);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.6), now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    }
+<!-- ========== FIN BLOQUE M12B ========== -->
+
+<!-- ========== INICIO BLOQUE M12C ========== -->
+    function actualizarBotonPlayTabUI() {
+      const bPlay = document.getElementById("btnPlayTab");
+      if (!bPlay) return;
+      bPlay.innerText = tabSonando ? "⏸️" : "▶️";
+      bPlay.className = tabSonando ? "btn-m btn-pausa-m" : "btn-m btn-play-m";
+    }
+
+    function loopReproduccionTab() {
+      if (!tabSonando || !audioCtx) return;
+      const tActual = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+      while (tabIndiceEvento < tabEventosAudio.length && tabEventosAudio[tabIndiceEvento].t <= tActual + 0.02) {
+        const ev = tabEventosAudio[tabIndiceEvento++];
+        tocarNotaSintetizadaTab(ev);
+        if (ev.trackIdx === pistaVisibleTabIdx && alphaTabApi) {
+          try { alphaTabApi.tickPosition = ev.tick; } catch (e) {}
+        }
+      }
+      const st = document.getElementById("estadoTabTexto");
+      if (st) st.innerText = `${formatearTiempo(tActual)} / ${formatearTiempo(tabDuracionTotal)}`;
+      if (tActual >= tabDuracionTotal) detenerTablatura();
+    }
 
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
       alphaTabApi.scoreLoaded.on((score) => {
+        detenerTablatura();
         pistasTabActuales = score.tracks || [];
         pistaVisibleTabIdx = 0;
+        tabMezclaTracks = pistasTabActuales.map(() => ({ mute: false, solo: false, vol: 1.0 }));
+        pistasTabActuales.forEach((tr) => {
+          (tr.staves || []).forEach((stf) => {
+            if (!stf.isPercussion) { stf.showStandardNotation = false; stf.showTablature = true; }
+          });
+        });
+        compilarEventosDesdeScore(score);
         const sel = document.getElementById("selectPistaTab");
         if (sel) {
           sel.innerHTML = "";
@@ -3094,52 +3218,25 @@
           });
         }
         renderizarMezcladorPistasTab();
-        if (pistasTabActuales.length > 0) {
-          alphaTabApi.renderTracks([pistasTabActuales[0]]);
-        }
+        if (pistasTabActuales.length > 0) alphaTabApi.renderTracks([pistasTabActuales[0]]);
         document.getElementById("btnPlayTab").disabled = false;
         document.getElementById("btnStopTab").disabled = false;
         const st = document.getElementById("estadoTabTexto");
-        if (st) st.innerText = sonidoTabListo ? (score.title || "Listo") : "⏳ Cargando audio MIDI...";
-      });
-
-      alphaTabApi.playerReady.on(() => {
-        sonidoTabListo = true;
-        document.getElementById("btnPlayTab").disabled = false;
-        document.getElementById("btnStopTab").disabled = false;
-        const st = document.getElementById("estadoTabTexto");
-        if (st) st.innerText = "▶️ Listo";
-      });
-
-      alphaTabApi.error.on((err) => {
-        const st = document.getElementById("estadoTabTexto");
-        if (st) st.innerText = "❌ Formato no válido";
-        elEstado.innerText = "⚠️ Este archivo .gp no se pudo leer (prueba guardarlo como .gp5 o .gpx).";
-      });
-
-      alphaTabApi.playerStateChanged.on((args) => {
-        const bPlay = document.getElementById("btnPlayTab");
-        if (!bPlay) return;
-        const jugando = (args.state === 1);
-        bPlay.innerText = jugando ? "⏸️" : "▶️";
-        bPlay.className = jugando ? "btn-m btn-pausa-m" : "btn-m btn-play-m";
+        if (st) st.innerText = `▶️ ${score.title || "Listo"}`;
       });
     }
 
     async function cargarArchivoTablatura(inp) {
       const file = inp.files && inp.files[0];
       if (!file) return;
+      detenerTablatura();
       const st = document.getElementById("estadoTabTexto");
-      if (st) st.innerText = "⏳ Leyendo archivo...";
+      if (st) st.innerText = "⏳ Leyendo...";
       await inicializarAlphaTabDiferido();
       if (!alphaTabApi) return;
-      try {
-        const buf = await file.arrayBuffer();
-        const cargado = alphaTabApi.load(new Uint8Array(buf));
-        if (!cargado && st) st.innerText = "❌ No soportado";
-      } catch (e) {
-        if (st) st.innerText = "❌ Archivo no compatible";
-      }
+      try { alphaTabApi.load(new Uint8Array(await file.arrayBuffer())); }
+      catch (e) { if (st) st.innerText = "❌ No compatible"; }
+      inp.value = "";
     }
 
     function cambiarPistaVisibleTab(val) {
@@ -3151,81 +3248,69 @@
 
     function alternarPanelMezclaTab() {
       const p = document.getElementById("panelMezclaTab");
-      if (!p) return;
-      p.style.display = (p.style.display === "block") ? "none" : "block";
+      if (p) p.style.display = (p.style.display === "block") ? "none" : "block";
     }
 
     function renderizarMezcladorPistasTab() {
       const cont = document.getElementById("panelMezclaTab");
       if (!cont) return;
       cont.innerHTML = "";
-      if (!pistasTabActuales.length) {
-        cont.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Carga un archivo .gp primero.</div>`;
-        return;
-      }
       pistasTabActuales.forEach((tr, idx) => {
         const row = document.createElement("div");
         row.style.cssText = "display:flex; align-items:center; gap:6px; background:#262626; border:1px solid #3f3f46; border-radius:7px; padding:6px 8px; margin-bottom:5px;";
-
         const nom = document.createElement("span");
         nom.style.cssText = "flex:1; min-width:0; font-size:11px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
         nom.textContent = `${idx + 1}. ${tr.name || "Pista"}`;
-
         const btnM = document.createElement("button");
-        btnM.type = "button";
-        btnM.className = "btn-mini-m";
-        btnM.textContent = "M";
-        btnM.onclick = () => {
-          const nuevoMute = !tr.playbackInfo.isMute;
-          alphaTabApi.changeTrackMute([tr], nuevoMute);
-          btnM.style.background = nuevoMute ? "#dc2626" : "#262626";
-        };
-
+        btnM.type = "button"; btnM.className = "btn-mini-m"; btnM.textContent = "M";
+        btnM.onclick = () => { tabMezclaTracks[idx].mute = !tabMezclaTracks[idx].mute; btnM.style.background = tabMezclaTracks[idx].mute ? "#dc2626" : "#262626"; };
         const btnS = document.createElement("button");
-        btnS.type = "button";
-        btnS.className = "btn-mini-m";
-        btnS.textContent = "S";
-        btnS.onclick = () => {
-          const nuevoSolo = !tr.playbackInfo.isSolo;
-          alphaTabApi.changeTrackSolo([tr], nuevoSolo);
-          btnS.style.background = nuevoSolo ? "#d97706" : "#262626";
-        };
-
+        btnS.type = "button"; btnS.className = "btn-mini-m"; btnS.textContent = "S";
+        btnS.onclick = () => { tabMezclaTracks[idx].solo = !tabMezclaTracks[idx].solo; btnS.style.background = tabMezclaTracks[idx].solo ? "#d97706" : "#262626"; };
         const slVol = document.createElement("input");
-        slVol.type = "range";
-        slVol.min = "0"; slVol.max = "16"; slVol.value = "8";
+        slVol.type = "range"; slVol.min = "0"; slVol.max = "16"; slVol.value = "8";
         slVol.style.cssText = "width:64px; accent-color:var(--geo-acento);";
-        slVol.oninput = () => {
-          alphaTabApi.changeTrackVolume([tr], Number(slVol.value) / 8);
-        };
-
+        slVol.oninput = () => { tabMezclaTracks[idx].vol = Number(slVol.value) / 8; };
         row.appendChild(nom); row.appendChild(btnM); row.appendChild(btnS); row.appendChild(slVol);
         cont.appendChild(row);
       });
     }
 
     function alternarPlayTablatura() {
-      if (!alphaTabApi) return;
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      if (!sonidoTabListo) {
-        elEstado.innerText = "⏳ Espera 2 segundos a que termine de bajar el sonido MIDI...";
-        return;
+      if (!tabEventosAudio.length) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (tabSonando) {
+        tabTiempoPausa += (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+        tabSonando = false;
+        if (tabTimerLoop) { clearInterval(tabTimerLoop); tabTimerLoop = null; }
+      } else {
+        tabInicioCtx = audioCtx.currentTime;
+        tabSonando = true;
+        if (tabTimerLoop) clearInterval(tabTimerLoop);
+        tabTimerLoop = setInterval(loopReproduccionTab, 35);
       }
-      alphaTabApi.playPause();
+      actualizarBotonPlayTabUI();
     }
 
     function detenerTablatura() {
-      if (alphaTabApi) {
-        try { alphaTabApi.stop(); } catch (e) {}
-      }
+      tabSonando = false;
+      tabTiempoPausa = 0;
+      tabIndiceEvento = 0;
+      if (tabTimerLoop) { clearInterval(tabTimerLoop); tabTimerLoop = null; }
+      actualizarBotonPlayTabUI();
+      if (alphaTabApi) { try { alphaTabApi.tickPosition = 0; } catch (e) {} }
     }
 
     function cambiarVelocidadTablatura(val) {
-      if (alphaTabApi) alphaTabApi.playbackSpeed = Number(val) || 1.0;
+      if (tabSonando && audioCtx) {
+        tabTiempoPausa += (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
+        tabInicioCtx = audioCtx.currentTime;
+      }
+      tabVelocidad = Number(val) || 1.0;
     }
 
-    let regSwGlobal = null;
-    let recargandoPorUpdate = false;
+    let regSwGlobal = null, recargandoPorUpdate = false;
     async function verificarActualizacionRemotaMovil() {
       if (!navigator.onLine || modoReproduccion === "mix" || modoReproduccion === "radio" || recargandoPorUpdate) return;
       try {
@@ -3237,10 +3322,7 @@
         const buildRemoto = m ? m[1] : String(txt.length);
         if (buildRemoto && buildRemoto !== window.APP_BUILD_ID) {
           recargandoPorUpdate = true;
-          if ("caches" in window) {
-            const ks = await caches.keys();
-            await Promise.all(ks.map(k => caches.delete(k)));
-          }
+          if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
           window.location.replace(`./index.html?v=${Date.now()}`);
         }
       } catch (e) {}
@@ -3251,23 +3333,15 @@
         try {
           regSwGlobal = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
           regSwGlobal.update().catch(() => {});
-          navigator.serviceWorker.addEventListener("controllerchange", () => {
-            if (!recargandoPorUpdate) {
-              recargandoPorUpdate = true;
-              window.location.reload();
-            }
-          });
+          navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recargandoPorUpdate) { recargandoPorUpdate = true; window.location.reload(); } });
         } catch (e) {}
         verificarActualizacionRemotaMovil();
       });
     }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") verificarActualizacionRemotaMovil();
-    });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verificarActualizacionRemotaMovil(); });
     window.addEventListener("pageshow", () => verificarActualizacionRemotaMovil());
     window.addEventListener("focus", () => verificarActualizacionRemotaMovil());
   </script>
 </body>
 </html>
-<!-- ========== FIN BLOQUE M12B ========== -->
+<!-- ========== FIN BLOQUE M12C ========== -->

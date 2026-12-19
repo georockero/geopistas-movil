@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V39";
+    window.APP_BUILD_ID = "2026.12.19.V40";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -36,6 +36,7 @@
     input, select, textarea { user-select: text; -webkit-user-select: text; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
       background: var(--geo-bg, #121212);
       color: var(--geo-texto, #f4f4f5);
       margin: 0;
@@ -44,23 +45,23 @@
     .header-movil {
       background: var(--geo-card, #1e1e1e);
       border-bottom: 1px solid var(--geo-borde-card, #52525b);
-      padding: 6px 12px;
+      padding: 6px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       top: 0;
       z-index: 500;
     }
-    .header-movil h1 { margin: 0; font-size: 15px; color: var(--geo-acento, #e4e4e7); font-weight: 800; }
+    .header-movil h1 { margin: 0; font-size: 14px; color: var(--geo-acento, #e4e4e7); font-weight: 800; }
     .badge-autor {
       background: var(--geo-celda, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto, #f4f4f5);
-      padding: 2px 8px;
-      border-radius: 16px;
-      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 14px;
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -76,21 +77,21 @@
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       border-radius: 9px;
-      padding: 7px 4px;
-      font-size: 12px;
+      padding: 7px 6px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--geo-texto-btn, #f4f4f5);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      min-height: 40px;
+      gap: 4px;
+      min-height: 38px;
       transition: transform 0.08s ease;
     }
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
     .btn-m:disabled { opacity: 0.48; }
-    .btn-m svg { width: 21px; height: 21px; fill: currentColor; display: block; }
+    .btn-m svg { width: 20px; height: 20px; fill: currentColor; display: block; }
     .btn-play-m, .btn-pausa-m, .btn-stop-m, .btn-salto-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
@@ -102,12 +103,12 @@
       color: var(--geo-texto-btn, #f4f4f5);
       border-radius: 9px;
       padding: 4px 2px;
-      min-height: 40px;
+      min-height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 1px;
-      font-size: 10px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
     }
@@ -120,28 +121,23 @@
     .grupo-bucle-cab {
       display: inline-flex;
       align-items: center;
-      background: var(--geo-celda, #27272a);
-      border: 1px solid var(--geo-borde-btn, #52525b);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
+      gap: 4px;
     }
-    .grupo-bucle-cab .btn-modo-cab { border: 1px solid transparent; border-radius: 6px; padding: 3px 5px; }
     .btn-modo-cab {
-      background: transparent;
+      background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #f4f4f5);
       border-radius: 7px;
-      padding: 4px 6px;
+      padding: 4px 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-modo-cab svg { width: 14px; height: 14px; fill: currentColor; }
+    .btn-modo-cab svg { width: 15px; height: 15px; fill: currentColor; }
     .btn-modo-cab.activo {
       border-color: var(--geo-acento, #e4e4e7);
       color: var(--geo-acento, #e4e4e7);
@@ -156,11 +152,12 @@
       --geo-borde-btn: #52525b;
       --geo-card: #1e1e1e;
       --geo-borde-card: #52525b;
+      --geo-borde-sutil: #3f3f46;
       --geo-celda: #27272a;
       --geo-texto: #f4f4f5;
       --geo-texto-sub: #a1a1aa;
       --geo-texto-btn: #f4f4f5;
-      --geo-fs-lista: 15px;
+      --geo-fs-lista: 14px;
     }
     body.modo-pantalla-fija {
       height: 100dvh;
@@ -172,9 +169,9 @@
     .fila-master-m {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-top: 6px;
-      font-size: 12px;
+      font-size: 14px;
     }
     .fila-master-m input[type="range"] { flex: 1; accent-color: var(--geo-acento); height: 22px; }
     .btn-mini-m {
@@ -183,14 +180,14 @@
       color: var(--geo-texto-btn);
       border-radius: 7px;
       padding: 4px 7px;
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
-    .btn-mini-m svg { width: 14px; height: 14px; fill: currentColor; display: block; }
+    .btn-mini-m svg { width: 15px; height: 15px; fill: currentColor; display: block; }
     .panel-tab { display: none; padding: 0 10px 8px 10px; }
     .panel-tab.activo { display: block; }
     #tabPistas.activo, #tabRadio.activo {
@@ -206,36 +203,36 @@
       display: flex;
       flex-direction: column;
       margin-bottom: 6px;
-      padding: 8px 10px;
+      padding: 7px 9px;
     }
     #contenedorItemsExplorador, #contenedorListaRadios {
       flex: 1;
-      min-height: 80px;
+      min-height: 75px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
-    #cardControlesListas, #cardAgregarRadio { flex-shrink: 0; margin-bottom: 0; padding: 8px 10px; }
+    #cardControlesListas, #cardAgregarRadio { flex-shrink: 0; margin-bottom: 0; padding: 7px 9px; }
     .card-m {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
-      border-radius: 11px;
-      padding: 10px;
-      margin-bottom: 8px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
     }
     .card-reproductor-fija {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
-      padding: 8px 10px;
+      padding: 7px 9px;
       margin-bottom: 6px;
     }
     .card-titulo-m {
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--geo-acento);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -243,9 +240,9 @@
     }
     .pista-card-m {
       background: var(--geo-celda);
-      border: 1px solid var(--geo-borde-card);
-      border-radius: 9px;
-      padding: 7px 9px;
+      border: 1px solid var(--geo-borde-sutil);
+      border-radius: 8px;
+      padding: 6px 8px;
       margin-bottom: 4px;
     }
     .pista-top-m {
@@ -253,7 +250,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     .pista-nombre-m { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
 /* ========== FIN BLOQUE M2A ========== */
@@ -261,16 +258,16 @@
 /* ========== INICIO BLOQUE M2B ========== */
     .onda-box-m {
       width: 100%;
-      height: 42px;
+      height: 40px;
       background: var(--geo-bg);
-      border: 1px solid var(--geo-borde-card);
+      border: 1px solid var(--geo-borde-sutil);
       border-radius: 7px;
       overflow: hidden;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       touch-action: none;
     }
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
-    .pista-vol-m { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .pista-vol-m { display: flex; align-items: center; gap: 7px; font-size: 14px; }
     .pista-vol-m input[type="range"] { flex: 1; height: 20px; accent-color: var(--geo-acento); }
     .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
@@ -280,20 +277,21 @@
       color: var(--geo-texto);
       border: 1px solid var(--geo-borde-btn);
       border-radius: 8px;
-      padding: 8px;
-      font-size: 12px;
+      padding: 6px 8px;
+      font-size: 14px;
       font-weight: 700;
     }
     .chip-m {
       background: var(--geo-celda);
-      border: 1px solid var(--geo-borde-card);
+      border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
-      padding: 7px;
+      padding: 5px 6px;
       text-align: center;
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 700;
+      color: var(--geo-texto);
     }
-    .chip-m span { color: var(--geo-acento); font-size: 13px; display: block; margin-top: 2px; }
+    .chip-m span { color: var(--geo-texto); font-size: 14px; font-weight: 800; display: block; margin-top: 1px; }
     .led-m { width: 10px; height: 10px; border-radius: 50%; background: #64748b; display: inline-block; }
     .led-m.on { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
     .nav-bottom-m {
@@ -327,8 +325,8 @@
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
       border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12px;
+      padding: 7px 10px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--geo-acento);
       display: none;
@@ -342,8 +340,8 @@
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
+      padding: 7px 10px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--geo-acento);
       display: none;
@@ -438,7 +436,7 @@
       color: var(--geo-texto-btn);
       border-radius: 5px;
       padding: 4px 5px;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 800;
       font-style: italic;
       cursor: pointer;
@@ -456,7 +454,7 @@
       padding: 4px;
       background: var(--geo-bg);
       border-radius: 8px;
-      border: 1px solid var(--geo-borde-card);
+      border: 1px solid var(--geo-borde-sutil);
     }
     .celda-compas-tab {
       background: var(--geo-celda);
@@ -464,7 +462,7 @@
       color: var(--geo-texto);
       border-radius: 6px;
       padding: 5px 2px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
@@ -484,7 +482,7 @@
       border: 1px solid #475569;
       background: #292524;
       border-radius: 6px;
-      font-size: 10px;
+      font-size: 11px;
     }
     .traste-celda {
       border-right: 1px solid #78716c;
@@ -524,8 +522,8 @@
   <div class="header-movil">
     <h1 style="color:var(--geo-acento);">🎧 GeoStudio</h1>
     <div style="display:flex; align-items:center; gap:6px;">
-      <span class="badge-autor" style="border-color:var(--geo-acento);">🎸 <strong style="color:var(--geo-acento);">GeoRockero</strong></span>
-      <button type="button" class="btn-mini-m" onclick="abrirModalAjustesSkin()" title="Temas y Ajustes" aria-label="Menú" style="font-size:15px; padding:4px 8px; border-color:var(--geo-acento); color:var(--geo-acento);">☰</button>
+      <span class="badge-autor">🎸 <strong style="color:var(--geo-acento);">GeoRockero</strong></span>
+      <button type="button" class="btn-mini-m" onclick="abrirModalAjustesSkin()" title="Temas y Ajustes" aria-label="Menú" style="font-size:14px; padding:4px 8px;">☰</button>
     </div>
   </div>
 
@@ -533,9 +531,9 @@
   <div class="zona-reproductor-fija" id="zonaReproductorFija">
     <div class="card-m card-reproductor-fija" id="cardReproductorPrincipal">
       <div class="card-titulo-m">
-        <span id="labelModoReproduccion" style="font-size:11px; color:var(--geo-acento);">Detenido</span>
+        <span id="labelModoReproduccion" style="font-size:14px; color:var(--geo-acento);">Detenido</span>
 
-        <!-- SECCIÓN ÚNICA AGRUPADA: BUCLE A-B -->
+        <!-- 3 BOTONES INDEPENDIENTES: BUCLE A-B -->
         <div class="grupo-bucle-cab" title="Bucle A-B">
           <button type="button" class="btn-modo-cab" id="btnPuntoA" onclick="marcarPuntoA()" title="Marcar Inicio A" aria-label="Marcar Inicio A">
             <svg viewBox="0 0 24 24"><path d="M9 4H5v16h4v-2H7V6h2V4zm4 4l-4 4 4 4v-3h6v-2h-6V8z"/></svg>
@@ -556,12 +554,12 @@
         <div class="pista-card-m" id="fila_local_full">
           <div class="pista-top-m">
             <span class="pista-nombre-m" id="tituloPistaRep" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-texto-sub);">Sin pista cargada</span>
-            <span id="bloqueTiemposRep" style="font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--geo-texto); flex-shrink:0;"><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
+            <span id="bloqueTiemposRep" style="font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--geo-texto); flex-shrink:0;"><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
           </div>
           <div class="onda-box-m" id="boxOndaRep"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>
           <div class="pista-vol-m">
             <input type="range" id="volSlider_local_full" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" />
-            <span id="volLbl_local_full" style="min-width:36px;font-weight:700; color:var(--geo-texto);">100%</span>
+            <span id="volLbl_local_full" style="min-width:42px; font-weight:700; font-size:14px; color:var(--geo-texto);">100%</span>
             <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
               <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
             </button>
@@ -603,7 +601,7 @@
     <div class="card-m" id="modalSelectorCanciones">
       <div class="card-titulo-m" style="margin-bottom:5px;">
         <span id="tituloModalCanciones" style="color:var(--geo-acento);">🎵 General (0)</span>
-        <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:11px;">Listo</span>
+        <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:14px;">Listo</span>
       </div>
 
       <!-- BUSCADOR GLOBAL + 2 BOTONES DE VISTA EN UNA SOLA FILA COMPACTA -->
@@ -615,33 +613,33 @@
       </div>
 
       <!-- BARRA DE NAVEGACIÓN DE SUBCARPETAS: VOLVER ATRÁS + IR DIRECTO A RAÍZ -->
-      <div id="barraRutaCarpeta" style="display:none; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-card); border-radius:8px; padding:4px 8px; margin-bottom:5px; font-size:12px; font-weight:800;">
+      <div id="barraRutaCarpeta" style="display:none; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:4px 8px; margin-bottom:5px; font-size:14px; font-weight:800;">
         <button type="button" class="btn-mini-m" style="padding:4px 8px; min-width:38px; min-height:32px;" onclick="subirNivelCarpetaModal()" aria-label="Volver atrás" title="Volver un nivel">
-          <svg viewBox="0 0 24 24" style="width:21px; height:21px; fill:currentColor;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:currentColor;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
         <button type="button" class="btn-mini-m" style="color:var(--geo-acento); padding:4px 8px; min-width:38px; min-height:32px;" onclick="irACarpetaRaizModal()" aria-label="Ir a carpeta raíz" title="Carpeta principal">
-          <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:currentColor;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <svg viewBox="0 0 24 24" style="width:19px; height:19px; fill:currentColor;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
         </button>
-        <span id="textoRutaActualModal" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-acento);">/</span>
+        <span id="textoRutaActualModal" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-texto);">/</span>
       </div>
 
       <!-- LISTA SCROLLEABLE INTERNA -->
       <div id="contenedorItemsExplorador"></div>
 
       <!-- BARRA DE ACCIONES MÚLTIPLES: COPIAR, MOVER, ELIMINAR -->
-      <div id="barraAccionSeleccionMultiple" style="display:none; flex-direction:column; gap:5px; border-top:1px solid var(--geo-borde-card); padding-top:6px; margin-top:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; color:var(--geo-acento);">
+      <div id="barraAccionSeleccionMultiple" style="display:none; flex-direction:column; gap:5px; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:800; color:var(--geo-texto);">
           <span id="textoContadorSeleccionadas">0 marcadas</span>
           <div style="display:flex; gap:5px;">
             <button type="button" class="btn-mini-m" onclick="limpiarSeleccionModal()">Limpiar</button>
             <button type="button" class="btn-mini-m" onclick="seleccionarTodasVisiblesModal()">Todas</button>
           </div>
         </div>
-        <select id="selectDestinoListaMultiple" class="select-m" style="padding:6px; font-size:11px;"></select>
+        <select id="selectDestinoListaMultiple" class="select-m" style="padding:6px; font-size:14px;"></select>
         <div class="grid-3-m">
-          <button type="button" class="btn-m" style="min-height:32px; padding:0 5px; font-size:11px;" onclick="accionMultiplePlaylist('copiar')">➕ Copiar</button>
-          <button type="button" class="btn-m" style="min-height:32px; padding:0 5px; font-size:11px;" onclick="accionMultiplePlaylist('mover')">📦 Mover</button>
-          <button type="button" class="btn-m" style="min-height:32px; padding:0 5px; font-size:11px;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar</button>
+          <button type="button" class="btn-m" style="min-height:36px; padding:0 5px; font-size:14px;" onclick="accionMultiplePlaylist('copiar')">➕ Copiar</button>
+          <button type="button" class="btn-m" style="min-height:36px; padding:0 5px; font-size:14px;" onclick="accionMultiplePlaylist('mover')">📦 Mover</button>
+          <button type="button" class="btn-m" style="min-height:36px; padding:0 5px; font-size:14px;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar</button>
         </div>
       </div>
     </div>
@@ -651,15 +649,15 @@
       <div style="display:flex; gap:5px; margin-bottom:6px;">
         <button type="button" id="btnAbrirSelectorListas" class="select-m" onclick="abrirPanelListasCreadas()" style="flex:1; display:flex; justify-content:space-between; align-items:center; text-align:left; cursor:pointer; padding:6px 8px;">
           <span id="textoListaActivaBtn" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 Lista: General (0)</span>
-          <span style="margin-left:6px; color:var(--geo-texto-sub); font-size:11px;">▼</span>
+          <span style="margin-left:6px; color:var(--geo-texto-sub); font-size:14px;">▼</span>
         </button>
-        <button type="button" class="btn-m" style="min-width:38px; min-height:34px; padding:0 8px;" onclick="abrirModalNuevaLista()" title="Nueva Lista">+</button>
-        <button type="button" class="btn-m" style="min-width:38px; min-height:34px; padding:0 8px;" onclick="eliminarListaActualMovil()" title="Borrar Lista">🗑️</button>
+        <button type="button" class="btn-m" style="min-width:38px; min-height:36px; padding:0 8px;" onclick="abrirModalNuevaLista()" title="Nueva Lista">+</button>
+        <button type="button" class="btn-m" style="min-width:38px; min-height:36px; padding:0 8px;" onclick="eliminarListaActualMovil()" title="Borrar Lista">🗑️</button>
       </div>
 
-      <div id="panelListasCreadas" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-card); border-radius:9px; padding:6px; margin-bottom:6px;">
+      <div id="panelListasCreadas" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:6px; margin-bottom:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-          <span style="font-size:11px; font-weight:800; color:var(--geo-acento);">📂 Mis Listas</span>
+          <span style="font-size:14px; font-weight:800; color:var(--geo-texto);">📂 Mis Listas</span>
           <button type="button" class="btn-mini-m" onclick="cerrarPanelListasCreadas()">✕</button>
         </div>
         <div id="contenedorListasCreadas" style="max-height:22vh; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
@@ -668,8 +666,8 @@
       <input type="file" id="archivoPlaylist" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple style="display:none;" />
       <input type="file" id="carpetaPlaylist" webkitdirectory directory multiple style="display:none;" />
       <div class="grid-2-m">
-        <button type="button" class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="min-height:36px;">🎵 Agregar Pistas</button>
-        <button type="button" class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="min-height:36px;">📁 Cargar Carpeta</button>
+        <button type="button" class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="min-height:38px;">🎵 Agregar Pistas</button>
+        <button type="button" class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="min-height:38px;">📁 Cargar Carpeta</button>
       </div>
     </div>
   </div>
@@ -692,7 +690,7 @@
   <div id="modalSubcarpetas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:950; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:14px;">
       <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
-      <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
+      <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
       <div id="listaCheckSubcarpetas" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cerrarModalSubcarpetas()">Cancelar</button>
@@ -704,8 +702,8 @@
   <!-- MODAL CONFIRMACIÓN SALIR (BOTÓN ATRÁS) -->
   <div id="modalConfirmarSalida" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:990; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:340px; padding:16px; text-align:center;">
-      <div style="font-size:15px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
-      <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:14px;">Si sales ahora se detendrá la reproducción actual.</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
+      <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:14px;">Si sales ahora se detendrá la reproducción actual.</div>
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cancelarSalidaApp()">Cancelar</button>
         <button type="button" class="btn-m" onclick="confirmarSalidaApp()">Salir</button>
@@ -713,9 +711,9 @@
     </div>
   </div>
 
-  <!-- MODAL MENÚ 3 RAYITAS: TEMAS DÍA/NOCHE Y PALETA DE 20 COLORES FIJOS -->
-  <div id="modalAjustesSkin" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:985; align-items:center; justify-content:center; padding:12px;">
-    <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:410px; max-height:88vh; overflow-y:auto; padding:12px;">
+  <!-- MODAL MENÚ 3 RAYITAS: TEMAS DÍA/NOCHE, CUADRITOS CON CÓDIGO Y TEMAS GUARDADOS -->
+  <div id="modalAjustesSkin" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:985; align-items:center; justify-content:center; padding:10px;">
+    <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎨 Personalizar Tema y Ajustes</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalAjustesSkin()">✕</button>
@@ -726,31 +724,36 @@
         <button type="button" id="btnModoDiaBase" class="btn-m" style="min-height:36px;" onclick="aplicarBaseDiaNoche('dia')">☀️ Base Día</button>
       </div>
 
-      <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:4px; font-weight:700;">1. Toca qué parte quieres pintar:</div>
-      <div id="gridObjetivosTema" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin-bottom:8px;"></div>
+      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:4px; font-weight:700;">1. Toca qué parte quieres pintar:</div>
+      <div id="gridObjetivosTema" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:8px;"></div>
 
-      <div id="contenedorPaletasFijasSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-card); border-radius:9px; padding:8px; margin-bottom:8px;"></div>
+      <div id="contenedorPaletasFijasSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;"></div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="restaurarBaseActualSkin()">↺ Limpiar Colores</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="guardarNuevoTemaConNombre()">💾 Guardar Tema</button>
+      </div>
+
+      <div id="bloqueTemasGuardadosSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;">
+        <div style="font-size:14px; font-weight:800; color:var(--geo-texto); margin-bottom:5px;">📂 Mis Temas Guardados:</div>
+        <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:22vh; overflow-y:auto;"></div>
+      </div>
+
+      <div class="grid-2-m">
         <div>
-          <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:2px;">Letra de listas:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Letra de listas:</div>
           <select id="selectTamanoLetraSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoLetraSkin(this.value)">
-            <option value="15px" selected>Normal (15px)</option>
+            <option value="14px" selected>Normal (14px)</option>
             <option value="18px">Grande Atril (18px)</option>
           </select>
         </div>
         <div>
-          <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:2px;">Pantalla encendida:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Pantalla encendida:</div>
           <select id="selectWakeLockSkin" class="select-m" style="padding:7px;" onchange="cambiarModoPantallaSkin(this.value)">
-            <option value="solo_tabs" selected>Solo en Tabs (Normal)</option>
-            <option value="siempre">También en Ensayo / Música</option>
+            <option value="solo_tabs" selected>Solo en Tabs</option>
+            <option value="siempre">Siempre encendida</option>
           </select>
         </div>
-      </div>
-
-      <div class="grid-2-m">
-        <button type="button" class="btn-m" style="min-height:38px; font-size:11px;" onclick="restaurarBaseActualSkin()">↺ Limpiar Colores</button>
-        <button type="button" class="btn-m" style="min-height:38px; font-size:11px;" onclick="guardarYCopiarTemaSkin()">💾 Guardar Tema</button>
       </div>
     </div>
   </div>
@@ -761,18 +764,18 @@
   <div class="panel-tab" id="tabTempo">
     <div class="card-m">
       <div class="card-titulo-m"><span>🥁 Metrónomo y Cuenta Previa</span></div>
-      <div class="grid-2-m" style="margin-bottom:8px;">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="chip-m">⏱️ Tempo Base <span id="valorBpm">-- BPM</span></div>
         <div class="chip-m">📈 BPM en vivo <span id="valorBpmVivo">120 BPM</span></div>
       </div>
-      <div class="grid-2-m" style="margin-bottom:8px;">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()">
           <span class="led-m" id="ledMetro"></span>
           <span id="textoMetro">Metro: OFF</span>
         </button>
         <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()">👆 TAP TEMPO</button>
       </div>
-      <div class="grid-2-m" style="margin-bottom:8px;">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <select id="selectArranqueMetroPlay" class="select-m">
           <option value="manual" selected>🚀 Play: Solo Pista</option>
           <option value="juntos">🚀 Play: Pista + Metro</option>
@@ -782,13 +785,13 @@
           <option value="4">⏳ Cuenta: 4 golpes</option>
         </select>
       </div>
-      <div class="grid-3-m" style="margin-bottom:8px;">
+      <div class="grid-3-m" style="margin-bottom:7px;">
         <div>
-          <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Manual:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM:</div>
           <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" />
         </div>
         <div>
-          <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:2px;">Compás:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Compás:</div>
           <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
             <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
             <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
@@ -796,18 +799,18 @@
           </select>
         </div>
         <div>
-          <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:2px;">🔊 Seguir:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Seguir:</div>
           <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)">
-            <option value="envivo">📈 En vivo</option>
-            <option value="base">⏱️ Base</option>
-            <option value="tap">👆 TAP</option>
+            <option value="envivo">En vivo</option>
+            <option value="base">Base</option>
+            <option value="tap">TAP</option>
           </select>
         </div>
       </div>
-      <div class="grid-2-m" style="margin-bottom:8px;">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <select id="selectAcentoMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
-          <option value="no" selected>Sin acento en 1er tiempo</option>
-          <option value="si">Con acento en 1er tiempo</option>
+          <option value="no" selected>Sin acento 1er tiempo</option>
+          <option value="si">Con acento 1er tiempo</option>
         </select>
         <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" disabled>
           <option value="1" selected>Cada 1 compás</option><option value="2">Cada 2 compases</option>
@@ -816,7 +819,7 @@
         </select>
       </div>
       <div class="fila-master-m">
-        <span>🔊 Vol. Metro:</span>
+        <span>🔊 Metro:</span>
         <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
         <span id="textoVolMetro" style="font-weight:800;">100%</span>
         <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()">100%</button>
@@ -825,10 +828,10 @@
 
     <div class="card-m">
       <div class="card-titulo-m"><span>🎸 Tono, Velocidad y Salida</span></div>
-      <div class="grid-2-m" style="margin-bottom:8px;">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
         <div>
-          <div style="font-size:10px; color:var(--geo-texto-sub); margin-bottom:2px;">🎧 Canal Audio (NUX):</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">🎧 Canal (NUX):</div>
           <select id="selectCanalSalida" class="select-m" onchange="cambiarCanalSalidaAudio(this.value)">
             <option value="stereo" selected>Estéreo (Normal)</option>
             <option value="left">Solo Izq (L)</option>
@@ -837,19 +840,21 @@
           </select>
         </div>
       </div>
-      <div class="grid-3-m" style="margin-bottom:10px;">
+      <div class="grid-3-m" style="margin-bottom:7px;">
         <button type="button" class="btn-m" onclick="cambiarTono(-1)">-1 st</button>
-        <div class="chip-m">Tono <span id="textoSemitonos">0 st</span></div>
+        <button type="button" class="btn-m" onclick="reiniciarTono()" title="Toca para restaurar tono a 0 st" style="flex-direction:column; gap:1px; padding:4px;">
+          <span style="font-size:14px; font-weight:700;">Tono ↺</span>
+          <span id="textoSemitonos" style="font-size:14px; font-weight:800;">0 st</span>
+        </button>
         <button type="button" class="btn-m" onclick="cambiarTono(1)">+1 st</button>
       </div>
-      <div class="grid-3-m" style="margin-bottom:6px;">
+      <div class="grid-3-m" style="margin-bottom:8px;">
         <button type="button" class="btn-m" onclick="cambiarVelocidad(-5)">-5%</button>
-        <div class="chip-m">Velocidad <span id="textoVelocidad">100%</span></div>
+        <button type="button" class="btn-m" onclick="reiniciarVelocidad()" title="Toca para restaurar velocidad a 100%" style="flex-direction:column; gap:1px; padding:4px;">
+          <span style="font-size:14px; font-weight:700;">Velocidad ↺</span>
+          <span id="textoVelocidad" style="font-size:14px; font-weight:800;">100%</span>
+        </button>
         <button type="button" class="btn-m" onclick="cambiarVelocidad(5)">+5%</button>
-      </div>
-      <div class="grid-2-m" style="margin-bottom:10px;">
-        <button type="button" class="btn-mini-m" onclick="reiniciarTono()">Reset Tono</button>
-        <button type="button" class="btn-mini-m" onclick="reiniciarVelocidad()">Reset Velocidad</button>
       </div>
       <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%;">
         ⬇️ Descargar MP3 con Tono / Velocidad
@@ -863,7 +868,7 @@
   <div class="panel-tab" id="tabRadio">
     <div class="card-m" id="cardEmisorasGuardadas">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-        <span style="font-size:12px; font-weight:800; color:var(--geo-acento);">📡 EMISORAS GUARDADAS</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📡 EMISORAS GUARDADAS</span>
         <div style="display:flex; gap:5px;">
           <button type="button" class="btn-mini-m" onclick="abrirArchivoM3uRadio()" title="Cargar .m3u">📂 .m3u</button>
           <button type="button" class="btn-mini-m" onclick="exportarRadiosM3u()" title="Exportar lista .m3u">💾</button>
@@ -873,7 +878,7 @@
       </div>
 
       <div style="margin-bottom:6px;">
-        <select id="selectFiltroCategoriaRadio" class="select-m" style="padding:6px 8px; font-size:12px;" onchange="cambiarFiltroCategoriaRadio(this.value)">
+        <select id="selectFiltroCategoriaRadio" class="select-m" style="padding:6px 8px; font-size:14px;" onchange="cambiarFiltroCategoriaRadio(this.value)">
           <option value="">📂 Todas las categorías</option>
         </select>
       </div>
@@ -882,7 +887,7 @@
     </div>
 
     <div class="card-m" id="cardAgregarRadio">
-      <div style="font-size:11px; font-weight:800; color:var(--geo-acento); margin-bottom:5px;">➕ AGREGAR EMISORA</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:5px;">➕ AGREGAR EMISORA</div>
       <div class="grid-2-m" style="margin-bottom:6px;">
         <input type="text" id="inputNombreRadio" class="input-m" maxlength="36" placeholder="Nombre (Ej. Radio Elite)" autocomplete="off" autocorrect="off" spellcheck="false" />
         <input type="text" id="inputCategoriaRadio" class="input-m" maxlength="28" placeholder="Categoría (Ej. POP & ROCK)" autocomplete="off" autocorrect="off" spellcheck="false" />
@@ -905,28 +910,28 @@
 
         <button type="button" id="btnDesplegablePistasTab" class="select-m" onclick="alternarPanelMezclaTab()" style="flex:1; min-width:0; display:flex; justify-content:space-between; align-items:center; text-align:left; padding:5px 7px; cursor:pointer;">
           <span id="textoPistaActivaTab" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin tablatura...</span>
-          <span style="margin-left:4px; color:var(--geo-acento); font-size:10px;">▼</span>
+          <span style="margin-left:4px; color:var(--geo-acento); font-size:14px;">▼</span>
         </button>
 
-        <label style="display:inline-flex; align-items:center; gap:3px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:5px 6px; font-size:10px; font-weight:700; cursor:pointer; flex-shrink:0;">
-          <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" style="width:14px; height:14px; accent-color:var(--geo-acento); margin:0;" />
+        <label style="display:inline-flex; align-items:center; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:5px 6px; font-size:14px; font-weight:700; cursor:pointer; flex-shrink:0;">
+          <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" style="width:15px; height:15px; accent-color:var(--geo-acento); margin:0;" />
           <span>Partitura</span>
         </label>
         <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasTab()" style="padding:6px 7px; flex-shrink:0;" title="Herramientas">🛠️</button>
       </div>
 
       <!-- DESPLEGABLE ARCHIVOS RECIENTES -->
-      <div id="panelRecientesTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-card); border-radius:8px; padding:6px; margin-bottom:5px; max-height:32vh; overflow-y:auto;"></div>
+      <div id="panelRecientesTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:6px; margin-bottom:5px; max-height:32vh; overflow-y:auto;"></div>
 
       <!-- DESPLEGABLE ÚNICO DE PISTAS (NOMBRE + SOLO + MUTE + VOLUMEN) -->
-      <div id="panelMezclaTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-card); border-radius:8px; padding:6px; margin-bottom:5px; max-height:34vh; overflow-y:auto;"></div>
+      <div id="panelMezclaTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:6px; margin-bottom:5px; max-height:34vh; overflow-y:auto;"></div>
 <!-- ========== FIN BLOQUE M4D ========== -->
 
 <!-- ========== INICIO BLOQUE M4E ========== -->
       <!-- DESPLEGABLE HERRAMIENTAS DE TABS -->
-      <div id="panelHerramientasTab" style="display:none; background:#141416; border:1px solid #f59e0b; border-radius:8px; padding:7px; margin-bottom:5px; font-size:11px;">
+      <div id="panelHerramientasTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:5px; font-size:14px;">
         <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
-          <span style="color:#94a3b8;">🔍 Zoom:</span>
+          <span style="color:var(--geo-texto-sub);">🔍 Zoom:</span>
           <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(-0.1)">-</button>
           <span id="lblZoomTab" style="font-weight:800; color:var(--geo-acento);">100%</span>
           <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(0.1)">+</button>
@@ -937,7 +942,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
-          <span style="color:#94a3b8;">🎵 Tono:</span>
+          <span style="color:var(--geo-texto-sub);">🎵 Tono:</span>
           <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(-1)">-1</button>
           <span id="lblTonoTab" style="font-weight:800; color:var(--geo-acento);">0 st</span>
           <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(1)">+1</button>
@@ -946,62 +951,62 @@
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin-bottom:6px;">
-          <button type="button" class="btn-mini-m" style="background:#1e293b; border-color:#38bdf8;" onclick="abrirModalDinamicaTab()">🎚️ Dinámica</button>
-          <button type="button" class="btn-mini-m" style="background:#1e293b; border-color:#38bdf8;" onclick="abrirModalAfinacionTab()">🎛️ Afinación</button>
-          <button type="button" class="btn-mini-m" style="background:#1e293b; border-color:#38bdf8;" onclick="abrirModalEditorNotaTab()">✏️ Editar</button>
-          <button type="button" class="btn-mini-m" style="background:#1e293b; border-color:#4ade80;" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
-          <button type="button" class="btn-mini-m" style="background:#1e293b; border-color:#4ade80;" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
-          <button type="button" class="btn-mini-m" style="background:#1e293b; border-color:#fbbf24;" onclick="abrirModalExportarTab()">💾 Exportar</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalDinamicaTab()">🎚️ Dinámica</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalAfinacionTab()">🎛️ Afinación</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalEditorNotaTab()">✏️ Editar</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()">💾 Exportar</button>
         </div>
 
         <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
-          <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value)" style="flex:1; min-width:0; background:#262626; color:#f8fafc; border:1px solid #475569; border-radius:6px; font-size:11px; font-weight:700; padding:4px 6px;">
+          <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value)" class="select-m" style="flex:1; min-width:0; padding:4px 6px;">
             <option value="">📍 Secciones (Intro, Coro, Solo...)</option>
           </select>
-          <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()" style="background:#0284c7; border:none; color:#fff;">🏷️ Marcador</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()">🏷️ Marcador</button>
         </div>
 
-        <div style="display:flex; align-items:center; gap:6px; background:#262626; border:1px solid #3f3f46; border-radius:6px; padding:4px 6px;">
-          <span style="color:#94a3b8; white-space:nowrap;">🎧 Sync BT:</span>
+        <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:6px; padding:4px 6px;">
+          <span style="color:var(--geo-texto-sub); white-space:nowrap;">🎧 Sync BT:</span>
           <input type="range" id="sliderLatenciaTab" min="-150" max="150" step="5" value="0" oninput="ajustarLatenciaSyncTab(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
-          <span id="lblLatenciaTab" style="font-weight:800; color:var(--geo-acento); min-width:42px; text-align:right;">0 ms</span>
-          <button type="button" class="btn-mini-m" onclick="ajustarLatenciaSyncTab(0)" style="padding:2px 5px;">0</button>
+          <span id="lblLatenciaTab" style="font-weight:800; color:var(--geo-acento); min-width:52px; text-align:right;">0 ms</span>
+          <button type="button" class="btn-mini-m" onclick="ajustarLatenciaSyncTab(0)" style="padding:2px 6px;">0</button>
         </div>
       </div>
 
       <!-- FILA 2: PLAY / STOP + CONTROL DIRECTO BPM + BUCLE DE COMPASES + CONTADOR EN VIVO -->
       <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-        <button type="button" id="btnPlayTab" class="btn-m btn-play-m" onclick="alternarPlayTablatura()" disabled style="min-height:32px; padding:4px 10px;">▶</button>
-        <button type="button" id="btnStopTab" class="btn-m btn-stop-m" onclick="detenerTablatura()" disabled style="min-height:32px; padding:4px 10px;">⏹️</button>
+        <button type="button" id="btnPlayTab" class="btn-m btn-play-m" onclick="alternarPlayTablatura()" disabled style="min-height:34px; padding:4px 10px;">▶</button>
+        <button type="button" id="btnStopTab" class="btn-m btn-stop-m" onclick="detenerTablatura()" disabled style="min-height:34px; padding:4px 10px;">⏹️</button>
 
-        <div style="display:inline-flex; align-items:center; background:#262626; border:1px solid #475569; border-radius:7px; padding:2px 4px; gap:3px;">
+        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px;">
           <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(-5)" style="padding:2px 6px;">-5</button>
-          <input type="number" id="inputBpmTab" min="30" max="260" value="120" onchange="cambiarBpmDirectoTab(this.value)" style="width:40px; background:transparent; border:none; color:var(--geo-acento); font-size:12px; font-weight:800; text-align:center; padding:0;" />
-          <span style="font-size:10px; color:#94a3b8;">BPM</span>
+          <input type="number" id="inputBpmTab" min="30" max="260" value="120" onchange="cambiarBpmDirectoTab(this.value)" style="width:44px; background:transparent; border:none; color:var(--geo-acento); font-size:14px; font-weight:800; text-align:center; padding:0;" />
+          <span style="font-size:14px; color:var(--geo-texto-sub);">BPM</span>
           <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(5)" style="padding:2px 6px;">+5</button>
           <button type="button" class="btn-mini-m" onclick="resetearBpmTab()" title="BPM original" style="padding:2px 5px;">↺</button>
         </div>
 
-        <div style="display:inline-flex; align-items:center; background:#262626; border:1px solid #475569; border-radius:7px; padding:2px 5px; gap:3px; font-size:10px;">
+        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 5px; gap:3px; font-size:14px;">
           <span>Comp:</span>
-          <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="background:#18181b; color:#f8fafc; border:1px solid #475569; border-radius:4px; font-size:11px; font-weight:700; padding:2px;"><option value="1">1</option></select>
+          <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
           <span>-</span>
-          <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="background:#18181b; color:#f8fafc; border:1px solid #475569; border-radius:4px; font-size:11px; font-weight:700; padding:2px;"><option value="1">1</option></select>
+          <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
           <button type="button" id="btnBucleCompasTab" class="btn-mini-m" onclick="alternarBucleOficialTab()" style="padding:2px 6px;">🔁</button>
         </div>
 
-        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="padding:3px 6px; font-size:10px; color:#38bdf8;" title="Ver cuadrícula de compases">C: 1/1</button>
-        <span id="estadoTabTexto" style="font-size:10px; color:#94a3b8; margin-left:auto;">Listo</span>
+        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="padding:3px 6px; font-size:14px;" title="Ver cuadrícula de compases">C: 1/1</button>
+        <span id="estadoTabTexto" style="font-size:14px; color:var(--geo-texto-sub); margin-left:auto;">Listo</span>
       </div>
     </div>
 
     <div class="visor-tab-box" id="contenedorAlphaTab">
-      <div style="text-align:center; color:#64748b; font-size:13px; padding:45px 12px;">Toca <strong>📂 .GP</strong> para abrir tu tablatura (.gp, .gp3, .gp4, .gp5, .gpx)</div>
+      <div style="text-align:center; color:#64748b; font-size:14px; padding:45px 12px;">Toca <strong>📂 .GP</strong> para abrir tu tablatura (.gp, .gp3, .gp4, .gp5, .gpx)</div>
     </div>
 
     <!-- DIAPASÓN / MÁSTIL VIRTUAL INTERACTIVO -->
     <div class="diapason-box-tab" id="boxDiapasonTab">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:10px; color:#94a3b8;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:14px; color:var(--geo-texto-sub);">
         <span id="lblInfoDiapason">🎸 Mástil Interactivo</span>
         <button type="button" class="btn-mini-m" onclick="alternarDiapasonTab()" style="padding:1px 6px;">✕</button>
       </div>
@@ -1028,27 +1033,27 @@
   <div id="modalDinamicaTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:var(--geo-acento);">🎚️ Dinámica y Humanización (GP5)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎚️ Dinámica y Humanización (GP5)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalDinamicaTab')">✕</button>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
-        <button type="button" id="btnModoDinFija" class="btn-mini-m" style="background:var(--geo-btn); border-color:var(--geo-acento); color:#fff; padding:6px;" onclick="cambiarSubmodoDinamicaTab('fija')">🎯 Fija por Cuerda</button>
+        <button type="button" id="btnModoDinFija" class="btn-mini-m" style="border-color:var(--geo-acento); padding:6px;" onclick="cambiarSubmodoDinamicaTab('fija')">🎯 Fija por Cuerda</button>
         <button type="button" id="btnModoDinGroove" class="btn-mini-m" style="padding:6px;" onclick="cambiarSubmodoDinamicaTab('groove')">🥁 Patrón Tiempos</button>
       </div>
 
-      <div style="display:flex; align-items:center; gap:5px; background:#262626; border:1px solid #475569; border-radius:7px; padding:6px; margin-bottom:8px; font-size:11px;">
+      <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:8px; font-size:14px;">
         <span>Compás:</span>
-        <input type="number" id="inpDinCompIni" class="input-m" min="1" value="1" style="width:52px; padding:4px; text-align:center;" />
+        <input type="number" id="inpDinCompIni" class="input-m" min="1" value="1" style="width:54px; padding:4px; text-align:center;" />
         <span>a</span>
-        <input type="number" id="inpDinCompFin" class="input-m" min="1" value="1" style="width:52px; padding:4px; text-align:center;" />
+        <input type="number" id="inpDinCompFin" class="input-m" min="1" value="1" style="width:54px; padding:4px; text-align:center;" />
         <button type="button" class="btn-mini-m" onclick="fijarRangoDinamicaTodo()">Todos</button>
         <button type="button" class="btn-mini-m" onclick="fijarRangoDinamicaBucle()">Bucle</button>
       </div>
 
       <!-- SUBPANEL A: DINÁMICA FIJA POR CUERDA (ppp a fff) -->
       <div id="subpanelDinFija">
-        <div style="font-size:10px; color:#94a3b8; margin-bottom:4px;">Maestro (Todas las cuerdas marcadas):</div>
+        <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:4px;">Maestro (Todas las cuerdas marcadas):</div>
         <div id="filaDinMaestro" style="display:flex; gap:3px; flex-wrap:wrap; margin-bottom:8px;"></div>
         <div id="contenedorCuerdasDinamica" style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;"></div>
       </div>
@@ -1057,11 +1062,11 @@
       <div id="subpanelDinGroove" style="display:none;">
         <div class="grid-2-m" style="margin-bottom:8px;">
           <div>
-            <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Cuerda / Pieza:</div>
+            <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Cuerda / Pieza:</div>
             <select id="selCuerdaGrooveTab" class="select-m" style="padding:5px;"></select>
           </div>
           <div>
-            <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Subdivisión:</div>
+            <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Subdivisión:</div>
             <select id="selSubdivGrooveTab" class="select-m" style="padding:5px;" onchange="renderizarPasosGrooveTab()">
               <option value="4">Negras (1/4)</option>
               <option value="8" selected>Corcheas (1/8)</option>
@@ -1073,8 +1078,8 @@
       </div>
 
       <div class="grid-2-m">
-        <button type="button" class="btn-m" style="background:#334155; min-height:36px;" onclick="restaurarDinamicaOriginalTab()">Restaurar</button>
-        <button type="button" class="btn-m" style="background:var(--geo-btn); min-height:36px;" onclick="aplicarDinamicaSeleccionadaTab()">✅ Aplicar</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="restaurarDinamicaOriginalTab()">Restaurar</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="aplicarDinamicaSeleccionadaTab()">✅ Aplicar</button>
       </div>
     </div>
   </div>
@@ -1083,7 +1088,7 @@
   <div id="modalMarcadorTab" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:370px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span id="tituloModalMarcador" style="font-size:13px; font-weight:800; color:var(--geo-acento);">🏷️ Marcador Compás 1</span>
+        <span id="tituloModalMarcador" style="font-size:14px; font-weight:800; color:var(--geo-acento);">🏷️ Marcador Compás 1</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalMarcadorTab')">✕</button>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
@@ -1096,18 +1101,18 @@
         <button type="button" class="btn-mini-m" onclick="ponerTextoMarcadorRapido('Outro')">Outro</button>
       </div>
       <input type="text" id="inpTextoMarcadorTab" class="input-m" maxlength="28" placeholder="Nombre de sección..." style="margin-bottom:8px;" />
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:11px;">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px; font-size:14px;">
         <span>Color:</span>
         <input type="color" id="inpColorMarcadorTab" value="#ef4444" style="width:44px; height:28px; border:none; background:transparent;" />
-        <button type="button" class="btn-mini-m" style="background:#16a34a;" onclick="document.getElementById('inpColorMarcadorTab').value='#16a34a'">Verde</button>
-        <button type="button" class="btn-mini-m" style="background:#dc2626;" onclick="document.getElementById('inpColorMarcadorTab').value='#dc2626'">Rojo</button>
-        <button type="button" class="btn-mini-m" style="background:#d97706;" onclick="document.getElementById('inpColorMarcadorTab').value='#d97706'">Ámbar</button>
-        <button type="button" class="btn-mini-m" style="background:#0284c7;" onclick="document.getElementById('inpColorMarcadorTab').value='#0284c7'">Azul</button>
+        <button type="button" class="btn-mini-m" onclick="document.getElementById('inpColorMarcadorTab').value='#16a34a'">Verde</button>
+        <button type="button" class="btn-mini-m" onclick="document.getElementById('inpColorMarcadorTab').value='#dc2626'">Rojo</button>
+        <button type="button" class="btn-mini-m" onclick="document.getElementById('inpColorMarcadorTab').value='#d97706'">Ámbar</button>
+        <button type="button" class="btn-mini-m" onclick="document.getElementById('inpColorMarcadorTab').value='#0284c7'">Azul</button>
       </div>
       <div class="grid-3-m">
-        <button type="button" class="btn-m" style="background:#dc2626; min-height:34px; font-size:11px;" onclick="guardarMarcadorModalTab(true)">🗑️ Quitar</button>
-        <button type="button" class="btn-m" style="background:#334155; min-height:34px; font-size:11px;" onclick="cerrarModalTabId('modalMarcadorTab')">Cancelar</button>
-        <button type="button" class="btn-m" style="background:#16a34a; min-height:34px; font-size:11px;" onclick="guardarMarcadorModalTab(false)">✅ Guardar</button>
+        <button type="button" class="btn-m" style="min-height:36px;" onclick="guardarMarcadorModalTab(true)">🗑️ Quitar</button>
+        <button type="button" class="btn-m" style="min-height:36px;" onclick="cerrarModalTabId('modalMarcadorTab')">Cancelar</button>
+        <button type="button" class="btn-m" style="min-height:36px;" onclick="guardarMarcadorModalTab(false)">✅ Guardar</button>
       </div>
     </div>
   </div>
@@ -1116,21 +1121,21 @@
   <div id="modalSpeedTrainerTab" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:360px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:var(--geo-acento);">🚀 Entrenador de Velocidad (BPM)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🚀 Entrenador de Velocidad (BPM)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalSpeedTrainerTab')">✕</button>
       </div>
       <div class="grid-2-m" style="margin-bottom:8px;">
         <div>
-          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">BPM Inicial:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Inicial:</div>
           <input type="number" id="inpSpeedIniBpm" class="input-m" min="30" max="260" value="90" />
         </div>
         <div>
-          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">BPM Meta:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Meta:</div>
           <input type="number" id="inpSpeedFinBpm" class="input-m" min="30" max="260" value="120" />
         </div>
       </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Salto exacto en cada vuelta del bucle:</div>
+        <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Salto exacto en cada vuelta del bucle:</div>
         <select id="selSpeedPasoBpm" class="select-m">
           <option value="5" selected>+5 BPM por vuelta</option>
           <option value="10">+10 BPM por vuelta</option>
@@ -1145,8 +1150,8 @@
         </select>
       </div>
       <div class="grid-2-m">
-        <button type="button" class="btn-m" style="background:#334155; min-height:36px;" onclick="desactivarSpeedTrainerTab()">Desactivar</button>
-        <button type="button" class="btn-m" style="background:var(--geo-btn); min-height:36px;" onclick="activarSpeedTrainerTab()">🚀 Activar Bucle</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="desactivarSpeedTrainerTab()">Desactivar</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="activarSpeedTrainerTab()">🚀 Activar Bucle</button>
       </div>
     </div>
   </div>
@@ -1155,7 +1160,7 @@
   <div id="modalCompasesGridTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:var(--geo-acento);">🔢 Mapa de Compases (Salto Rápido)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🔢 Mapa de Compases (Salto Rápido)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalCompasesGridTab')">✕</button>
       </div>
       <div id="contenedorGridCompasesTab" class="grid-compases-tab"></div>
@@ -1168,17 +1173,17 @@
   <div id="modalAfinacionTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:var(--geo-acento);">🎛️ Afinación, Capo e Instrumento</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎛️ Afinación, Capo e Instrumento</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalAfinacionTab')">✕</button>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
         <div>
-          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Instrumento GM:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Instrumento GM:</div>
           <select id="selInstrumentoGMTab" class="select-m" style="padding:5px;" onchange="cambiarInstrumentoGMTrackTab(this.value)"></select>
         </div>
         <div>
-          <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">Cejilla / Capo:</div>
+          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Cejilla / Capo:</div>
           <select id="selCapoTrackTab" class="select-m" style="padding:5px;">
             <option value="0">Sin Capo (0)</option>
             <option value="1">Traste 1</option><option value="2">Traste 2</option><option value="3">Traste 3</option>
@@ -1190,13 +1195,13 @@
 
       <div style="display:flex; gap:5px; margin-bottom:6px;">
         <select id="selPresetAfinacionTab" class="select-m" style="flex:1; padding:5px;" onchange="cargarPresetAfinacionEnUI(this.value)"></select>
-        <button type="button" class="btn-mini-m" style="background:#0284c7; border:none; color:#fff;" onclick="guardarAfinacionPersonalizadaTab()" title="Guardar afinación actual">💾 Guardar</button>
+        <button type="button" class="btn-mini-m" onclick="guardarAfinacionPersonalizadaTab()" title="Guardar afinación actual">💾 Guardar</button>
       </div>
 
       <div id="contenedorCuerdasAfinacionTab" style="display:flex; flex-direction:column; gap:4px; margin-bottom:8px;"></div>
 
-      <div style="background:#262626; border:1px solid #475569; border-radius:7px; padding:6px; margin-bottom:8px; font-size:11px;">
-        <div style="margin-bottom:4px; font-weight:700; color:#93c5fd;">Alcance y modo de trastes:</div>
+      <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:8px; font-size:14px;">
+        <div style="margin-bottom:4px; font-weight:700; color:var(--geo-texto);">Alcance y modo de trastes:</div>
         <select id="selAlcanceAfinacionTab" class="select-m" style="padding:5px; margin-bottom:5px;">
           <option value="pista">Solo pista seleccionada</option>
           <option value="todas">Todas las pistas melódicas</option>
@@ -1207,7 +1212,7 @@
         </select>
       </div>
 
-      <button type="button" class="btn-m" style="width:100%; background:var(--geo-btn); min-height:36px;" onclick="aplicarCambiosAfinacionTab()">✅ Aplicar Afinación y Capo</button>
+      <button type="button" class="btn-m" style="width:100%; min-height:38px;" onclick="aplicarCambiosAfinacionTab()">✅ Aplicar Afinación y Capo</button>
     </div>
   </div>
 
@@ -1215,11 +1220,11 @@
   <div id="modalExportarTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:var(--geo-acento);">💾 Exportar (REAPER / Guitar Pro)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">💾 Exportar (REAPER / Guitar Pro)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalExportarTab')">✕</button>
       </div>
 
-      <div style="font-size:11px; color:#94a3b8; margin-bottom:5px;">Marca las pistas a incluir en el MIDI y ajusta su octava si vas a REAPER / EZdrummer 3:</div>
+      <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:5px;">Marca las pistas a incluir en el MIDI y ajusta su octava si vas a REAPER / EZdrummer 3:</div>
       <div style="display:flex; gap:5px; margin-bottom:6px;">
         <button type="button" class="btn-mini-m" onclick="marcarTodasPistasExport(true)">Todas (MIDI Completo)</button>
         <button type="button" class="btn-mini-m" onclick="marcarTodasPistasExport(false)">Desmarcar todas</button>
@@ -1228,10 +1233,10 @@
       <div id="contenedorPistasExportMidi" style="display:flex; flex-direction:column; gap:5px; max-height:32vh; overflow-y:auto; margin-bottom:10px;"></div>
 
       <div style="display:flex; flex-direction:column; gap:6px;">
-        <button type="button" class="btn-m" style="background:var(--geo-btn); min-height:38px;" onclick="ejecutarExportacionMidiSeleccionado()">🎹 Descargar MIDI (.mid) con Marcadores y Dinámica</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="ejecutarExportacionMidiSeleccionado()">🎹 Descargar MIDI (.mid) con Marcadores y Dinámica</button>
         <div class="grid-2-m">
-          <button type="button" class="btn-m" style="background:#0284c7; min-height:36px; font-size:11px;" onclick="exportarMusicXmlTab()">🎼 MusicXML (Guitar Pro)</button>
-          <button type="button" class="btn-m" style="background:#334155; min-height:36px; font-size:11px;" onclick="cerrarModalTabId('modalExportarTab'); imprimirTablatura();">🖨️ Imprimir / PDF</button>
+          <button type="button" class="btn-m" style="min-height:38px;" onclick="exportarMusicXmlTab()">🎼 MusicXML</button>
+          <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalExportarTab'); imprimirTablatura();">🖨️ Imprimir / PDF</button>
         </div>
       </div>
     </div>
@@ -1243,29 +1248,29 @@
   <div id="modalEditorNotaTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span id="tituloEditorNotaTab" style="font-size:13px; font-weight:800; color:var(--geo-acento);">✏️ Editor Rápido (Compás 1)</span>
+        <span id="tituloEditorNotaTab" style="font-size:14px; font-weight:800; color:var(--geo-acento);">✏️ Editor Rápido (Compás 1)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalEditorNotaTab')">✕</button>
       </div>
 
       <!-- COPIAR, CORTAR Y PEGAR (POR GOLPE O POR COMPÁS) -->
-      <div style="background:#262626; border:1px solid #475569; border-radius:7px; padding:6px; margin-bottom:8px; font-size:11px;">
-        <div style="color:#93c5fd; font-weight:800; margin-bottom:4px;">📋 Portapapeles (Golpe / Columna vs Compás entero):</div>
+      <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:8px; font-size:14px;">
+        <div style="color:var(--geo-texto); font-weight:800; margin-bottom:4px;">📋 Portapapeles (Golpe vs Compás):</div>
         <div class="grid-3-m" style="margin-bottom:4px;">
-          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('beat', false)">📄 Copiar Golpe</button>
-          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('beat', true)">✂️ Cortar Golpe</button>
-          <button type="button" class="btn-mini-m" style="background:#0284c7; border:none; color:#fff;" onclick="pegarElementoTab('beat')">📋 Pegar Golpe</button>
+          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('beat', false)">📄 Copiar</button>
+          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('beat', true)">✂️ Cortar</button>
+          <button type="button" class="btn-mini-m" onclick="pegarElementoTab('beat')">📋 Pegar</button>
         </div>
         <div class="grid-3-m">
-          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('bar', false)">📄 Copiar Compás</button>
-          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('bar', true)">✂️ Cortar Compás</button>
-          <button type="button" class="btn-mini-m" style="background:#0284c7; border:none; color:#fff;" onclick="pegarElementoTab('bar')">📋 Pegar Compás</button>
+          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('bar', false)">📄 Compás</button>
+          <button type="button" class="btn-mini-m" onclick="copiarElementoTab('bar', true)">✂️ Compás</button>
+          <button type="button" class="btn-mini-m" onclick="pegarElementoTab('bar')">📋 Compás</button>
         </div>
       </div>
 
       <!-- TRASTE, DURACIÓN Y SILENCIO -->
-      <div class="grid-3-m" style="margin-bottom:8px; font-size:11px;">
+      <div class="grid-3-m" style="margin-bottom:8px; font-size:14px;">
         <div>
-          <div style="color:#94a3b8; margin-bottom:2px;">Traste / Nota:</div>
+          <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Traste:</div>
           <div style="display:flex; gap:3px;">
             <button type="button" class="btn-mini-m" onclick="ajustarTrasteNotaEdit(-1)">-</button>
             <input type="number" id="inpEditTrasteTab" class="input-m" min="0" max="87" value="0" style="padding:4px; text-align:center;" onchange="aplicarCambioTrasteDirecto(this.value)" />
@@ -1273,7 +1278,7 @@
           </div>
         </div>
         <div>
-          <div style="color:#94a3b8; margin-bottom:2px;">Duración:</div>
+          <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Duración:</div>
           <select id="selEditDuracionTab" class="select-m" style="padding:5px;" onchange="cambiarDuracionBeatEdit(this.value)">
             <option value="1">Redonda (1/1)</option>
             <option value="2">Blanca (1/2)</option>
@@ -1284,13 +1289,13 @@
           </select>
         </div>
         <div>
-          <div style="color:#94a3b8; margin-bottom:2px;">Estado:</div>
-          <button type="button" id="btnToggleSilencioEdit" class="btn-mini-m" style="width:100%; height:29px;" onclick="alternarSilencioBeatEdit()">🔇 Silencio</button>
+          <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Estado:</div>
+          <button type="button" id="btnToggleSilencioEdit" class="btn-mini-m" style="width:100%; height:32px;" onclick="alternarSilencioBeatEdit()">🔇 Silencio</button>
         </div>
       </div>
 
       <!-- TÉCNICAS DE GUITARRA Y PÚA -->
-      <div style="font-size:10px; color:#94a3b8; margin-bottom:4px;">Técnicas y Dirección de Púa:</div>
+      <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:4px;">Técnicas y Dirección de Púa:</div>
       <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
         <button type="button" class="btn-mini-m" onclick="alternarTecnicaNotaEdit('pm')">P.M.</button>
         <button type="button" class="btn-mini-m" onclick="alternarTecnicaNotaEdit('ghost')">(Ghost)</button>
@@ -1305,8 +1310,8 @@
       </div>
 
       <!-- PROPIEDADES DEL COMPÁS (MÉTRICA Y REPETICIONES) -->
-      <div style="border-top:1px solid #334155; padding-top:6px; font-size:11px;">
-        <div style="color:#94a3b8; margin-bottom:4px;">Compás y Repeticiones:</div>
+      <div style="border-top:1px solid var(--geo-borde-sutil); padding-top:6px; font-size:14px;">
+        <div style="color:var(--geo-texto-sub); margin-bottom:4px;">Compás y Repeticiones:</div>
         <div class="grid-3-m">
           <select id="selEditMetricaTab" class="select-m" style="padding:5px;" onchange="cambiarMetricaCompasEdit(this.value)">
             <option value="4/4">4/4</option>
@@ -2574,9 +2579,9 @@
         const esActiva = (nom === nombreListaActual);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; background:${esActiva ? "var(--geo-rep-bg)" : "#262626"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "#3f3f46"}; color:${esActiva ? "var(--geo-acento)" : "#f8fafc"}; border-radius:9px; padding:10px; font-size:13px; font-weight:800; cursor:pointer;`;
+        btn.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; background:${esActiva ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; color:var(--geo-texto); border-radius:9px; padding:8px 10px; font-size:14px; font-weight:800; cursor:pointer;`;
         btn.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${nom}</span>` +
-          `<span style="color:#93c5fd; font-size:12px;">(${listasReproduccionMap[nom].length})</span>`;
+          `<span style="color:var(--geo-texto-sub); font-size:14px;">(${listasReproduccionMap[nom].length})</span>`;
         btn.onclick = () => {
           cerrarPanelListasCreadas();
           cambiarListaActivaMovil(nom);
@@ -3011,11 +3016,11 @@
       const marcada = indicesSeleccionadosModal.has(idxOriginal);
       const fila = document.createElement("div");
       if (esActual) fila.setAttribute("data-pista-sonando", "1");
-      fila.style.cssText = `display:flex; align-items:center; gap:12px; width:100%; max-width:100%; min-height:44px; box-sizing:border-box; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${(marcada || esActual) ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:11px 12px; overflow:hidden;`;
+      fila.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${(marcada || esActual) ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
 
       const btnPlay = document.createElement("button");
       btnPlay.type = "button";
-      btnPlay.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActual ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:var(--geo-fs-lista, 15px); font-weight:700; padding:0; cursor:pointer; overflow:hidden;`;
+      btnPlay.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActual ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:var(--geo-fs-lista, 14px); font-weight:700; padding:0; cursor:pointer; overflow:hidden;`;
 
       const tituloSpan = document.createElement("div");
       tituloSpan.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
@@ -3024,7 +3029,7 @@
 
       if (mostrarSubtituloCarpeta && it.folder && it.folder !== "General") {
         const subSpan = document.createElement("div");
-        subSpan.style.cssText = "font-size:11px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+        subSpan.style.cssText = "font-size:14px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
         subSpan.textContent = `📁 ${it.folder}`;
         btnPlay.appendChild(subSpan);
       }
@@ -3040,7 +3045,7 @@
       chk.type = "checkbox";
       chk.checked = marcada;
       chk.setAttribute("data-idx-pista", idxOriginal);
-      chk.style.cssText = "width:19px; min-width:19px; height:19px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
+      chk.style.cssText = "width:18px; min-width:18px; height:18px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
       chk.onchange = () => {
         if (chk.checked) indicesSeleccionadosModal.add(idxOriginal);
         else indicesSeleccionadosModal.delete(idxOriginal);
@@ -3171,20 +3176,20 @@
         const todasMarcadas = indicesCarpeta.length > 0 && indicesCarpeta.every(i => indicesSeleccionadosModal.has(i));
 
         const filaC = document.createElement("div");
-        filaC.style.cssText = `display:flex; align-items:center; gap:12px; width:100%; max-width:100%; min-height:44px; box-sizing:border-box; background:${todasMarcadas ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${todasMarcadas ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:11px 12px; overflow:hidden;`;
+        filaC.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${todasMarcadas ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${todasMarcadas ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
 
         const btnC = document.createElement("button");
         btnC.type = "button";
-        btnC.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:var(--geo-fs-lista, 15px); font-weight:800; padding:0; cursor:pointer; overflow:hidden;";
+        btnC.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:var(--geo-fs-lista, 14px); font-weight:800; padding:0; cursor:pointer; overflow:hidden;";
         btnC.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${nomSub}</span>` +
-          `<span style="color:var(--geo-acento); font-size:12px; flex-shrink:0;">(${indicesCarpeta.length}) ▶</span>`;
+          `<span style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">(${indicesCarpeta.length}) ▶</span>`;
         btnC.onclick = () => entrarSubcarpetaModal(nomSub);
 
         const chkC = document.createElement("input");
         chkC.type = "checkbox";
         chkC.checked = todasMarcadas;
         chkC.setAttribute("data-indices-carpeta", indicesCarpeta.join(","));
-        chkC.style.cssText = "width:19px; min-width:19px; height:19px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
+        chkC.style.cssText = "width:18px; min-width:18px; height:18px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
         chkC.onchange = () => {
           if (chkC.checked) indicesCarpeta.forEach(i => indicesSeleccionadosModal.add(i));
           else indicesCarpeta.forEach(i => indicesSeleccionadosModal.delete(i));
@@ -3210,6 +3215,7 @@
       if (conAutoScroll) hacerAutoScrollACancionActiva();
     }
 // ========== FIN BLOQUE M9B2 ==========
+
 
 // ========== INICIO BLOQUE M10A1 ==========
     function aplicarOrdenActualALista() {
@@ -3745,7 +3751,7 @@
       if (!cont) return;
       cont.innerHTML = "";
       if (!listaRadiosGuardadas.length) {
-        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:13px; padding:14px;">Aún no has guardado emisoras.</div>`;
+        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:14px;">Aún no has guardado emisoras.</div>`;
         return;
       }
 
@@ -3758,11 +3764,11 @@
         const activa = (modoFuenteActual === "radio" && indiceRadioActual === i && modoReproduccion === "radio");
         const esHttp = /^http:\/\//i.test(rad.url);
         const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:44px; background:${activa ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:11px 12px;`;
+        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:9px 11px;`;
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${activa ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:var(--geo-fs-lista, 15px); font-weight:800; cursor:pointer; overflow:hidden; padding:0;`;
+        btn.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:var(--geo-fs-lista, 14px); font-weight:800; cursor:pointer; overflow:hidden; padding:0;`;
 
         const divNom = document.createElement("div");
         divNom.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
@@ -3771,7 +3777,7 @@
 
         if (catRad) {
           const divCat = document.createElement("div");
-          divCat.style.cssText = "font-size:11px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+          divCat.style.cssText = "font-size:14px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
           divCat.textContent = `🏷️ ${catRad}`;
           btn.appendChild(divCat);
         }
@@ -3790,7 +3796,7 @@
       });
 
       if (mostradas === 0) {
-        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:13px; padding:14px;">No hay emisoras en esta categoría.</div>`;
+        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:14px;">No hay emisoras en esta categoría.</div>`;
       }
     }
 
@@ -3916,10 +3922,12 @@
     function aplicarVariablesSkin(cfg) {
       temaSkinActual = { ...BASES_TEMA_SKIN.noche, ...cfg };
       const r = document.documentElement.style;
-      const textoAuto = calcularContrasteTextoHex(temaSkinActual.card);
+      const esCardClaro = calcularContrasteTextoHex(temaSkinActual.card) === "#0f172a";
+      const textoAuto = esCardClaro ? "#0f172a" : "#f4f4f5";
       const textoFinal = temaSkinActual.textoCustom || textoAuto;
-      const textoSub = calcularContrasteTextoHex(temaSkinActual.card) === "#0f172a" ? "#475569" : "#a1a1aa";
+      const textoSub = esCardClaro ? "#475569" : "#a1a1aa";
       const textoBtn = temaSkinActual.textoCustom || calcularContrasteTextoHex(temaSkinActual.btn);
+      const bordeSutil = esCardClaro ? "#cbd5e1" : "#3f3f46";
 
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
@@ -3927,6 +3935,7 @@
       r.setProperty("--geo-borde-btn", temaSkinActual.bordeBtn);
       r.setProperty("--geo-card", temaSkinActual.card);
       r.setProperty("--geo-borde-card", temaSkinActual.bordeCard);
+      r.setProperty("--geo-borde-sutil", bordeSutil);
       r.setProperty("--geo-celda", temaSkinActual.celda);
       r.setProperty("--geo-texto", textoFinal);
       r.setProperty("--geo-texto-sub", textoSub);
@@ -3965,28 +3974,32 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-mini-m";
-        btn.style.cssText = `padding:6px 4px; font-size:10px; border-color:${activo ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; color:${activo ? "var(--geo-acento)" : "var(--geo-texto-btn)"};`;
-        btn.textContent = obj.label;
+        btn.style.cssText = `padding:6px 8px; font-size:14px; justify-content:space-between; border-color:${activo ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; color:${activo ? "var(--geo-acento)" : "var(--geo-texto-btn)"};`;
+        btn.textContent = activo ? `✓ ${obj.label}` : obj.label;
         btn.onclick = () => { objetivoSkinActivo = obj.id; renderizarEditorPaletaSkin(); };
         gridObj.appendChild(btn);
       });
 
-      const colorActual = temaSkinActual[objetivoSkinActivo] || "";
+      const colorActual = (temaSkinActual[objetivoSkinActivo] || "").toLowerCase();
       const crearSwatches = (lista) => lista.map(hex => {
-        const sel = colorActual.toLowerCase() === hex.toLowerCase();
-        return `<button type="button" onclick="seleccionarColorPaletaSkin('${hex}')" style="height:28px; border-radius:6px; background:${hex}; border:${sel ? "2.5px solid #38bdf8" : "1px solid #71717a"}; cursor:pointer;"></button>`;
+        const sel = colorActual === hex.toLowerCase();
+        const textoSwatch = calcularContrasteTextoHex(hex);
+        return `<button type="button" onclick="seleccionarColorPaletaSkin('${hex}')" style="display:flex; align-items:center; gap:6px; padding:5px 7px; border-radius:7px; background:var(--geo-celda); border:${sel ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"}; color:var(--geo-texto); font-size:14px; font-weight:700; cursor:pointer;">` +
+          `<span style="width:20px; height:20px; border-radius:5px; background:${hex}; color:${textoSwatch}; border:1px solid #71717a; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; flex-shrink:0;">${sel ? "✓" : ""}</span>` +
+          `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${hex}</span>` +
+          `</button>`;
       }).join("");
 
       const btnAutoLetra = objetivoSkinActivo === "textoCustom"
-        ? `<button type="button" class="btn-mini-m" style="width:100%; margin-bottom:6px;" onclick="seleccionarColorPaletaSkin('')">✨ Usar Contraste Automático (Blanco/Negro)</button>`
+        ? `<button type="button" class="btn-mini-m" style="width:100%; margin-bottom:7px; font-size:14px; border-color:${!colorActual ? "var(--geo-acento)" : "var(--geo-borde-btn)"};" onclick="seleccionarColorPaletaSkin('')">${!colorActual ? "✓ " : ""}✨ Contraste Automático</button>`
         : "";
 
       contPal.innerHTML = `
         ${btnAutoLetra}
-        <div style="font-size:10px; font-weight:800; color:var(--geo-texto-sub); margin-bottom:4px;">Colores vivos (sugeridos para Botones, Acento y Bordes):</div>
-        <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:8px;">${crearSwatches(COLORES_VIVOS_FIJOS)}</div>
-        <div style="font-size:10px; font-weight:800; color:var(--geo-texto-sub); margin-bottom:4px;">Colores neutros (sugeridos para Recuadros, Fondos y Bordes finos):</div>
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px;">${crearSwatches(COLORES_NEUTROS_FIJOS)}</div>
+        <div style="font-size:14px; font-weight:800; color:var(--geo-texto-sub); margin-bottom:5px;">Colores vivos (Botones, Acento y Bordes):</div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:9px;">${crearSwatches(COLORES_VIVOS_FIJOS)}</div>
+        <div style="font-size:14px; font-weight:800; color:var(--geo-texto-sub); margin-bottom:5px;">Colores neutros (Recuadros, Fondos y Bordes):</div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px;">${crearSwatches(COLORES_NEUTROS_FIJOS)}</div>
       `;
     }
 
@@ -4003,25 +4016,119 @@
 // ========== FIN BLOQUE M11C1 ==========
 
 // ========== INICIO BLOQUE M11C2 ==========
-    async function guardarYCopiarTemaSkin() {
-      try { localStorage.setItem("georockero_skin_v2", JSON.stringify(temaSkinActual)); } catch (e) {}
-      const resumen = `TEMA GEOSTUDIO | Modo: ${temaSkinActual.modo} | Fondo: ${temaSkinActual.bg} | Acento: ${temaSkinActual.acento} | Botones: ${temaSkinActual.btn} | BordeBotones: ${temaSkinActual.bordeBtn} | Recuadros: ${temaSkinActual.card} | MarcoRecuadros: ${temaSkinActual.bordeCard} | Celdas: ${temaSkinActual.celda} | Letra: ${temaSkinActual.textoCustom || "Auto"}`;
+    let listaTemasGuardadosUsuario = [];
+    let nombreTemaGuardadoActivo = "";
+
+    function cargarTemasGuardadosDesdeStorage() {
+      try {
+        const raw = localStorage.getItem("georockero_temas_lista_v1");
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) listaTemasGuardadosUsuario = arr;
+        }
+        nombreTemaGuardadoActivo = localStorage.getItem("georockero_tema_activo_nom_v1") || "";
+      } catch (e) {}
+    }
+
+    function persistirTemasGuardadosUsuario() {
+      try {
+        localStorage.setItem("georockero_temas_lista_v1", JSON.stringify(listaTemasGuardadosUsuario));
+        localStorage.setItem("georockero_tema_activo_nom_v1", nombreTemaGuardadoActivo);
+        localStorage.setItem("georockero_skin_v2", JSON.stringify(temaSkinActual));
+      } catch (e) {}
+    }
+
+    async function copiarResumenTemaAlPortapapeles(nom, cfg) {
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | BordeBotones: ${cfg.bordeBtn} | Recuadros: ${cfg.card} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
         }
       } catch (e) {}
-      cerrarModalAjustesSkin();
-      elEstado.innerText = "✅ Tema guardado y copiado para enviar";
+    }
+
+    function renderizarListaTemasGuardados() {
+      const cont = document.getElementById("contenedorListaTemasGuardados");
+      if (!cont) return;
+      cont.innerHTML = "";
+      if (!listaTemasGuardadosUsuario.length) {
+        cont.innerHTML = `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:6px;">Aún no has guardado temas.</div>`;
+        return;
+      }
+
+      listaTemasGuardadosUsuario.forEach((item, idx) => {
+        const esActivo = (item.nombre === nombreTemaGuardadoActivo);
+        const row = document.createElement("div");
+        row.style.cssText = `display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid ${esActivo ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:8px; padding:6px 8px;`;
+
+        const btnAplicar = document.createElement("button");
+        btnAplicar.type = "button";
+        btnAplicar.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:2px 0;";
+        btnAplicar.textContent = `${esActivo ? "✓ " : "🎨 "}${item.nombre}`;
+        btnAplicar.onclick = () => {
+          nombreTemaGuardadoActivo = item.nombre;
+          aplicarVariablesSkin(item.cfg);
+          persistirTemasGuardadosUsuario();
+          renderizarEditorPaletaSkin();
+          renderizarListaTemasGuardados();
+          elEstado.innerText = `🎨 Tema "${item.nombre}" aplicado`;
+        };
+
+        const btnCopiar = document.createElement("button");
+        btnCopiar.type = "button";
+        btnCopiar.className = "btn-mini-m";
+        btnCopiar.textContent = "📋";
+        btnCopiar.title = "Copiar códigos para enviar";
+        btnCopiar.onclick = async () => {
+          await copiarResumenTemaAlPortapapeles(item.nombre, item.cfg);
+          elEstado.innerText = `📋 Códigos de "${item.nombre}" copiados`;
+        };
+
+        const btnBorrar = document.createElement("button");
+        btnBorrar.type = "button";
+        btnBorrar.className = "btn-mini-m";
+        btnBorrar.textContent = "🗑️";
+        btnBorrar.title = "Eliminar tema";
+        btnBorrar.onclick = () => {
+          listaTemasGuardadosUsuario.splice(idx, 1);
+          if (nombreTemaGuardadoActivo === item.nombre) nombreTemaGuardadoActivo = "";
+          persistirTemasGuardadosUsuario();
+          renderizarListaTemasGuardados();
+        };
+
+        row.appendChild(btnAplicar);
+        row.appendChild(btnCopiar);
+        row.appendChild(btnBorrar);
+        cont.appendChild(row);
+      });
+    }
+
+    async function guardarNuevoTemaConNombre() {
+      const sugerido = nombreTemaGuardadoActivo || "";
+      const raw = prompt("Escribe un nombre para este tema (Ej. Tema Amarillo, Ensayo Noche):", sugerido);
+      if (!raw || !raw.trim()) return;
+      const nom = raw.trim().slice(0, 32);
+      const copiaCfg = { ...temaSkinActual };
+
+      const idxExist = listaTemasGuardadosUsuario.findIndex(t => t.nombre.toLowerCase() === nom.toLowerCase());
+      if (idxExist >= 0) listaTemasGuardadosUsuario[idxExist] = { nombre: nom, cfg: copiaCfg };
+      else listaTemasGuardadosUsuario.unshift({ nombre: nom, cfg: copiaCfg });
+
+      nombreTemaGuardadoActivo = nom;
+      persistirTemasGuardadosUsuario();
+      renderizarListaTemasGuardados();
+      await copiarResumenTemaAlPortapapeles(nom, copiaCfg);
+      elEstado.innerText = `✅ Tema "${nom}" guardado y copiado`;
     }
 
     function restaurarPreferenciasSkin() {
       try {
+        cargarTemasGuardadosDesdeStorage();
         const sRaw = localStorage.getItem("georockero_skin_v2");
         if (sRaw) aplicarVariablesSkin(JSON.parse(sRaw));
         else aplicarVariablesSkin(BASES_TEMA_SKIN.noche);
 
-        const fs = localStorage.getItem("georockero_fs_v2") || "15px";
+        const fs = localStorage.getItem("georockero_fs_v2") || "14px";
         document.documentElement.style.setProperty("--geo-fs-lista", fs);
         const selFs = document.getElementById("selectTamanoLetraSkin");
         if (selFs) selFs.value = fs;
@@ -4035,6 +4142,7 @@
 
     function abrirModalAjustesSkin() {
       renderizarEditorPaletaSkin();
+      renderizarListaTemasGuardados();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "flex";
     }
